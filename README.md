@@ -19,6 +19,11 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
   and picks the question that best separates the remaining bugs. `session.ts` is the visit to a
   skill as a state machine, and `sha256.ts` is the seal: the prediction is hashed before you
   answer and opened afterwards.
+- `src/engine/synth.ts`: working out a bug nobody wrote down. When the answers fit no rule in the
+  library, a plain search (no AI, no network) builds small formulas over the numbers of the
+  question, runs each one on the answers already given and keeps the simplest that reproduces
+  all of them. Then it has to pass a sealed prediction, like any other bug. "Fool Erra" in the
+  app is this: invent a wrong rule and watch it being written as code.
 - `src/packs`: 34 bugs as executable rules, in 12 micro-skills of maths, science units and English.
   Each bug can show its working, and each skill its right procedure.
 - `tools/benchmark.ts`: simulated students with slips. Results are saved in `benchmarks/`.
@@ -32,6 +37,7 @@ npm install
 npm run dev       # the app, on http://localhost:5173
 npm test          # engine, session and rule tests
 npm run bench     # simulated students
+npm run bench:unlisted   # rules that are not in the library
 npm run build
 ```
 
@@ -41,6 +47,20 @@ With 10% noise, after three answers the engine had sealed the exact wrong answer
 time; always betting on the most common bug gets 66.5%. With 20% noise the engine is no better
 than that baseline (56.9% against 57.8%). These students follow rules from our own library, so
 this is an upper bound. Numbers with real people will be added here, whatever they are.
+
+## Rules that are not in the library (December 10, 2026)
+
+We wrote 22 wrong rules that are not in the library and followed each one exactly on three
+questions, five times with different questions (`npm run bench:unlisted`). A rule counts as
+worked out only if it then answers six unseen questions exactly like the invented one.
+
+- 19 rules we expected to be in reach (95 runs): worked out at once in 90, after one failed
+  sealed prediction and a second search in 3, a wrong rule in 1, "I can't" in 1.
+- 3 rules we expected to be out of reach: two were refused every time (one needs six numbers,
+  one writes the word backwards). The third, "divide by 3.6 and round down", turned out to be
+  the same as a formula the search can write, and it found it.
+
+The search uses at most four numbers from the question and one kind of exercise at a time.
 
 ## How AI was used
 

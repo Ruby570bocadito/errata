@@ -2,6 +2,7 @@ import { parseAnswer } from './answers';
 import { CORRECT, Diagnoser, type Prediction } from './diagnoser';
 import { makeRng, type Rng } from './rng';
 import { sha256Hex } from './sha256';
+import type { SynthExample } from './synth';
 import type { Family, Out, Problem, Rule } from './types';
 
 // One visit to a micro-skill, as a small state machine with no user interface in it:
@@ -9,6 +10,7 @@ import type { Family, Out, Problem, Rule } from './types';
 //   hunt ──► call ──► bug ──► teach ──► fix ──► retest ──► patched
 //    │         │                                   └─────► alive   (the bug is still there)
 //    ├─────────┴──► unsure  (the answers follow no single rule)
+//    │                 └──► call again, if a search works out a rule that was not in the library
 //    └────────────► clean   (no bug: the student knows it)
 //
 // hunt    Erra watches a few answers without saying right or wrong.
@@ -28,6 +30,7 @@ export const MAX_MISSED_CALLS = 2;
 export const PATCH_STREAK = 3; // right answers in a row that patch a bug
 export const RETEST_MAX_WRONG = 2;
 export const RETEST_MAX = 7;
+export const MAX_SEARCHES = 2; // times it may try to work out an unlisted rule in one visit
 
 /** A prediction committed before the answer: only the hash is shown until it is opened. */
 export interface Seal {
@@ -77,6 +80,11 @@ export interface SessionOptions {
   seed?: number;
   /** Source of salts for the seals. Defaults to the session's own random stream. */
   salt?: () => string;
+  /**
+   * "Fool Erra": the player invents a wrong rule on purpose. Erra decides after HUNT_MIN answers
+   * and keeps to one kind of exercise, so a made-up rule has a fair chance of being worked out.
+   */
+  fool?: boolean;
 }
 
 export class SkillSession {
@@ -93,6 +101,12 @@ export class SkillSession {
   teachProblem: Problem | null = null;
   teachOptions: Rule[] = [];
   teachMisses = 0;
+  /** A rule worked out during this visit, not taken from the library. */
+  customRule: Rule | null = null;
+  /** How many searches for an unlisted rule were run, and how many rules they tried in total. */
+  searches = 0;
+  rulesTried = 0;
+  readonly fool: boolean;
 
   private readonly rng: Rng;
   private readonly salt: () => string;
@@ -100,6 +114,7 @@ export class SkillSession {
 
   constructor(family: Family, options: SessionOptions = {}) {
     this.family = family;
+    this.fool = options.fool ?? false;
     this.diagnoser = new Diagnoser(family);
     this.rng = makeRng(options.seed ?? Date.now());
     this.salt = options.salt ?? (() => Math.floor(this.rng() * 0xffffffff).toString(16).padStart(8, '0'));
@@ -107,7 +122,12 @@ export class SkillSession {
   }
 
   get bug(): Rule | null {
+    if (this.customRule && this.customRule.id === this.bugId) return this.customRule;
     return this.family.rules.find((r) => r.id === this.bugId) ?? null;
+  }
+
+  private get huntMax(): number {
+    return this.fool ? HUNT_MIN : HUNT_MAX;
   }
 
   /** How strong the bug still is in the re-test: PATCH_STREAK down to 0. */
@@ -138,16 +158,21 @@ export class SkillSession {
     const local = new Set<string>();
     for (let tries = 0; tries < 400 && found.length < count; tries++) {
       const p = this.family.generate(this.rng);
-      if (this.asked.has(p.prompt) || local.has(p.prompt) || !accept(p)) continue;
+      if (this.asked.has(p.prompt) || local.has(p.prompt) || !this.sameKind(p) || !accept(p)) continue;
       local.add(p.prompt);
       found.push(p);
     }
     // A tiny skill can run out of unseen questions: then repeats are allowed.
     for (let tries = 0; tries < 400 && found.length === 0; tries++) {
       const p = this.family.generate(this.rng);
-      if (accept(p)) found.push(p);
+      if (this.sameKind(p) && accept(p)) found.push(p);
     }
     return found;
+  }
+
+  /** In "Fool Erra" every question is of the same kind as the first one. */
+  private sameKind(p: Problem): boolean {
+    return !this.fool || this.turns.length === 0 || p.tpl === this.turns[0].problem.tpl;
   }
 
   private exposesBug = (p: Problem): boolean => {
@@ -163,8 +188,12 @@ export class SkillSession {
       this.ask(problem, prediction.answer, prediction.kind);
     } else if (this.phase === 'call') {
       const problem = this.fresh(1, this.exposesBug)[0];
-      const prediction = this.diagnoser.predict(problem);
-      this.ask(problem, prediction.answer, prediction.kind);
+      if (this.customRule && this.customRule.id === this.bugId) {
+        this.ask(problem, this.customRule.apply(problem)!, 'bug');
+      } else {
+        const prediction = this.diagnoser.predict(problem);
+        this.ask(problem, prediction.answer, prediction.kind);
+      }
     } else if (this.phase === 'retest') {
       const problem = this.fresh(1, this.exposesBug)[0];
       this.ask(problem, this.bug!.apply(problem)!, 'bug-rule');
@@ -200,7 +229,12 @@ export class SkillSession {
         this.phase = 'bug';
       } else {
         this.missedCalls++;
-        if (this.missedCalls >= MAX_MISSED_CALLS) this.phase = 'unsure';
+        if (this.customRule && this.customRule.id === this.bugId) {
+          // The worked-out rule was wrong. It is dropped; a second search can use this new answer.
+          this.customRule = null;
+          this.bugId = null;
+          this.phase = 'unsure';
+        } else if (this.missedCalls >= MAX_MISSED_CALLS) this.phase = 'unsure';
         else {
           this.phase = 'hunt';
           this.decide();
@@ -230,11 +264,43 @@ export class SkillSession {
       this.phase = 'call';
     } else if (top.id === CORRECT && top.prob >= CLEAN_AT) {
       this.phase = 'clean';
-    } else if (answered >= HUNT_MAX) {
+    } else if (answered >= this.huntMax) {
       this.phase = 'unsure';
     } else {
       this.phase = 'hunt';
     }
+  }
+
+  // ---------- working out a rule that is not in the library ----------
+
+  /**
+   * The answers a search can learn from, or null when a search makes no sense now: the visit is
+   * not stuck, it already searched enough, or there are fewer than three answers of one kind.
+   */
+  searchExamples(): SynthExample[] | null {
+    if (this.phase !== 'unsure' || this.searches >= MAX_SEARCHES || this.turns.length === 0) return null;
+    const tpl = this.turns[this.turns.length - 1].problem.tpl;
+    const examples = this.turns
+      .filter((t) => t.problem.tpl === tpl && t.raw.trim() !== '')
+      .map((t) => ({ problem: t.problem, key: t.key }));
+    const wrong = examples.filter((e) => this.family.correct(e.problem).key !== e.key).length;
+    return examples.length >= 3 && wrong >= 2 ? examples : null;
+  }
+
+  /** The search found a rule: call it, with a sealed prediction, like any other bug. */
+  adoptRule(rule: Rule, tried: number): void {
+    this.searches++;
+    this.rulesTried += tried;
+    this.customRule = rule;
+    this.bugId = rule.id;
+    this.phase = 'call';
+    this.nextQuestion();
+  }
+
+  /** The search found nothing: the visit ends without a bug, and says so. */
+  searchFailed(tried: number): void {
+    this.searches = MAX_SEARCHES;
+    this.rulesTried += tried;
   }
 
   // ---------- the steps between questions ----------
@@ -244,7 +310,7 @@ export class SkillSession {
     if (this.phase !== 'bug') return;
     this.teachProblem = this.fresh(1, this.exposesBug)[0];
     this.asked.add(this.teachProblem.prompt);
-    const options = [...this.family.rules];
+    const options = [...this.family.rules, ...(this.customRule ? [this.customRule] : [])];
     for (let i = options.length - 1; i > 0; i--) {
       const j = Math.floor(this.rng() * (i + 1));
       [options[i], options[j]] = [options[j], options[i]];

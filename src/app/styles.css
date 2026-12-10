@@ -189,6 +189,11 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 .steps li::marker { font-weight: 900; color: var(--green-ink); }
 .note { background: var(--cream-deep); border-radius: var(--r-s); padding: 10px 12px; font-size: var(--t-14); font-weight: 700; }
 
+.counter { font: 900 var(--t-48)/1 var(--mono); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.fool { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; background: var(--sun-soft); border: 2px dashed var(--ink); border-radius: var(--r-m); cursor: pointer; font-weight: 800; }
+.fool strong { display: block; font-size: var(--t-18); font-weight: 900; }
+.fool span.arrow { margin-left: auto; font-size: var(--t-22); font-weight: 900; }
+
 .bug-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
 .bug-row:first-child { border-top: 0; }
 .bug-mark { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 2px solid var(--ink); font-weight: 900; }

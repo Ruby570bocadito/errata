@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { fractionAddition } from '../packs/math';
+import { fractionAddition, orderOfOperations } from '../packs/math';
 import { irregularPast } from '../packs/english';
 import { families } from '../packs/index';
-import { HUNT_MAX, HUNT_MIN, SkillSession, makeSeal, verifySeal } from './session';
+import { HUNT_MAX, HUNT_MIN, MAX_SEARCHES, SkillSession, makeSeal, verifySeal } from './session';
+import { synthesize } from './synth';
 import { sha256Hex } from './sha256';
 import type { Problem, Rule } from './types';
 
@@ -161,5 +162,82 @@ describe('SkillSession', () => {
         expect(session.bugId === target.id || twin, `${target.id} was called ${session.bugId}`).toBe(true);
       }
     }
+  });
+});
+
+describe('Fool Erra: a rule that is not in the library', () => {
+  const n = (p: Problem, name: string) => p.data[name] as number;
+  /** Multiply the tops and multiply the bottoms: a real confusion with multiplication, not in the library. */
+  const invented = (p: Problem) => `${n(p, 'a') * n(p, 'c')}/${n(p, 'b') * n(p, 'd')}`;
+
+  it('gets stuck after three answers, works the rule out, seals a prediction and is right', () => {
+    const session = new SkillSession(fractionAddition, { seed: 21, fool: true });
+    play(session, invented);
+    expect(session.phase).toBe('unsure');
+    expect(session.turns).toHaveLength(HUNT_MIN);
+
+    const examples = session.searchExamples();
+    expect(examples).toHaveLength(HUNT_MIN);
+    const outcome = synthesize(fractionAddition, examples!);
+    expect(outcome.rule).not.toBeNull();
+    session.adoptRule(outcome.rule!, outcome.tried);
+
+    expect(session.phase).toBe('call');
+    expect(session.bug).toBe(outcome.rule);
+    const called = session.question!;
+    expect(called.sealedKind).toBe('bug');
+    expect(verifySeal(called.seal, called.problem, called.sealed)).toBe(true);
+
+    const turn = session.answer(invented(called.problem));
+    expect(turn.matched).toBe(true);
+    expect(session.phase).toBe('bug');
+    expect(session.proof().every((line) => line.reproduces)).toBe(true);
+    expect(session.rulesTried).toBe(outcome.tried);
+
+    session.startTeaching();
+    expect(session.teachOptions).toContain(outcome.rule);
+    expect(session.guessRule(outcome.rule!.id)).toBe(true);
+  });
+
+  it('drops a worked-out rule that fails its prediction, and may search once more', () => {
+    const session = new SkillSession(fractionAddition, { seed: 22, fool: true });
+    play(session, invented);
+    const first = synthesize(fractionAddition, session.searchExamples()!);
+    session.adoptRule(first.rule!, first.tried);
+    session.answer('999'); // not what the rule sealed
+    expect(session.phase).toBe('unsure');
+    expect(session.bug).toBeNull();
+    expect(session.searches).toBe(1);
+    expect(session.searchExamples()).toHaveLength(HUNT_MIN + 1);
+    session.searchFailed(1234);
+    expect(session.searches).toBe(MAX_SEARCHES);
+    expect(session.searchExamples()).toBeNull();
+    expect(session.rulesTried).toBe(first.tried + 1234);
+  });
+
+  it('keeps to one kind of exercise so the rule can be worked out', () => {
+    const session = new SkillSession(orderOfOperations, { seed: 23, fool: true });
+    play(session, () => '1');
+    const kinds = new Set(session.turns.map((t) => t.problem.tpl));
+    expect(kinds.size).toBe(1);
+  });
+
+  it('still recognises a library bug in this mode, and never searches when the answers are right', () => {
+    const bug = rule('frac-add/tops-and-bottoms');
+    const known = new SkillSession(fractionAddition, { seed: 24, fool: true });
+    play(known, (p) => bug.apply(p)!.show);
+    expect(known.phase).toBe('bug');
+    expect(known.bugId).toBe(bug.id);
+
+    const knower = new SkillSession(fractionAddition, { seed: 25, fool: true });
+    play(knower, (p) => fractionAddition.correct(p).show);
+    expect(knower.phase).toBe('clean');
+    expect(knower.searchExamples()).toBeNull();
+  });
+
+  it('does not search in a normal visit that is not stuck', () => {
+    const session = new SkillSession(fractionAddition, { seed: 26 });
+    expect(session.searchExamples()).toBeNull();
+    expect(HUNT_MAX).toBeGreaterThan(HUNT_MIN);
   });
 });

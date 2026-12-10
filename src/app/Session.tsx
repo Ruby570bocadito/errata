@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { parseAnswer } from '../engine/answers';
-import { HUNT_MAX, PATCH_STREAK, SkillSession, verifySeal, type Phase, type Question, type Turn } from '../engine/session';
+import { HUNT_MAX, HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase, type Question, type Turn } from '../engine/session';
+import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } from '../engine/synth';
 import type { Family, Rule } from '../engine/types';
 import { Confetti, Erra, type ErraPose } from './Erra';
 import type { SkillStatus } from './storage';
@@ -26,16 +27,20 @@ const HUNT_LINES = [
 
 const TERMINAL: Partial<Record<Phase, SkillStatus>> = { patched: 'patched', alive: 'alive', clean: 'clean', unsure: 'unsure' };
 
+const count = (n: number): string => n.toLocaleString('en-US');
+
 interface Props {
   family: Family;
+  /** "Fool Erra": the player invents a wrong rule on purpose. Nothing is saved. */
+  fool?: boolean;
   onExit: () => void;
   onResult: (status: SkillStatus, bugId: string | null) => void;
   onRestart: () => void;
 }
 
-export function Session({ family, onExit, onResult, onRestart }: Props) {
+export function Session({ family, fool = false, onExit, onResult, onRestart }: Props) {
   const ref = useRef<SkillSession | null>(null);
-  if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt });
+  if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool });
   const session = ref.current;
 
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -49,10 +54,13 @@ export function Session({ family, onExit, onResult, onRestart }: Props) {
   const phase = session.phase;
   const question = reveal ? null : session.question;
   const bug = session.bug;
-  const done = !reveal && TERMINAL[phase];
+  const custom = !!bug && bug === session.customRule;
+  /** Stuck with answers that fit no known bug: try to work the rule out. */
+  const searching = !reveal && phase === 'unsure' ? session.searchExamples() : null;
+  const done = !reveal && !searching && TERMINAL[phase];
 
   useEffect(() => {
-    if (done) onResult(done, session.bugId);
+    if (done && !fool) onResult(done, custom ? null : session.bugId);
     if (done === 'patched' || done === 'clean') setHop((n) => n + 1);
     // Reported once, when the visit reaches its end.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,15 +126,22 @@ export function Session({ family, onExit, onResult, onRestart }: Props) {
       pose = 'think';
       line = 'Not my answer, and not the right one either.';
     }
+  } else if (searching) {
+    pose = 'think';
+    line = 'I’ve never seen this one. Give me a second…';
   } else if (phase === 'hunt') {
     pose = 'think';
-    line = HUNT_LINES[Math.min(session.turns.length, HUNT_LINES.length - 1)];
+    line = fool
+      ? ['Invent a wrong rule. Any rule. Use it on three questions and I’ll write it as code.', 'Go on.', 'One more with the same rule.'][Math.min(session.turns.length, 2)]
+      : HUNT_LINES[Math.min(session.turns.length, HUNT_LINES.length - 1)];
   } else if (phase === 'call') {
     pose = 'smug';
-    line = 'I know what you’ll write next. I’ve sealed it.';
+    line = custom
+      ? 'Nobody taught me this bug. But I think I worked it out. Sealed.'
+      : fool ? 'Nice try. I know this one already. Sealed.' : 'I know what you’ll write next. I’ve sealed it.';
   } else if (phase === 'bug') {
     pose = 'smug';
-    line = 'Called it! Meet your bug: that’s me.';
+    line = custom ? 'Got you. I wrote your rule myself.' : 'Called it! Meet your bug: that’s me.';
   } else if (phase === 'teach') {
     pose = wrongGuesses.length ? 'oops' : 'wave';
     line = wrongGuesses.length ? 'Not that one. Look at my working again.' : 'Your turn to be the teacher. I solved this one my way.';
@@ -146,17 +161,17 @@ export function Session({ family, onExit, onResult, onRestart }: Props) {
   } else if (phase === 'clean') {
     pose = 'cheer';
     shape = 'check';
-    line = 'Nothing to catch here. You’ve got this.';
+    line = fool ? 'Those were the right answers. Invent a wrong rule!' : 'Nothing to catch here. You’ve got this.';
   } else if (phase === 'unsure') {
-    pose = 'think';
-    line = 'I can’t call it. I’d rather say so than guess.';
+    pose = session.rulesTried > 0 ? 'oops' : 'think';
+    line = session.rulesTried > 0 ? 'You beat me.' : 'I can’t call it. I’d rather say so than guess.';
   }
 
   // ---------- the progress meter ----------
 
   let meter: ReactNode = null;
   if (phase === 'hunt' || phase === 'call') {
-    meter = <Meter label="Watching how you think" total={HUNT_MAX} on={session.turns.length} />;
+    meter = <Meter label={fool ? 'Your invented rule' : 'Watching how you think'} total={fool ? HUNT_MIN : HUNT_MAX} on={Math.min(session.turns.length, fool ? HUNT_MIN : HUNT_MAX)} />;
   } else if (phase === 'retest' || (reveal && reveal.phase === 'retest')) {
     meter = <Meter label="Bug strength" total={PATCH_STREAK} on={session.bugStrength} bug />;
   } else if (bug) {
@@ -183,6 +198,18 @@ export function Session({ family, onExit, onResult, onRestart }: Props) {
       <main className="content">
         {reveal && <Reveal turn={reveal} family={family} onNext={() => { setReveal(null); refresh(); }} />}
 
+        {searching && (
+          <Thinking
+            family={family}
+            examples={searching}
+            onDone={(outcome) => {
+              if (outcome.rule) session.adoptRule(outcome.rule, outcome.tried);
+              else session.searchFailed(outcome.tried);
+              refresh();
+            }}
+          />
+        )}
+
         {question && (
           <QuestionCard
             family={family}
@@ -196,7 +223,15 @@ export function Session({ family, onExit, onResult, onRestart }: Props) {
         )}
 
         {!reveal && phase === 'bug' && bug && (
-          <BugCard session={session} bug={bug} onNext={() => { session.startTeaching(); refresh(); }} />
+          <BugCard
+            session={session}
+            bug={bug}
+            custom={custom}
+            fool={fool}
+            onNext={() => { session.startTeaching(); refresh(); }}
+            onRestart={onRestart}
+            onExit={onExit}
+          />
         )}
 
         {!reveal && phase === 'teach' && bug && session.teachProblem && (
@@ -268,14 +303,20 @@ export function Session({ family, onExit, onResult, onRestart }: Props) {
             <span className="eyebrow">No bug found</span>
             <h1 className="title">{family.title}</h1>
             <p>I sealed “you’ll get it right” and you did, {session.turns.filter((t) => t.isRight).length} times out of {session.turns.length}.</p>
+            {fool && <button className="btn primary" onClick={onRestart}>Invent a wrong rule</button>}
             <button className="btn go" onClick={onExit}>Back to skills</button>
           </div>
         )}
 
         {done === 'unsure' && (
           <div className="card stack">
-            <span className="eyebrow">No single rule</span>
-            <p className="subtitle">Your answers don’t follow one bug I know. Here is what happened.</p>
+            <span className="eyebrow">{session.rulesTried > 0 ? 'No rule found' : 'No single rule'}</span>
+            <p className="subtitle">
+              {session.rulesTried > 0
+                ? `I ran ${count(session.rulesTried)} rules on your answers and none reproduces all of them.`
+                : 'Your answers don’t follow one bug I know. Here is what happened.'}
+            </p>
+            {session.rulesTried > 0 && <p className="note">I can only work out rules that use up to {MAX_NUMBERS} numbers from the question. Yours is bigger, or you changed it on the way.</p>}
             <Review turns={session.turns} />
             <button className="btn primary" onClick={onRestart}>Try again</button>
             <button className="link" onClick={onExit}>Back to skills</button>
@@ -419,7 +460,63 @@ function Reveal({ turn, family, onNext }: { turn: Turn; family: Family; onNext: 
   );
 }
 
-function BugCard({ session, bug, onNext }: { session: SkillSession; bug: Rule; onNext: () => void }) {
+/** The search for a rule that is not in the library, shown while it runs. */
+function Thinking({ family, examples, onDone }: { family: Family; examples: SynthExample[]; onDone: (outcome: SynthOutcome) => void }) {
+  const [tried, setTried] = useState(0);
+  const finish = useRef(onDone);
+  finish.current = onDone;
+  useEffect(() => {
+    const steps = synthesizeSteps(family, examples);
+    const started = performance.now();
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Between slices the screen gets a turn. A message is used instead of a timer because
+    // browsers slow timers down to one per second in a tab that is not in front.
+    const channel = new MessageChannel();
+    const work = () => {
+      if (cancelled) return;
+      const sliceEnd = performance.now() + 14;
+      let step = steps.next();
+      while (!step.done && performance.now() < sliceEnd) step = steps.next();
+      if (!step.done) {
+        setTried(step.value);
+        channel.port2.postMessage(0);
+        return;
+      }
+      const outcome = step.value;
+      setTried(outcome.tried);
+      // Long enough to read the counter, even when the search takes milliseconds.
+      timer = setTimeout(() => !cancelled && finish.current(outcome), Math.max(0, 1300 - (performance.now() - started)));
+    };
+    channel.port1.onmessage = work;
+    channel.port2.postMessage(0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      channel.port1.close();
+    };
+    // The search runs once, on the answers given when it started.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div className="card stack center">
+      <span className="eyebrow">Working out your rule</span>
+      <div className="counter" aria-live="polite">{count(tried)}</div>
+      <p className="subtitle">rules tried</p>
+      <p className="small muted">Each candidate is run on your {examples.length} answers. Only a rule that reproduces every one of them survives. No AI, no network: a plain search on this device.</p>
+    </div>
+  );
+}
+
+function BugCard({ session, bug, custom, fool, onNext, onRestart, onExit }: {
+  session: SkillSession;
+  bug: Rule;
+  custom: boolean;
+  fool: boolean;
+  onNext: () => void;
+  onRestart: () => void;
+  onExit: () => void;
+}) {
   const proof = session.proof();
   const called = session.turns[session.turns.length - 1];
   const wrong = proof.filter((line) => !line.turn.isRight);
@@ -443,13 +540,14 @@ function BugCard({ session, bug, onNext }: { session: SkillSession; bug: Rule; o
 
       <div className="card stack">
         <div className="stack-s">
-          <span className="eyebrow">Your bug</span>
-          <h1 className="title">{bug.name}</h1>
-          <p className="subtitle">{bug.plain}</p>
+          <span className="eyebrow">{custom ? 'A bug nobody taught me' : 'Your bug'}</span>
+          <h1 className="title">{custom ? 'Your own rule' : bug.name}</h1>
+          {!custom && <p className="subtitle">{bug.plain}</p>}
         </div>
         <div className="stack-s">
-          <span className="eyebrow">The same rule, as code</span>
+          <span className="eyebrow">{custom ? 'I wrote it as code' : 'The same rule, as code'}</span>
           <div className="code">{bug.code}</div>
+          {custom && <p className="small">On the last question: <strong>{pretty(bug.working(called.problem))}</strong></p>}
         </div>
         <div className="stack-s">
           <span className="eyebrow">Proof: the rule, run on your questions</span>
@@ -468,8 +566,20 @@ function BugCard({ session, bug, onNext }: { session: SkillSession; bug: Rule; o
           </table>
           <p className="small"><strong>It reproduces {reproduced} of your {wrong.length} wrong answers, exactly.</strong></p>
         </div>
-        <p className="note">The mistake is the bug, not you. Bugs get patched.</p>
-        <button className="btn primary" onClick={onNext}>Fix this bug</button>
+        {custom && (
+          <p className="note">I ran {count(session.rulesTried)} rules on your first answers. This is the simplest one that reproduces all of them. Then I sealed what it would give next, and it matched.</p>
+        )}
+        {fool ? (
+          <>
+            <button className="btn primary" onClick={onRestart}>Try another rule</button>
+            <button className="link" onClick={onExit}>Back to skills</button>
+          </>
+        ) : (
+          <>
+            <p className="note">The mistake is the bug, not you. Bugs get patched.</p>
+            <button className="btn primary" onClick={onNext}>Fix this bug</button>
+          </>
+        )}
       </div>
     </>
   );

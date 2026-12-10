@@ -26,6 +26,7 @@ export const areaUnits: Family = {
   title: 'Converting area units',
   instruction: 'Convert the area.',
   answerKind: 'number',
+  synth: { consts: [2, 10], decimal: true },
   generate(rng: Rng): Problem {
     const [from, to, linear] = pick(rng, AREA_PAIRS);
     const v = int(rng, 2, 9);
@@ -91,6 +92,7 @@ export const speedUnits: Family = {
   title: 'Converting speed',
   instruction: 'Convert the speed.',
   answerKind: 'number',
+  synth: { consts: [10, 60, 1000, 3600, { code: '3.6', value: q(18, 5) }], decimal: true },
   generate(rng: Rng): Problem {
     const v = 18 * int(rng, 1, 10);
     return { family: 'speed-units', tpl: 'kmh-to-ms', prompt: `${v} km/h = ? m/s`, data: { v } };

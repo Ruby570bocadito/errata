@@ -20,6 +20,7 @@ export const fractionAddition: Family = {
   title: 'Adding fractions',
   instruction: 'Add the fractions.',
   answerKind: 'number',
+  synth: { atoms: [{ code: 'lcm(b, d)', fn: (e) => lcm(e.b, e.d) }, { code: 'max(b, d)', fn: (e) => Math.max(e.b, e.d) }] },
   generate(rng: Rng): Problem {
     const b = pick(rng, DENOMINATORS);
     let d = pick(rng, DENOMINATORS);
@@ -136,6 +137,7 @@ export const orderOfOperations: Family = {
   title: 'Order of operations',
   instruction: 'Work out the result.',
   answerKind: 'number',
+  synth: {},
   generate(rng: Rng): Problem {
     const tpl = pick<OrderTpl>(rng, ['add-mul', 'sub-mul', 'add-div', 'sub-div', 'mul-add-mul']);
     if (tpl === 'add-mul') {
@@ -215,6 +217,7 @@ export const negativeSquares: Family = {
   title: 'Squares and minus signs',
   instruction: 'Work out the result.',
   answerKind: 'number',
+  synth: { consts: [2], signed: true },
   generate(rng: Rng): Problem {
     const a = int(rng, 2, 9);
     return rng() < 0.6
@@ -270,6 +273,7 @@ export const basicPowers: Family = {
   title: 'Powers',
   instruction: 'Work out the result.',
   answerKind: 'number',
+  synth: { consts: [1, 2], atoms: [{ code: 'a ** e', fn: (e) => e.a ** e.e }] },
   generate(rng: Rng): Problem {
     if (rng() < 0.3) {
       const a = int(rng, 2, 9);
@@ -328,6 +332,7 @@ export const subtractNegative: Family = {
   title: 'Subtracting a negative number',
   instruction: 'Work out the result.',
   answerKind: 'number',
+  synth: { signed: true },
   generate(rng: Rng): Problem {
     const a = int(rng, 1, 9);
     let b = int(rng, 1, 9);
@@ -368,6 +373,7 @@ export const multiplyNegatives: Family = {
   title: 'Multiplying negative numbers',
   instruction: 'Work out the result.',
   answerKind: 'number',
+  synth: { signed: true },
   generate(rng: Rng): Problem {
     const [a, b] = [int(rng, 2, 9), int(rng, 2, 9)];
     return rng() < 0.6
@@ -415,6 +421,7 @@ export const linearEquations: Family = {
   title: 'Solving equations',
   instruction: 'Find x.',
   answerKind: 'number',
+  synth: {},
   generate(rng: Rng): Problem {
     const a = int(rng, 2, 6);
     const x = int(rng, 2, 9);

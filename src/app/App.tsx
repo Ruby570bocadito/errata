@@ -6,7 +6,11 @@ import { Erra, Mark } from './Erra';
 import { Session, pretty } from './Session';
 import { clearProgress, loadProgress, saveProgress, type Progress, type SkillStatus } from './storage';
 
-type View = { name: 'home' } | { name: 'session'; familyId: string; visit: number } | { name: 'collection' };
+type View =
+  | { name: 'home' }
+  | { name: 'session'; familyId: string; visit: number; fool: boolean }
+  | { name: 'collection' }
+  | { name: 'fool' };
 
 const PACKS: Array<{ id: Pack; label: string }> = [
   { id: 'math', label: 'Maths' },
@@ -41,8 +45,9 @@ export function App() {
         <Session
           key={`${view.familyId}-${view.visit}`}
           family={family}
-          onExit={() => setView({ name: 'home' })}
-          onRestart={() => setView({ name: 'session', familyId: view.familyId, visit: view.visit + 1 })}
+          fool={view.fool}
+          onExit={() => setView(view.fool ? { name: 'fool' } : { name: 'home' })}
+          onRestart={() => setView({ ...view, visit: view.visit + 1 })}
           onResult={(status, bugId) =>
             update({ ...progress, seenIntro: true, skills: { ...progress.skills, [family.id]: { status, bugId, day: today() } } })
           }
@@ -55,6 +60,32 @@ export function App() {
     return (
       <div className="app">
         <Collection progress={progress} onBack={() => setView({ name: 'home' })} onReset={() => { clearProgress(); setProgress(loadProgress()); }} />
+      </div>
+    );
+  }
+
+  if (view.name === 'fool') {
+    return (
+      <div className="app">
+        <header className="top">
+          <button className="icon-btn" onClick={() => setView({ name: 'home' })} aria-label="Back to skills">✕</button>
+          <div className="meter">
+            <div className="meter-label">Fool Erra</div>
+            <div className="subtitle">Invent your own wrong rule</div>
+          </div>
+        </header>
+        <section className="stage">
+          <div className="bubble">Make up a wrong rule and stick to it for three questions. I’ll write it as code, then seal your next answer.</div>
+          <Erra pose="smug" size={140} />
+        </section>
+        <main className="content">
+          <p className="eyebrow">Pick where to try</p>
+          <div className="stack">
+            {families.map((family) => (
+              <SkillButton key={family.id} family={family} status={null} onOpen={() => setView({ name: 'session', familyId: family.id, visit: 0, fool: true })} />
+            ))}
+          </div>
+        </main>
       </div>
     );
   }
@@ -80,6 +111,10 @@ export function App() {
       </section>
 
       <main className="content">
+        <button className="fool" onClick={() => setView({ name: 'fool' })}>
+          <span><strong>Think you can fool me?</strong>Invent your own wrong rule. I’ll write it as code.</span>
+          <span className="arrow" aria-hidden="true">→</span>
+        </button>
         <div className="tabs" role="tablist" aria-label="Subjects">
           {PACKS.map((p) => (
             <button key={p.id} role="tab" className="tab" aria-selected={pack === p.id} onClick={() => setPack(p.id)}>{p.label}</button>
@@ -91,7 +126,7 @@ export function App() {
               key={family.id}
               family={family}
               status={progress.skills[family.id]?.status ?? 'new'}
-              onOpen={() => setView({ name: 'session', familyId: family.id, visit: 0 })}
+              onOpen={() => setView({ name: 'session', familyId: family.id, visit: 0, fool: false })}
             />
           ))}
         </div>
@@ -101,10 +136,10 @@ export function App() {
   );
 }
 
-function SkillButton({ family, status, onOpen }: { family: Family; status: SkillStatus | 'new'; onOpen: () => void }) {
+function SkillButton({ family, status, onOpen }: { family: Family; status: SkillStatus | 'new' | null; onOpen: () => void }) {
   // One example exercise, always the same for a given skill.
   const sample = useMemo(() => family.generate(makeRng(family.id.length * 97 + 5)).prompt, [family]);
-  const chip = CHIP[status];
+  const chip = status ? CHIP[status] : null;
   return (
     <button className="skill" onClick={onOpen}>
       <span className="skill-main">
@@ -112,7 +147,7 @@ function SkillButton({ family, status, onOpen }: { family: Family; status: Skill
         <br />
         <span className="skill-sample">{sample}{family.answerKind === 'text' ? ' ?' : ' = ?'}</span>
       </span>
-      <span className={`chip ${chip.tone}`}>{chip.text}</span>
+      {chip && <span className={`chip ${chip.tone}`}>{chip.text}</span>}
     </button>
   );
 }

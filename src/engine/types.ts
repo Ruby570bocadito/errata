@@ -1,4 +1,5 @@
 import type { Rng } from './rng';
+import type { SynthProfile } from './synth';
 
 /** An answer: `key` is what gets compared, `show` is what a person would write. */
 export interface Out {
@@ -55,4 +56,6 @@ export interface Family {
   /** The right procedure for this problem, step by step. */
   solve(p: Problem): string[];
   rules: Rule[];
+  /** What the search for unlisted bugs may use in this skill (numbers only; words need nothing). */
+  synth?: SynthProfile;
 }
