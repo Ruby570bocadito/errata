@@ -34,6 +34,10 @@ export interface Rule {
   prevalence: number;
   /** Returns null when the rule says nothing about this problem (the student then answers correctly). */
   apply(p: Problem): Out | null;
+  /** How the bug works this problem out, in one line, e.g. "(3 + 1) / (4 + 2) = 4/6". */
+  working(p: Problem): string;
+  /** How to do it right, in one or two sentences. */
+  fix: string;
 }
 
 export type Pack = 'math' | 'science' | 'english';
@@ -48,5 +52,7 @@ export interface Family {
   answerKind: 'number' | 'text';
   generate(rng: Rng): Problem;
   correct(p: Problem): Out;
+  /** The right procedure for this problem, step by step. */
+  solve(p: Problem): string[];
   rules: Rule[];
 }
