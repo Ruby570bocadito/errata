@@ -1,0 +1,71 @@
+// Spanish wording for the test page. The product itself is in English; this page is only a tool
+// to try the engine with Spanish-speaking volunteers.
+
+export const INSTRUCTION: Record<string, string> = {
+  'frac-add': 'Suma las fracciones. Escribe el resultado así: 5/4',
+  'order-ops': 'Calcula el resultado.',
+  'neg-sq': 'Calcula el resultado.',
+  'pow-basic': 'Calcula el resultado.',
+  'int-sub-neg': 'Calcula el resultado.',
+  'int-mult': 'Calcula el resultado.',
+  'linear-eq': 'Resuelve la ecuación. ¿Cuánto vale x?',
+  'area-units': 'Convierte la superficie.',
+  'speed-units': 'Convierte la velocidad.',
+  'eng-irregular-past': 'Escribe el pasado simple en inglés.',
+  'eng-doubling': 'Escribe el pasado simple en inglés.',
+  'eng-y-past': 'Escribe el pasado simple en inglés.',
+};
+
+export const FAMILY: Record<string, string> = {
+  'frac-add': 'Sumar fracciones',
+  'order-ops': 'Orden de las operaciones',
+  'neg-sq': 'Cuadrados y signo menos',
+  'pow-basic': 'Potencias',
+  'int-sub-neg': 'Restar un número negativo',
+  'int-mult': 'Multiplicar negativos',
+  'linear-eq': 'Ecuaciones',
+  'area-units': 'Unidades de superficie',
+  'speed-units': 'Unidades de velocidad',
+  'eng-irregular-past': 'Verbos irregulares en inglés',
+  'eng-doubling': 'Inglés: doblar la consonante',
+  'eng-y-past': 'Inglés: verbos acabados en -y',
+};
+
+export const RULE: Record<string, string> = {
+  'frac-add/tops-and-bottoms': 'Sumas los de arriba entre sí y los de abajo entre sí.',
+  'frac-add/common-bottom-same-tops': 'Buscas el denominador común (el mínimo común múltiplo), pero arriba sumas los numeradores tal cual, sin convertirlos.',
+  'frac-add/multiply-bottoms-same-tops': 'Multiplicas los de abajo, pero arriba sumas los numeradores tal cual, sin convertirlos.',
+  'frac-add/bigger-bottom': 'Sumas los de arriba y abajo dejas el denominador más grande.',
+  'order-ops/left-to-right': 'Calculas de izquierda a derecha, como se lee, sin hacer antes las multiplicaciones y divisiones.',
+  'order-ops/addition-first': 'Haces primero las sumas y restas, y después las multiplicaciones y divisiones.',
+  'neg-sq/minus-inside': 'Elevas al cuadrado también el signo menos, aunque no haya paréntesis: −3² te da 9.',
+  'neg-sq/always-negative': 'Dejas el signo menos después de elevar al cuadrado, aunque esté dentro del paréntesis: (−3)² te da −9.',
+  'neg-sq/double': 'Multiplicas por 2 en vez de elevar al cuadrado, y dejas el menos.',
+  'pow-basic/times-exponent': 'Multiplicas la base por el exponente: 2³ te da 6.',
+  'pow-basic/zero-is-zero': 'Cualquier número elevado a 0 te da 0. Lo demás lo haces bien.',
+  'pow-basic/zero-is-base': 'Un número elevado a 0 se queda como está: 7⁰ te da 7. Lo demás lo haces bien.',
+  'int-sub-neg/ignore-double-minus': 'Tratas “menos un negativo” como una resta normal: 5 − (−3) te da 2.',
+  'int-sub-neg/all-negative': 'Sumas los números y pones el resultado en negativo: 5 − (−3) te da −8.',
+  'int-mult/negatives-stay-negative': 'Negativo por negativo te sigue dando negativo.',
+  'int-mult/sign-forgetter': 'Multiplicas los números y te olvidas del signo.',
+  'linear-eq/no-sign-flip': 'Pasas el número al otro lado sin cambiarle el signo.',
+  'linear-eq/subtract-coefficient': 'Al final restas el número que acompaña a la x, en vez de dividir entre él.',
+  'linear-eq/divide-one-term': 'Divides solo el número de la derecha entre el que acompaña a la x, y luego pasas el otro.',
+  'area-units/line-factor': 'Usas el factor de las longitudes (como si fueran metros y no metros cuadrados).',
+  'area-units/double-factor': 'Como es “al cuadrado”, multiplicas el factor de las longitudes por 2.',
+  'area-units/divide-instead': 'Divides en vez de multiplicar (con el factor correcto, el de las superficies).',
+  'area-units/divide-line-factor': 'Divides entre el factor de las longitudes.',
+  'speed-units/multiply-3-6': 'Multiplicas por 3,6 en vez de dividir.',
+  'speed-units/only-metres': 'Pasas los kilómetros a metros y te olvidas de las horas.',
+  'speed-units/hour-is-60': 'Pasas a metros y divides entre 60, como si una hora tuviera 60 segundos.',
+  'speed-units/only-time': 'Solo divides entre 60.',
+  'eng-irregular-past/add-ed': 'A todos los verbos les añades -ed, también a los irregulares (go → goed).',
+  'eng-irregular-past/no-change': 'Dejas el verbo como está, en presente.',
+  'eng-irregular-past/double-past': 'Pones la forma irregular correcta y además le añades -ed (go → wented).',
+  'eng-doubling/never-double': 'Nunca doblas la última consonante (stop → stoped).',
+  'eng-doubling/always-double': 'Doblas siempre la última consonante (open → openned).',
+  'eng-y-past/keep-y': 'Dejas la y y añades -ed (study → studyed).',
+  'eng-y-past/always-ied': 'Cambias siempre la y por -ied (play → plaied).',
+};
+
+export const AGES = ['Prefiero no decirlo', '12 o menos', '13–15', '16–18', '19 o más'];

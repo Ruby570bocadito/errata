@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prueba de Erra</title>
+<style>
+  :root { --cream:#FFF7EA; --paper:#FFFFFF; --ink:#1E1B22; --muted:#6E6877; --line:#EADFCB; --red:#E8372C; --green:#0E8F60; --sun:#FFC83D; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 17px/1.45 ui-rounded, "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 8px; padding: 14px 18px 0; max-width: 520px; margin: auto; font-weight: 900; font-size: 18px; }
+  header svg { width: 22px; height: 22px; }
+  main { max-width: 520px; margin: 10px auto 40px; padding: 18px; background: var(--paper); border: 2px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink); }
+  @media (max-width: 560px) { main { margin: 10px 12px 40px; } }
+  h1 { font-size: 26px; margin: 0 0 10px; line-height: 1.15; }
+  h2 { font-size: 18px; margin: 22px 0 8px; }
+  p { margin: 0 0 12px; }
+  .small { font-size: 14px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .big { font-size: 20px; }
+  .instruction { font-weight: 700; margin-top: 6px; }
+  .prompt { font-size: 34px; font-weight: 900; text-align: center; margin: 14px 0 16px; letter-spacing: .5px; }
+  .field { display: block; font-weight: 700; margin: 14px 0; }
+  select, input, textarea { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 12px 14px; margin-top: 6px; }
+  input { font-size: 24px; font-weight: 800; text-align: center; }
+  textarea { font: 13px/1.35 ui-monospace, Consolas, monospace; word-break: break-all; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .keys { display: flex; gap: 8px; justify-content: center; margin: 10px 0 0; }
+  .keys button { font: inherit; font-weight: 900; font-size: 20px; width: 56px; height: 46px; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+  .keys button:active { transform: translateY(3px); box-shadow: none; }
+  .btn { display: block; width: 100%; font: inherit; font-weight: 900; font-size: 18px; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 14px; margin-top: 12px; box-shadow: 0 5px 0 var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--ink); color: #fff; box-shadow: 0 5px 0 #000; }
+  .btn:active { transform: translateY(5px); box-shadow: none; }
+  .link { display: block; width: 100%; font: inherit; font-size: 15px; font-weight: 700; color: var(--muted); background: none; border: 0; padding: 12px; margin-top: 6px; text-decoration: underline; cursor: pointer; }
+  .error { color: #B3261E; font-weight: 700; min-height: 1.3em; margin: 8px 0 0; text-align: center; }
+  .card { background: #FFF3D6; border: 2px dashed var(--ink); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+  .card p:last-child { margin-bottom: 0; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.wrong td:nth-child(2) { color: #B3261E; font-weight: 800; }
+  .hit { color: var(--green); font-weight: 900; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#E8372C" stroke-width="5" stroke-linecap="round"/></svg>
+  errata · prueba
+</header>
+<main id="app"></main>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
