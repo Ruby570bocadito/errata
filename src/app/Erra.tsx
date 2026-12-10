@@ -16,8 +16,10 @@ const backOut = (p: number): number => {
   const x = p - 1;
   return x * x * ((s + 1) * x + s) + 1;
 };
+/** The device asks for less movement, or the student chose calm mode. */
 const prefersReducedMotion = (): boolean =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (typeof document !== 'undefined' && document.documentElement.dataset.calm === '1') ||
+  (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 interface Props {
   shape?: ErraShape;

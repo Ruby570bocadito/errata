@@ -2,7 +2,9 @@ import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { parseAnswer } from '../engine/answers';
 import { HUNT_MAX, HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase, type Question, type Turn } from '../engine/session';
 import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } from '../engine/synth';
-import type { Family, Rule } from '../engine/types';
+import type { Family, Problem, Rule } from '../engine/types';
+import { tx } from '../i18n/tr';
+import { t, type UiKey } from '../i18n/ui';
 import { Confetti, Erra, type ErraPose } from './Erra';
 import type { SkillStatus } from './storage';
 
@@ -16,18 +18,10 @@ const randomSalt = (): string => {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 };
 
-const HUNT_LINES = [
-  'Just answer. No right or wrong yet: I’m watching how you think.',
-  'Hmm.',
-  'Interesting…',
-  'One more. I’m starting to see something.',
-  'Keep going.',
-  'Last one before I decide.',
-];
-
 const TERMINAL: Partial<Record<Phase, SkillStatus>> = { patched: 'patched', alive: 'alive', clean: 'clean', unsure: 'unsure' };
-
 const count = (n: number): string => n.toLocaleString('en-US');
+/** Maths and exercises always read left to right, also inside a right-to-left language. */
+export const Ltr = ({ children }: { children: ReactNode }) => <bdi dir="ltr">{children}</bdi>;
 
 interface Props {
   family: Family;
@@ -45,7 +39,7 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
 
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   const [value, setValue] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<UiKey | null>(null);
   /** A question just answered whose seal is being opened before moving on. */
   const [reveal, setReveal] = useState<Turn | null>(null);
   const [wrongGuesses, setWrongGuesses] = useState<string[]>([]);
@@ -76,16 +70,22 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
     if (!session.question) return;
     const asked = session.question.phase;
     if (raw !== '' && parseAnswer(raw, family.answerKind).length === 0) {
-      setError('I can’t read that number. Try 7, −3, 5/4 or 0.25');
+      setError('q.badNumber');
       return;
     }
     const turn = session.answer(raw);
     setValue('');
-    setError('');
+    setError(null);
     if (asked === 'retest' || (asked === 'call' && session.phase !== 'bug')) setReveal(turn);
     if (asked === 'call' && session.phase === 'bug') setHop((n) => n + 1);
     refresh();
   }
+
+  const submitRef = useRef(() => {});
+  submitRef.current = () => {
+    if (value.trim()) submit(value.trim());
+    else setError('q.empty');
+  };
 
   // Typing on a real keyboard works too.
   useEffect(() => {
@@ -101,94 +101,69 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [question, family.answerKind]);
-  const submitRef = useRef(() => {});
-  submitRef.current = () => {
-    if (value.trim()) submit(value.trim());
-    else setError('Write an answer first, or tap “I don’t know”.');
-  };
 
   // ---------- what Erra looks like and says ----------
 
   let pose: ErraPose = 'idle';
   let shape: 'x' | 'check' = 'x';
-  let line = '';
+  let line: UiKey = 'erra.hunt.0';
   if (reveal) {
-    if (reveal.phase === 'call') {
-      pose = 'oops';
-      line = 'Huh. You surprised me.';
-    } else if (reveal.isRight) {
-      pose = 'oops';
-      line = session.phase === 'patched' ? 'Wrong again. I’m losing you…' : 'I was sure you’d write that. You didn’t.';
-    } else if (reveal.matched) {
-      pose = 'smug';
-      line = 'Still me! That’s exactly what I’d write.';
-    } else {
-      pose = 'think';
-      line = 'Not my answer, and not the right one either.';
-    }
+    if (reveal.phase === 'call') [pose, line] = ['oops', 'erra.reveal.surprise'];
+    else if (reveal.isRight) [pose, line] = ['oops', session.phase === 'patched' ? 'erra.reveal.losing' : 'erra.reveal.right'];
+    else if (reveal.matched) [pose, line] = ['smug', 'erra.reveal.still'];
+    else [pose, line] = ['think', 'erra.reveal.other'];
   } else if (searching) {
-    pose = 'think';
-    line = 'I’ve never seen this one. Give me a second…';
+    [pose, line] = ['think', 'erra.searching'];
   } else if (phase === 'hunt') {
     pose = 'think';
     line = fool
-      ? ['Invent a wrong rule. Any rule. Use it on three questions and I’ll write it as code.', 'Go on.', 'One more with the same rule.'][Math.min(session.turns.length, 2)]
-      : HUNT_LINES[Math.min(session.turns.length, HUNT_LINES.length - 1)];
+      ? (['erra.fool.0', 'erra.fool.1', 'erra.fool.2'] as const)[Math.min(session.turns.length, 2)]
+      : (['erra.hunt.0', 'erra.hunt.1', 'erra.hunt.2', 'erra.hunt.3', 'erra.hunt.4', 'erra.hunt.5'] as const)[Math.min(session.turns.length, 5)];
   } else if (phase === 'call') {
-    pose = 'smug';
-    line = custom
-      ? 'Nobody taught me this bug. But I think I worked it out. Sealed.'
-      : fool ? 'Nice try. I know this one already. Sealed.' : 'I know what you’ll write next. I’ve sealed it.';
+    [pose, line] = ['smug', custom ? 'erra.call.custom' : fool ? 'erra.call.fool' : 'erra.call'];
   } else if (phase === 'bug') {
-    pose = 'smug';
-    line = custom ? 'Got you. I wrote your rule myself.' : 'Called it! Meet your bug: that’s me.';
+    [pose, line] = ['smug', custom ? 'erra.bug.custom' : 'erra.bug'];
   } else if (phase === 'teach') {
-    pose = wrongGuesses.length ? 'oops' : 'wave';
-    line = wrongGuesses.length ? 'Not that one. Look at my working again.' : 'Your turn to be the teacher. I solved this one my way.';
+    [pose, line] = wrongGuesses.length ? ['oops', 'erra.teach.miss'] : ['wave', 'erra.teach'];
   } else if (phase === 'fix') {
-    pose = 'idle';
-    line = 'Fine, you caught me. Here’s how it should go.';
+    [pose, line] = ['idle', 'erra.fix'];
   } else if (phase === 'retest') {
     pose = 'think';
-    line = session.streak === 0 ? 'Now prove it. I’ve sealed what I would write.' : session.streak === 1 ? 'Lucky. Again.' : 'One more and I’m gone…';
+    line = (['erra.retest.0', 'erra.retest.1', 'erra.retest.2'] as const)[Math.min(session.streak, 2)];
   } else if (phase === 'patched') {
-    pose = 'cheer';
-    shape = 'check';
-    line = 'I can’t predict you anymore.';
+    [pose, shape, line] = ['cheer', 'check', 'erra.patched'];
   } else if (phase === 'alive') {
-    pose = 'smug';
-    line = 'I’m still here. That’s normal: bugs take a few rounds.';
+    [pose, line] = ['smug', 'erra.alive'];
   } else if (phase === 'clean') {
-    pose = 'cheer';
-    shape = 'check';
-    line = fool ? 'Those were the right answers. Invent a wrong rule!' : 'Nothing to catch here. You’ve got this.';
+    [pose, shape, line] = ['cheer', 'check', fool ? 'erra.clean.fool' : 'erra.clean'];
   } else if (phase === 'unsure') {
-    pose = session.rulesTried > 0 ? 'oops' : 'think';
-    line = session.rulesTried > 0 ? 'You beat me.' : 'I can’t call it. I’d rather say so than guess.';
+    [pose, line] = session.rulesTried > 0 ? ['oops', 'erra.beaten'] : ['think', 'erra.unsure'];
   }
 
   // ---------- the progress meter ----------
 
-  let meter: ReactNode = null;
+  let meter: ReactNode;
   if (phase === 'hunt' || phase === 'call') {
-    meter = <Meter label={fool ? 'Your invented rule' : 'Watching how you think'} total={fool ? HUNT_MIN : HUNT_MAX} on={Math.min(session.turns.length, fool ? HUNT_MIN : HUNT_MAX)} />;
+    const total = fool ? HUNT_MIN : HUNT_MAX;
+    meter = <Meter label={t(fool ? 'meter.invented' : 'meter.watching')} total={total} on={Math.min(session.turns.length, total)} />;
   } else if (phase === 'retest' || (reveal && reveal.phase === 'retest')) {
-    meter = <Meter label="Bug strength" total={PATCH_STREAK} on={session.bugStrength} bug />;
+    meter = <Meter label={t('meter.strength')} total={PATCH_STREAK} on={session.bugStrength} bug />;
   } else if (bug) {
-    meter = <div className="meter"><div className="meter-label">Your bug</div><div className="subtitle">{bug.name}</div></div>;
+    meter = <div className="meter"><div className="meter-label">{t('meter.bug')}</div><div className="subtitle">{custom ? t('bug.ownRule') : tx(bug.name)}</div></div>;
   } else {
-    meter = <div className="meter"><div className="meter-label">{family.title}</div></div>;
+    meter = <div className="meter"><div className="meter-label">{tx(family.title)}</div></div>;
   }
 
+  const lineText = t(line);
   return (
     <>
       <header className="top">
-        <button className="icon-btn" onClick={onExit} aria-label="Back to skills">✕</button>
+        <button className="icon-btn" onClick={onExit} aria-label={t('nav.close')}>✕</button>
         {meter}
       </header>
 
       <section className="stage">
-        <div className="bubble" aria-live="polite" key={line}>{line}</div>
+        <div className="bubble" aria-live="polite" key={lineText}>{lineText}</div>
         <div className="erra-wrap">
           <Erra shape={shape} pose={pose} hop={hop} size={phase === 'bug' || done ? 190 : 170} />
           <Confetti burst={phase === 'patched' && !reveal ? hop : 0} />
@@ -215,8 +190,8 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
             family={family}
             question={question}
             value={value}
-            error={error}
-            onChange={(next) => { setValue(next); setError(''); }}
+            error={error ? t(error) : ''}
+            onChange={(next) => { setValue(next); setError(null); }}
             onSubmit={() => submitRef.current()}
             onSkip={() => submit('')}
           />
@@ -237,11 +212,11 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
         {!reveal && phase === 'teach' && bug && session.teachProblem && (
           <div className="card stack">
             <div className="stack-s">
-              <span className="eyebrow">Erra’s working</span>
-              <div className="prompt">{session.teachProblem.prompt}</div>
-              <div className="working">{pretty(bug.working(session.teachProblem))}</div>
+              <span className="eyebrow">{t('teach.working')}</span>
+              <div className="prompt"><Ltr>{session.teachProblem.prompt}</Ltr></div>
+              <div className="working"><Ltr>{pretty(bug.working(session.teachProblem))}</Ltr></div>
             </div>
-            <p className="subtitle">What would you tell Erra?</p>
+            <p className="subtitle">{t('teach.ask')}</p>
             <div className="stack-s">
               {session.teachOptions.map((option) => (
                 <button
@@ -254,7 +229,7 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
                     refresh();
                   }}
                 >
-                  “{option.plain}”
+                  {tx(option.plain)}
                 </button>
               ))}
             </div>
@@ -264,62 +239,56 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
         {!reveal && phase === 'fix' && bug && session.teachProblem && (
           <div className="card stack">
             <div className="stack-s">
-              <span className="eyebrow">The fix</span>
-              <p className="subtitle">{bug.fix}</p>
+              <span className="eyebrow">{t('fix.title')}</span>
+              <p className="subtitle">{tx(bug.fix)}</p>
             </div>
             <div className="stack-s">
-              <span className="eyebrow">The right way: {session.teachProblem.prompt}</span>
-              <ol className="steps">
-                {family.solve(session.teachProblem).map((step) => <li key={step}>{step}</li>)}
-              </ol>
+              <span className="eyebrow">{t('fix.rightWay', session.teachProblem.prompt)}</span>
+              <Steps family={family} problem={session.teachProblem} />
             </div>
-            <button className="btn primary" onClick={() => { session.startRetest(); refresh(); }}>Try it yourself</button>
+            <button className="btn primary" onClick={() => { session.startRetest(); refresh(); }}>{t('fix.try')}</button>
           </div>
         )}
 
         {done === 'patched' && bug && (
           <div className="card stack center">
-            <span className="eyebrow">Bug patched</span>
-            <h1 className="title">{bug.name}</h1>
-            <p>{PATCH_STREAK} right answers in a row, each one against a sealed prediction of what your bug would write.</p>
-            <p className="note">Come back in a few days. If I still can’t predict you, it’s really gone.</p>
-            <button className="btn go" onClick={onExit}>Back to skills</button>
+            <span className="eyebrow">{t('end.patched')}</span>
+            <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
+            <p>{t('end.patchedText', PATCH_STREAK)}</p>
+            <p className="note">{t('end.comeBack')}</p>
+            <button className="btn go" onClick={onExit}>{t('end.back')}</button>
           </div>
         )}
 
         {done === 'alive' && bug && (
           <div className="card stack">
-            <span className="eyebrow">Still alive</span>
-            <h1 className="title">{bug.name}</h1>
-            <p className="subtitle">{bug.fix}</p>
+            <span className="eyebrow">{t('end.alive')}</span>
+            <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
+            <p className="subtitle">{tx(bug.fix)}</p>
             <Review turns={session.retestTurns} />
-            <button className="btn primary" onClick={onRestart}>Go again</button>
-            <button className="link" onClick={onExit}>Back to skills</button>
+            <button className="btn primary" onClick={onRestart}>{t('end.again')}</button>
+            <button className="link" onClick={onExit}>{t('end.back')}</button>
           </div>
         )}
 
         {done === 'clean' && (
           <div className="card stack center">
-            <span className="eyebrow">No bug found</span>
-            <h1 className="title">{family.title}</h1>
-            <p>I sealed “you’ll get it right” and you did, {session.turns.filter((t) => t.isRight).length} times out of {session.turns.length}.</p>
-            {fool && <button className="btn primary" onClick={onRestart}>Invent a wrong rule</button>}
-            <button className="btn go" onClick={onExit}>Back to skills</button>
+            <span className="eyebrow">{t('end.clean')}</span>
+            <h1 className="title">{tx(family.title)}</h1>
+            <p>{t('end.cleanText', session.turns.filter((turn) => turn.isRight).length, session.turns.length)}</p>
+            {fool && <button className="btn primary" onClick={onRestart}>{t('end.invent')}</button>}
+            <button className="btn go" onClick={onExit}>{t('end.back')}</button>
           </div>
         )}
 
         {done === 'unsure' && (
           <div className="card stack">
-            <span className="eyebrow">{session.rulesTried > 0 ? 'No rule found' : 'No single rule'}</span>
-            <p className="subtitle">
-              {session.rulesTried > 0
-                ? `I ran ${count(session.rulesTried)} rules on your answers and none reproduces all of them.`
-                : 'Your answers don’t follow one bug I know. Here is what happened.'}
-            </p>
-            {session.rulesTried > 0 && <p className="note">I can only work out rules that use up to {MAX_NUMBERS} numbers from the question. Yours is bigger, or you changed it on the way.</p>}
+            <span className="eyebrow">{t(session.rulesTried > 0 ? 'end.noRule' : 'end.noSingle')}</span>
+            <p className="subtitle">{session.rulesTried > 0 ? t('end.noRuleText', count(session.rulesTried)) : t('end.noSingleText')}</p>
+            {session.rulesTried > 0 && <p className="note">{t('end.limit', MAX_NUMBERS)}</p>}
             <Review turns={session.turns} />
-            <button className="btn primary" onClick={onRestart}>Try again</button>
-            <button className="link" onClick={onExit}>Back to skills</button>
+            <button className="btn primary" onClick={onRestart}>{t('end.retry')}</button>
+            <button className="link" onClick={onExit}>{t('end.back')}</button>
           </div>
         )}
       </main>
@@ -331,10 +300,18 @@ function Meter({ label, total, on, bug = false }: { label: string; total: number
   return (
     <div className="meter">
       <div className="meter-label">{label}</div>
-      <div className={`dots${bug ? ' bug' : ''}`} role="img" aria-label={`${label}: ${on} of ${total}`}>
+      <div className={`dots${bug ? ' bug' : ''}`} role="img" aria-label={`${label}: ${on} / ${total}`}>
         {Array.from({ length: total }, (_, i) => <i key={i} className={i < on ? 'on' : bug ? 'gone' : ''} />)}
       </div>
     </div>
+  );
+}
+
+function Steps({ family, problem }: { family: Family; problem: Problem }) {
+  return (
+    <ol className="steps">
+      {family.solve(problem).map((line) => <li key={line}>{pretty(line)}</li>)}
+    </ol>
   );
 }
 
@@ -351,8 +328,8 @@ function SealChip({ question, open = false }: { question: Question; open?: boole
   return (
     <div className={`seal${open ? ' open' : ''}`}>
       <Lock />
-      <span>{open ? 'Seal opened' : 'Prediction sealed'}</span>
-      <code>#{question.seal.hash.slice(0, 8)}</code>
+      <span>{t(open ? 'seal.opened' : 'seal.sealed')}</span>
+      <code dir="ltr">#{question.seal.hash.slice(0, 8)}</code>
     </div>
   );
 }
@@ -361,11 +338,11 @@ function VerifySeal({ turn }: { turn: Turn }) {
   const valid = verifySeal(turn.seal, turn.problem, turn.sealed);
   return (
     <details className="verify">
-      <summary>How do I know Erra didn’t cheat?</summary>
-      <p>Before you answered, Erra showed the fingerprint (SHA-256) of its prediction. A fingerprint can’t be changed afterwards.</p>
-      <code>{pretty(turn.seal.text)}</code>
-      <code>{turn.seal.hash}</code>
-      <p className={valid ? 'tick' : ''}><strong>{valid ? '✓ The fingerprint matches the sealed answer.' : '✗ The fingerprint does not match.'}</strong></p>
+      <summary>{t('seal.why')}</summary>
+      <p>{t('seal.explain')}</p>
+      <code dir="ltr">{pretty(turn.seal.text)}</code>
+      <code dir="ltr">{turn.seal.hash}</code>
+      <p className={valid ? 'tick' : ''}><strong>{t(valid ? 'seal.ok' : 'seal.bad')}</strong></p>
     </details>
   );
 }
@@ -386,35 +363,37 @@ function QuestionCard(props: {
     else if (key === 'C') props.onChange('');
     else props.onChange((value + (key === '−' ? '-' : key)).slice(0, 14));
   };
+  const label = (key: string): string => (key === '⌫' ? t('key.delete') : key === '/' ? t('key.fraction') : key === '−' ? t('key.minus') : key);
   return (
     <div className="card stack">
       <div className="stack-s">
-        <span className="instruction">{family.instruction}</span>
-        <div className={`prompt${question.problem.prompt.length > 14 ? ' wordy' : ''}`}>{question.problem.prompt}</div>
+        <span className="instruction">{tx(family.instruction)}</span>
+        <div className={`prompt${question.problem.prompt.length > 14 ? ' wordy' : ''}`}><Ltr>{question.problem.prompt}</Ltr></div>
       </div>
       {sealedOpenly && <SealChip question={question} />}
       {family.answerKind === 'number' ? (
         <div>
-          <div className={`answer-box${value ? '' : ' empty'}`} aria-live="polite">{value ? pretty(value) : 'Your answer'}</div>
-          <div className="keypad">
+          <div className={`answer-box${value ? '' : ' empty'}`} aria-live="polite">{value ? <Ltr>{pretty(value)}</Ltr> : t('q.yourAnswer')}</div>
+          <div className="keypad" dir="ltr">
             {['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '−'].map((key) => (
-              <button key={key} type="button" className={`key${/\d/.test(key) ? '' : ' soft'}`} onClick={() => press(key)} aria-label={key === '⌫' ? 'Delete' : key === '/' ? 'Fraction bar' : key === '−' ? 'Minus' : key}>
+              <button key={key} type="button" className={`key${/\d/.test(key) ? '' : ' soft'}`} onClick={() => press(key)} aria-label={label(key)}>
                 {key}
               </button>
             ))}
-            <button type="button" className="key soft" onClick={() => press('.')} aria-label="Decimal point">.</button>
+            <button type="button" className="key soft" onClick={() => press('.')} aria-label={t('key.point')}>.</button>
             <button type="button" className="key wide" onClick={() => press('0')}>0</button>
-            <button type="button" className="key soft" onClick={() => press('C')} aria-label="Clear">C</button>
+            <button type="button" className="key soft" onClick={() => press('C')} aria-label={t('key.clear')}>C</button>
           </div>
         </div>
       ) : (
         <form onSubmit={(event) => { event.preventDefault(); props.onSubmit(); }}>
           <input
             className="text-answer"
+            dir="ltr"
             value={value}
             onChange={(event) => props.onChange(event.target.value)}
-            aria-label="Your answer"
-            placeholder="Your answer"
+            aria-label={t('q.yourAnswer')}
+            placeholder={t('q.yourAnswer')}
             autoFocus
             autoCapitalize="off"
             autoCorrect="off"
@@ -424,8 +403,8 @@ function QuestionCard(props: {
         </form>
       )}
       <div className="error" role="alert">{error}</div>
-      <button className="btn primary" onClick={props.onSubmit}>Answer</button>
-      <button className="link" onClick={props.onSkip}>I don’t know</button>
+      <button className="btn primary" onClick={props.onSubmit}>{t('q.answer')}</button>
+      <button className="link" onClick={props.onSkip}>{t('q.skip')}</button>
     </div>
   );
 }
@@ -438,24 +417,18 @@ function Reveal({ turn, family, onNext }: { turn: Turn; family: Family; onNext: 
       <SealChip question={turn} open />
       <div className="versus">
         <div className={turn.matched ? 'hit' : ''}>
-          <div className="eyebrow">{turn.phase === 'retest' ? 'Your bug said' : 'Erra sealed'}</div>
-          <div className="big">{pretty(turn.sealed.show)}</div>
+          <div className="eyebrow">{t(turn.phase === 'retest' ? 'reveal.bugSaid' : 'reveal.sealed')}</div>
+          <div className="big"><Ltr>{pretty(turn.sealed.show)}</Ltr></div>
         </div>
         <div className={turn.isRight ? 'good' : ''}>
-          <div className="eyebrow">You wrote</div>
-          <div className="big">{skipped ? '?' : pretty(turn.raw)}</div>
+          <div className="eyebrow">{t('reveal.you')}</div>
+          <div className="big"><Ltr>{skipped ? '?' : pretty(turn.raw)}</Ltr></div>
         </div>
       </div>
-      <p className="subtitle center">
-        {turn.isRight ? '✓ That’s right.' : <>The right answer was {pretty(turn.right.show)}.</>}
-      </p>
-      {!turn.isRight && (
-        <ol className="steps">
-          {family.solve(turn.problem).map((step) => <li key={step}>{step}</li>)}
-        </ol>
-      )}
+      <p className="subtitle center">{turn.isRight ? t('reveal.right') : t('reveal.rightWas', pretty(turn.right.show))}</p>
+      {!turn.isRight && <Steps family={family} problem={turn.problem} />}
       <VerifySeal turn={turn} />
-      <button className="btn primary" onClick={onNext}>Next</button>
+      <button className="btn primary" onClick={onNext}>{t('q.next')}</button>
     </div>
   );
 }
@@ -500,10 +473,10 @@ function Thinking({ family, examples, onDone }: { family: Family; examples: Synt
   }, []);
   return (
     <div className="card stack center">
-      <span className="eyebrow">Working out your rule</span>
-      <div className="counter" aria-live="polite">{count(tried)}</div>
-      <p className="subtitle">rules tried</p>
-      <p className="small muted">Each candidate is run on your {examples.length} answers. Only a rule that reproduces every one of them survives. No AI, no network: a plain search on this device.</p>
+      <span className="eyebrow">{t('think.title')}</span>
+      <div className="counter" aria-live="polite" dir="ltr">{count(tried)}</div>
+      <p className="subtitle">{t('think.tried')}</p>
+      <p className="small muted">{t('think.text', examples.length)}</p>
     </div>
   );
 }
@@ -527,12 +500,12 @@ function BugCard({ session, bug, custom, fool, onNext, onRestart, onExit }: {
         <SealChip question={called} open />
         <div className="versus">
           <div className="hit">
-            <div className="eyebrow">Erra sealed</div>
-            <div className="big">{pretty(called.sealed.show)}</div>
+            <div className="eyebrow">{t('reveal.sealed')}</div>
+            <div className="big"><Ltr>{pretty(called.sealed.show)}</Ltr></div>
           </div>
           <div className="hit">
-            <div className="eyebrow">You wrote</div>
-            <div className="big">{pretty(called.raw)}</div>
+            <div className="eyebrow">{t('reveal.you')}</div>
+            <div className="big"><Ltr>{pretty(called.raw)}</Ltr></div>
           </div>
         </div>
         <VerifySeal turn={called} />
@@ -540,44 +513,42 @@ function BugCard({ session, bug, custom, fool, onNext, onRestart, onExit }: {
 
       <div className="card stack">
         <div className="stack-s">
-          <span className="eyebrow">{custom ? 'A bug nobody taught me' : 'Your bug'}</span>
-          <h1 className="title">{custom ? 'Your own rule' : bug.name}</h1>
-          {!custom && <p className="subtitle">{bug.plain}</p>}
+          <span className="eyebrow">{t(custom ? 'bug.unlisted' : 'bug.yours')}</span>
+          <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
+          {!custom && <p className="subtitle">{tx(bug.plain)}</p>}
         </div>
         <div className="stack-s">
-          <span className="eyebrow">{custom ? 'I wrote it as code' : 'The same rule, as code'}</span>
-          <div className="code">{bug.code}</div>
-          {custom && <p className="small">On the last question: <strong>{pretty(bug.working(called.problem))}</strong></p>}
+          <span className="eyebrow">{t(custom ? 'bug.wroteCode' : 'bug.asCode')}</span>
+          <div className="code" dir="ltr">{bug.code}</div>
+          {custom && <p className="small">{t('bug.lastQuestion')} <strong><Ltr>{pretty(bug.working(called.problem))}</Ltr></strong></p>}
         </div>
         <div className="stack-s">
-          <span className="eyebrow">Proof: the rule, run on your questions</span>
+          <span className="eyebrow">{t('bug.proof')}</span>
           <table className="proof">
-            <thead><tr><th>Question</th><th>You</th><th>The rule</th><th /></tr></thead>
+            <thead><tr><th>{t('table.question')}</th><th>{t('table.you')}</th><th>{t('table.rule')}</th><th /></tr></thead>
             <tbody>
               {proof.map((line) => (
                 <tr key={line.turn.problem.prompt}>
-                  <td>{line.turn.problem.prompt}</td>
-                  <td>{line.turn.raw === '' ? '?' : pretty(line.turn.raw)}</td>
-                  <td>{pretty(line.bugAnswer.show)}</td>
+                  <td><Ltr>{line.turn.problem.prompt}</Ltr></td>
+                  <td><Ltr>{line.turn.raw === '' ? '?' : pretty(line.turn.raw)}</Ltr></td>
+                  <td><Ltr>{pretty(line.bugAnswer.show)}</Ltr></td>
                   <td className={line.reproduces ? 'tick' : 'cross'}>{line.reproduces ? '✓' : '·'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="small"><strong>It reproduces {reproduced} of your {wrong.length} wrong answers, exactly.</strong></p>
+          <p className="small"><strong>{t('bug.reproduces', reproduced, wrong.length)}</strong></p>
         </div>
-        {custom && (
-          <p className="note">I ran {count(session.rulesTried)} rules on your first answers. This is the simplest one that reproduces all of them. Then I sealed what it would give next, and it matched.</p>
-        )}
+        {custom && <p className="note">{t('bug.searched', count(session.rulesTried))}</p>}
         {fool ? (
           <>
-            <button className="btn primary" onClick={onRestart}>Try another rule</button>
-            <button className="link" onClick={onExit}>Back to skills</button>
+            <button className="btn primary" onClick={onRestart}>{t('bug.another')}</button>
+            <button className="link" onClick={onExit}>{t('end.back')}</button>
           </>
         ) : (
           <>
-            <p className="note">The mistake is the bug, not you. Bugs get patched.</p>
-            <button className="btn primary" onClick={onNext}>Fix this bug</button>
+            <p className="note">{t('bug.notYou')}</p>
+            <button className="btn primary" onClick={onNext}>{t('bug.fix')}</button>
           </>
         )}
       </div>
@@ -588,13 +559,13 @@ function BugCard({ session, bug, custom, fool, onNext, onRestart, onExit }: {
 function Review({ turns }: { turns: Turn[] }) {
   return (
     <table className="proof">
-      <thead><tr><th>Question</th><th>You</th><th>Right answer</th><th /></tr></thead>
+      <thead><tr><th>{t('table.question')}</th><th>{t('table.you')}</th><th>{t('table.right')}</th><th /></tr></thead>
       <tbody>
         {turns.map((turn) => (
           <tr key={turn.problem.prompt}>
-            <td>{turn.problem.prompt}</td>
-            <td>{turn.raw === '' ? '?' : pretty(turn.raw)}</td>
-            <td>{pretty(turn.right.show)}</td>
+            <td><Ltr>{turn.problem.prompt}</Ltr></td>
+            <td><Ltr>{turn.raw === '' ? '?' : pretty(turn.raw)}</Ltr></td>
+            <td><Ltr>{pretty(turn.right.show)}</Ltr></td>
             <td className={turn.isRight ? 'tick' : 'cross'}>{turn.isRight ? '✓' : '✗'}</td>
           </tr>
         ))}

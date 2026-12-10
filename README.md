@@ -11,6 +11,10 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
 
 ## What is here today
 
+- `src/i18n`: languages. Content is written in English and the English phrase is the key of its
+  translation, so new content never breaks a language: it shows in English until its catalog
+  catches up. English and Spanish today (`npm run i18n:extract` lists what is left to translate).
+- `src/packs/curriculum.ts`: the path. Stages → units → stops.
 - `src/app`: the app. Erra watches a few answers, seals its prediction of the next one, shows
   your bug in words and as code with the proof, lets you correct Erra, and re-tests you until it
   can no longer predict you.

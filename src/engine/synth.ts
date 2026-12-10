@@ -1,4 +1,5 @@
 import { fromKey, keyOf, q, showQ, type Q } from './rational';
+import { tr, tx } from '../i18n/tr';
 import type { Family, Out, Problem, Rule } from './types';
 
 // Working out a bug nobody wrote down.
@@ -224,7 +225,9 @@ function numericRule(family: Family, tpl: string, found: Found, profile: SynthPr
   return {
     id: `${family.id}/custom-${++counter}`,
     name: 'Unlisted bug',
-    plain: `You calculate ${code}.`,
+    get plain() {
+      return tr`You calculate ${code}.`;
+    },
     code,
     prevalence: 0,
     apply: applyRule,
@@ -233,7 +236,9 @@ function numericRule(family: Family, tpl: string, found: Found, profile: SynthPr
       const numbers = node.withNumbers(envOf(p));
       return `${negated ? `−${wrap(numbers, node.prec < 3)}` : numbers} = ${v ? show(p, v) : '?'}`;
     },
-    fix: `That is not how ${family.title.toLowerCase()} works, even though it gives an answer every time. Here is the right way.`,
+    get fix() {
+      return tx('That rule gives an answer every time, but it is not how this works. Here is the right way.');
+    },
   };
 }
 
@@ -291,7 +296,9 @@ function textRule(family: Family, examples: SynthExample[]): { rule: Rule | null
     rule: {
       id: `${family.id}/custom-${++counter}`,
       name: 'Unlisted bug',
-      plain: `You write ${code}.`,
+      get plain() {
+        return tr`You write ${code}.`;
+      },
       code,
       prevalence: 0,
       apply: (p) => {
@@ -299,7 +306,9 @@ function textRule(family: Family, examples: SynthExample[]): { rule: Rule | null
         return text ? { key: text, show: text } : null;
       },
       working: (p) => `${code.replace(name, String(p.data[recipe.source]))} = ${runRecipe(recipe, p) ?? '?'}`,
-      fix: `That is not how ${family.title.toLowerCase()} work, even though it gives an answer every time. Here is the right way.`,
+      get fix() {
+        return tx('That rule gives an answer every time, but it is not how this works. Here is the right way.');
+      },
     },
   };
 }

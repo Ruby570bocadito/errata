@@ -15,7 +15,8 @@
     "gate:build": "vite build --config vite.gate.config.ts",
     "gate:report": "tsx tools/gate-report.ts",
     "typecheck": "tsc --noEmit",
-    "bench:unlisted": "tsx tools/bench-unlisted.ts"
+    "bench:unlisted": "tsx tools/bench-unlisted.ts",
+    "i18n:extract": "tsx tools/extract-content.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
