@@ -36,3 +36,17 @@
 .stop-status.patched, .stop-status.clean { color: var(--green-ink); }
 .stop .arrow { font-size: var(--t-22); font-weight: 800; color: #B9B1A3; }
 [dir="rtl"] .stop .arrow, [dir="rtl"] .choice .arrow { transform: scaleX(-1); }
+
+/* ---------- "I got this one wrong" ---------- */
+.bring { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: start; background: var(--paper); border: 2px dashed var(--ink); border-radius: var(--r-m); cursor: pointer; }
+.bring strong { display: block; font-size: var(--t-16); font-weight: 800; line-height: 1.2; }
+.bring .arrow { font-size: var(--t-22); font-weight: 800; color: var(--muted); }
+.bring-mark { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--red-soft); border: 2px solid var(--ink); border-radius: 12px; font-size: var(--t-22); font-weight: 800; transform: rotate(-6deg); }
+.unit-title.plain { margin-top: 6px; border-bottom: 0; }
+.looks { display: flex; flex-wrap: wrap; gap: 8px; }
+.look-chip { min-height: 40px; padding: 4px 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; font-weight: 800; font-size: var(--t-14); cursor: pointer; }
+.look-chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.boxes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 3px; padding: 10px 0; font-size: var(--t-22); font-weight: 800; white-space: pre-wrap; }
+.box { width: 52px; min-height: 48px; padding: 2px; text-align: center; font: 800 var(--t-22)/1.1 var(--font); color: var(--ink); background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r-s); }
+.box::placeholder { color: #C9C2B4; }
+.box.raised { width: 34px; min-height: 34px; font-size: var(--t-16); align-self: flex-start; }

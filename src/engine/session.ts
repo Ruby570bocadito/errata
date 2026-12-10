@@ -66,6 +66,8 @@ export interface Turn extends Question {
   isRight: boolean;
   /** The student wrote exactly what was sealed. */
   matched: boolean;
+  /** Not asked here: the student brought this exercise and its answer from class. */
+  brought?: boolean;
 }
 
 export interface ProofLine {
@@ -85,6 +87,11 @@ export interface SessionOptions {
    * and keeps to one kind of exercise, so a made-up rule has a fair chance of being worked out.
    */
   fool?: boolean;
+  /**
+   * An exercise the student got wrong somewhere else, with what they wrote. It counts as the
+   * first answer of the visit, so Erra needs fewer questions before it dares to seal one.
+   */
+  brought?: { problem: Problem; raw: string };
 }
 
 export class SkillSession {
@@ -107,6 +114,8 @@ export class SkillSession {
   searches = 0;
   rulesTried = 0;
   readonly fool: boolean;
+  /** The visit started from a mistake the student brought. */
+  readonly startedFromMistake: boolean;
 
   private readonly rng: Rng;
   private readonly salt: () => string;
@@ -118,7 +127,28 @@ export class SkillSession {
     this.diagnoser = new Diagnoser(family);
     this.rng = makeRng(options.seed ?? Date.now());
     this.salt = options.salt ?? (() => Math.floor(this.rng() * 0xffffffff).toString(16).padStart(8, '0'));
+    this.startedFromMistake = !!options.brought;
+    if (options.brought) this.takeIn(options.brought.problem, options.brought.raw);
     this.nextQuestion();
+  }
+
+  /** The mistake from class becomes the first thing Erra knows about the student. */
+  private takeIn(problem: Problem, raw: string): void {
+    const prediction = this.diagnoser.predict(problem);
+    const observation = this.diagnoser.observe(problem, parseAnswer(raw, this.family.answerKind));
+    const right = this.family.correct(problem);
+    this.asked.add(problem.prompt);
+    this.turns.push({
+      phase: 'hunt', problem, sealed: prediction.answer, sealedKind: prediction.kind,
+      seal: makeSeal(this.salt(), problem, prediction.answer),
+      raw, key: observation.key, right, isRight: observation.key === right.key, matched: false, brought: true,
+    });
+    this.decide();
+  }
+
+  /** Answers needed before Erra may decide: fewer when the visit starts from a mistake. */
+  private get huntMin(): number {
+    return this.startedFromMistake ? 1 : HUNT_MIN;
   }
 
   get bug(): Rule | null {
@@ -258,7 +288,7 @@ export class SkillSession {
     const top = this.diagnoser.top();
     const answered = this.turns.length;
     const rule = this.family.rules.find((r) => r.id === top.id);
-    if (answered < HUNT_MIN) return;
+    if (answered < this.huntMin) return;
     if (rule && top.prob >= CALL_AT) {
       this.bugId = rule.id;
       this.phase = 'call';

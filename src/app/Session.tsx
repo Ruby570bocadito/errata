@@ -29,14 +29,16 @@ interface Props {
   family: Family;
   /** "Fool Erra": the player invents a wrong rule on purpose. Nothing is saved. */
   fool?: boolean;
+  /** A mistake brought from class: the visit starts from it. */
+  brought?: { problem: Problem; raw: string };
   onExit: () => void;
   onResult: (status: SkillStatus, bugId: string | null) => void;
   onRestart: () => void;
 }
 
-export function Session({ family, fool = false, onExit, onResult, onRestart }: Props) {
+export function Session({ family, fool = false, brought, onExit, onResult, onRestart }: Props) {
   const ref = useRef<SkillSession | null>(null);
-  if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool });
+  if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool, brought });
   const session = ref.current;
 
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -114,7 +116,9 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
     [pose, line] = ['think', 'erra.searching'];
   } else if (phase === 'hunt') {
     pose = 'think';
-    line = fool
+    line = session.startedFromMistake && session.turns.length === 1
+      ? 'erra.brought'
+      : fool
       ? (['erra.fool.0', 'erra.fool.1', 'erra.fool.2'] as const)[Math.min(session.turns.length, 2)]
       : (['erra.hunt.0', 'erra.hunt.1', 'erra.hunt.2', 'erra.hunt.3', 'erra.hunt.4', 'erra.hunt.5'] as const)[Math.min(session.turns.length, 5)];
   } else if (phase === 'call') {
@@ -331,7 +335,7 @@ function Meter({ label, total, on, bug = false }: { label: string; total: number
   );
 }
 
-function Steps({ family, problem }: { family: Family; problem: Problem }) {
+export function Steps({ family, problem }: { family: Family; problem: Problem }) {
   return (
     <ol className="steps">
       {family.solve(problem).map((line) => <li key={line}>{pretty(line)}</li>)}
@@ -379,12 +383,16 @@ export function glanceAt(key: string): [number, number] | null {
 
 export function QuestionCard(props: {
   family: Family;
-  question: Question;
+  question: { problem: Problem };
   value: string;
   error: string;
   onChange: (value: string) => void;
   onSubmit: () => void;
-  onSkip: () => void;
+  /** Without it there is no "I don't know": a mistake brought from class has an answer. */
+  onSkip?: () => void;
+  /** Other words for the line above the exercise and for the button. */
+  instruction?: string;
+  submit?: string;
   /** A key of the keypad was pressed. */
   onKey?: (key: string) => void;
   /** A line under the button, for the bet of the first visit. */
@@ -402,8 +410,8 @@ export function QuestionCard(props: {
     <div className="card stack question">
       <div className="stack-s">
         <div className="q-head">
-          <span className="instruction">{tx(family.instruction)}</span>
-          <button type="button" className="q-skip" onClick={props.onSkip}>{t('q.skip')}</button>
+          <span className="instruction">{props.instruction ?? tx(family.instruction)}</span>
+          {props.onSkip && <button type="button" className="q-skip" onClick={props.onSkip}>{t('q.skip')}</button>}
         </div>
         <div className={`prompt${question.problem.prompt.length > 14 ? ' wordy' : ''}`}><Ltr>{question.problem.prompt}</Ltr></div>
       </div>
@@ -439,7 +447,7 @@ export function QuestionCard(props: {
         </form>
       )}
       <div className="error" role="alert">{error}</div>
-      <button className="btn primary" onClick={props.onSubmit}>{t('q.answer')}</button>
+      <button className="btn primary" onClick={props.onSubmit}>{props.submit ?? t('q.answer')}</button>
       {props.note && <p className="tiny muted center">{props.note}</p>}
     </div>
   );

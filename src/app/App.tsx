@@ -1,19 +1,25 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { makeRng } from '../engine/rng';
-import type { Family } from '../engine/types';
+import type { Family, Problem } from '../engine/types';
 import { setContentLang, tx, type Lang } from '../i18n/tr';
 import { LANGS, deviceLang, langInfo, t, type UiKey } from '../i18n/ui';
 import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
 import { families, familyById, ruleById } from '../packs/index';
 import { BugFace, Erra, Mark } from './Erra';
 import { useNetCount } from './net';
+import { Mistake } from './Mistake';
 import { Onboarding } from './Onboarding';
 import { PathScreen } from './Path';
 import { Ltr, Session, pretty } from './Session';
 import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings } from './storage';
 
 type Tab = 'path' | 'bugs' | 'fool';
-type View = { name: 'tabs' } | { name: 'settings' } | { name: 'intro' } | { name: 'session'; familyId: string; visit: number; fool: boolean };
+type View =
+  | { name: 'tabs' }
+  | { name: 'settings' }
+  | { name: 'intro' }
+  | { name: 'mistake' }
+  | { name: 'session'; familyId: string; visit: number; fool: boolean; brought?: { problem: Problem; raw: string } };
 
 const STAGE_IDS: StageId[] = ['primary', 'secondary', 'upper'];
 const TEXT_SCALE = { 1: 1, 2: 1.15, 3: 1.3 } as const;
@@ -68,9 +74,19 @@ export function App() {
         key={`${view.familyId}-${view.visit}-${settings.lang}`}
         family={family}
         fool={view.fool}
+        brought={view.brought}
         onExit={() => setView({ name: 'tabs' })}
-        onRestart={() => setView({ ...view, visit: view.visit + 1 })}
+        // Going again is a fresh visit: the mistake from class has already been looked at.
+        onRestart={() => setView({ ...view, brought: undefined, visit: view.visit + 1 })}
         onResult={(status, bugId) => update((p) => ({ ...p, skills: { ...p.skills, [family.id]: { status, bugId, day: today() } } }))}
+      />
+    );
+  } else if (view.name === 'mistake') {
+    screen = (
+      <Mistake
+        stage={settings.stage}
+        onExit={() => setView({ name: 'tabs' })}
+        onConfirm={(family, problem, raw) => setView({ name: 'session', familyId: family.id, visit: 0, fool: false, brought: { problem, raw } })}
       />
     );
   } else if (view.name === 'settings') {
@@ -95,7 +111,7 @@ export function App() {
           <div className="spacer" />
           <button className="icon-btn" onClick={() => setView({ name: 'settings' })} aria-label={t('nav.settings')}><Gear /></button>
         </header>
-        {tab === 'path' && <PathScreen progress={progress} onOpen={openSkill} onStage={(stage) => setSettings({ stage })} onFool={() => setTab('fool')} />}
+        {tab === 'path' && <PathScreen progress={progress} onOpen={openSkill} onStage={(stage) => setSettings({ stage })} onFool={() => setTab('fool')} onMistake={() => setView({ name: 'mistake' })} />}
         {tab === 'bugs' && <BugsScreen progress={progress} onOpen={openSkill} onPath={() => setTab('path')} />}
         {tab === 'fool' && <FoolScreen onOpen={(id) => openSkill(id, true)} />}
         <nav className="tabbar" aria-label="Errata">

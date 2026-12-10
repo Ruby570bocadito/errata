@@ -28,6 +28,12 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
   question, runs each one on the answers already given and keeps the simplest that reproduces
   all of them. Then it has to pass a sealed prediction, like any other bug. "Fool Erra" in the
   app is this: invent a wrong rule and watch it being written as code.
+- `src/engine/entry.ts`: "I got this one wrong". The student brings one exercise from class and
+  what they wrote. No skill has code for this: each skill's own exercises are read as shapes
+  ("□/□ + □/□") whose numbers can be changed, and a shape is only offered when that is known to be
+  safe. One mistake gives suspects, never a verdict; the visit then starts from that mistake and
+  has to pass a sealed prediction like any other. Exercises typed at random are compared with the
+  second answer key in every shape of every skill (`src/quality/entry.test.ts`).
 - `src/packs`: 82 bugs as executable rules, in 26 micro-skills of maths, science and English for
   ages 12–15. Each bug can show its working, and each skill its right procedure.
 - `src/quality`: the gates every skill has to pass before it ships (see "How content is checked").

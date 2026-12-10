@@ -25,9 +25,10 @@ interface Props {
   onOpen: (familyId: string) => void;
   onStage: (stage: StageId) => void;
   onFool: () => void;
+  onMistake: () => void;
 }
 
-export function PathScreen({ progress, onOpen, onStage, onFool }: Props) {
+export function PathScreen({ progress, onOpen, onStage, onFool, onMistake }: Props) {
   const [picking, setPicking] = useState(false);
   const stage = stageById(progress.settings.stage);
   const skills = stageSkills(stage.id);
@@ -64,6 +65,17 @@ export function PathScreen({ progress, onOpen, onStage, onFool }: Props) {
         )}
         {!next && skills.length > 0 && <button className="btn primary" onClick={onFool}>{t('today.fool')}</button>}
         {skills.length === 0 && stage.id !== 'secondary' && <button className="btn primary" onClick={() => onStage('secondary')}>{t('path.emptyGo')}</button>}
+
+        {skills.length > 0 && (
+          <button className="bring" onClick={onMistake}>
+            <span className="bring-mark" aria-hidden="true">?</span>
+            <span className="grow">
+              <strong>{t('mistake.cardTitle')}</strong>
+              <span className="small">{t('mistake.cardText')}</span>
+            </span>
+            <span className="arrow" aria-hidden="true">›</span>
+          </button>
+        )}
 
         <section className="sheet">
           <header className="sheet-head">
