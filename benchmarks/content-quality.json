@@ -9,10 +9,10 @@
     "maxPrevalenceSum": 1.0001
   },
   "totals": {
-    "families": 12,
-    "rules": 34,
-    "problemsChecked": 12000,
-    "pairs": 35,
+    "families": 26,
+    "rules": 82,
+    "problemsChecked": 26000,
+    "pairs": 95,
     "pairsNeverApart": 0,
     "pairsSlow": 0,
     "familiesWithIssues": 0,
@@ -315,6 +315,437 @@
       "issues": []
     },
     {
+      "id": "frac-sub",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 320,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "frac-sub/tops-and-bottoms",
+          "appliesShare": 0.607,
+          "wrongShare": 0.607,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "frac-sub/common-bottom-same-tops",
+          "appliesShare": 0.674,
+          "wrongShare": 0.601,
+          "wrongShareWhenApplies": 0.8917
+        },
+        {
+          "id": "frac-sub/multiply-bottoms-same-tops",
+          "appliesShare": 0.871,
+          "wrongShare": 0.633,
+          "wrongShareWhenApplies": 0.7268
+        }
+      ],
+      "pairs": [
+        {
+          "a": "frac-sub/tops-and-bottoms",
+          "b": "frac-sub/common-bottom-same-tops",
+          "differShare": 0.674
+        },
+        {
+          "a": "frac-sub/tops-and-bottoms",
+          "b": "frac-sub/multiply-bottoms-same-tops",
+          "differShare": 0.871
+        },
+        {
+          "a": "frac-sub/common-bottom-same-tops",
+          "b": "frac-sub/multiply-bottoms-same-tops",
+          "differShare": 0.639
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "frac-mult",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 547,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "frac-mult/keep-common-bottom",
+          "appliesShare": 0.647,
+          "wrongShare": 0.647,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "frac-mult/flip-second",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "frac-mult/whole-times-both",
+          "appliesShare": 0.353,
+          "wrongShare": 0.353,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "frac-mult/keep-common-bottom",
+          "b": "frac-mult/flip-second",
+          "differShare": 0.996
+        },
+        {
+          "a": "frac-mult/keep-common-bottom",
+          "b": "frac-mult/whole-times-both",
+          "differShare": 1
+        },
+        {
+          "a": "frac-mult/flip-second",
+          "b": "frac-mult/whole-times-both",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "frac-div",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 522,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "frac-div/no-flip",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "frac-div/flip-first",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "frac-div/flip-both",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "frac-div/no-flip",
+          "b": "frac-div/flip-first",
+          "differShare": 1
+        },
+        {
+          "a": "frac-div/no-flip",
+          "b": "frac-div/flip-both",
+          "differShare": 0.979
+        },
+        {
+          "a": "frac-div/flip-first",
+          "b": "frac-div/flip-both",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "dec-mult",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 514,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "dec-mult/places-like-adding",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "dec-mult/drop-the-point",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "dec-mult/split-at-point",
+          "appliesShare": 0.347,
+          "wrongShare": 0.347,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "dec-mult/places-like-adding",
+          "b": "dec-mult/drop-the-point",
+          "differShare": 1
+        },
+        {
+          "a": "dec-mult/places-like-adding",
+          "b": "dec-mult/split-at-point",
+          "differShare": 1
+        },
+        {
+          "a": "dec-mult/drop-the-point",
+          "b": "dec-mult/split-at-point",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "pow-product",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 93,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "pow-product/multiply-exponents",
+          "appliesShare": 0.344,
+          "wrongShare": 0.344,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "pow-product/add-exponents-power",
+          "appliesShare": 0.332,
+          "wrongShare": 0.332,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "pow-product/combine-bases",
+          "appliesShare": 0.668,
+          "wrongShare": 0.668,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "pow-product/times-exponent",
+          "appliesShare": 1,
+          "wrongShare": 0.966,
+          "wrongShareWhenApplies": 0.966
+        }
+      ],
+      "pairs": [
+        {
+          "a": "pow-product/multiply-exponents",
+          "b": "pow-product/add-exponents-power",
+          "differShare": 0.676
+        },
+        {
+          "a": "pow-product/multiply-exponents",
+          "b": "pow-product/combine-bases",
+          "differShare": 0.668
+        },
+        {
+          "a": "pow-product/multiply-exponents",
+          "b": "pow-product/times-exponent",
+          "differShare": 0.966
+        },
+        {
+          "a": "pow-product/add-exponents-power",
+          "b": "pow-product/combine-bases",
+          "differShare": 1
+        },
+        {
+          "a": "pow-product/add-exponents-power",
+          "b": "pow-product/times-exponent",
+          "differShare": 0.966
+        },
+        {
+          "a": "pow-product/combine-bases",
+          "b": "pow-product/times-exponent",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "eq-brackets",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 786,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "eq-brackets/first-term-only",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eq-brackets/number-only",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eq-brackets/no-sign-flip",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eq-brackets/subtract-coefficient",
+          "appliesShare": 1,
+          "wrongShare": 0.995,
+          "wrongShareWhenApplies": 0.995
+        }
+      ],
+      "pairs": [
+        {
+          "a": "eq-brackets/first-term-only",
+          "b": "eq-brackets/number-only",
+          "differShare": 0.991
+        },
+        {
+          "a": "eq-brackets/first-term-only",
+          "b": "eq-brackets/no-sign-flip",
+          "differShare": 1
+        },
+        {
+          "a": "eq-brackets/first-term-only",
+          "b": "eq-brackets/subtract-coefficient",
+          "differShare": 0.997
+        },
+        {
+          "a": "eq-brackets/number-only",
+          "b": "eq-brackets/no-sign-flip",
+          "differShare": 0.984
+        },
+        {
+          "a": "eq-brackets/number-only",
+          "b": "eq-brackets/subtract-coefficient",
+          "differShare": 0.993
+        },
+        {
+          "a": "eq-brackets/no-sign-flip",
+          "b": "eq-brackets/subtract-coefficient",
+          "differShare": 0.993
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "eq-both-sides",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 926,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "eq-both-sides/add-x-terms",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eq-both-sides/no-sign-flip",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eq-both-sides/no-flip-at-all",
+          "appliesShare": 1,
+          "wrongShare": 0.989,
+          "wrongShareWhenApplies": 0.989
+        },
+        {
+          "id": "eq-both-sides/subtract-coefficient",
+          "appliesShare": 0.8,
+          "wrongShare": 0.78,
+          "wrongShareWhenApplies": 0.975
+        }
+      ],
+      "pairs": [
+        {
+          "a": "eq-both-sides/add-x-terms",
+          "b": "eq-both-sides/no-sign-flip",
+          "differShare": 0.989
+        },
+        {
+          "a": "eq-both-sides/add-x-terms",
+          "b": "eq-both-sides/no-flip-at-all",
+          "differShare": 1
+        },
+        {
+          "a": "eq-both-sides/add-x-terms",
+          "b": "eq-both-sides/subtract-coefficient",
+          "differShare": 1
+        },
+        {
+          "a": "eq-both-sides/no-sign-flip",
+          "b": "eq-both-sides/no-flip-at-all",
+          "differShare": 1
+        },
+        {
+          "a": "eq-both-sides/no-sign-flip",
+          "b": "eq-both-sides/subtract-coefficient",
+          "differShare": 0.997
+        },
+        {
+          "a": "eq-both-sides/no-flip-at-all",
+          "b": "eq-both-sides/subtract-coefficient",
+          "differShare": 0.996
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "percent-change",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 714,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "percent-change/plain-number",
+          "appliesShare": 0.696,
+          "wrongShare": 0.696,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "percent-change/part-only",
+          "appliesShare": 0.696,
+          "wrongShare": 0.663,
+          "wrongShareWhenApplies": 0.9526
+        },
+        {
+          "id": "percent-change/divide-by-percent",
+          "appliesShare": 1,
+          "wrongShare": 0.903,
+          "wrongShareWhenApplies": 0.903
+        }
+      ],
+      "pairs": [
+        {
+          "a": "percent-change/plain-number",
+          "b": "percent-change/part-only",
+          "differShare": 0.694
+        },
+        {
+          "a": "percent-change/plain-number",
+          "b": "percent-change/divide-by-percent",
+          "differShare": 0.968
+        },
+        {
+          "a": "percent-change/part-only",
+          "b": "percent-change/divide-by-percent",
+          "differShare": 0.969
+        }
+      ],
+      "issues": []
+    },
+    {
       "id": "area-units",
       "pack": "science",
       "problemsChecked": 1000,
@@ -449,6 +880,165 @@
       "issues": []
     },
     {
+      "id": "volume-units",
+      "pack": "science",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 142,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "volume-units/line-factor",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "volume-units/area-factor",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "volume-units/wrong-way",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "volume-units/triple-factor",
+          "appliesShare": 0.49,
+          "wrongShare": 0.49,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "volume-units/line-factor",
+          "b": "volume-units/area-factor",
+          "differShare": 1
+        },
+        {
+          "a": "volume-units/line-factor",
+          "b": "volume-units/wrong-way",
+          "differShare": 1
+        },
+        {
+          "a": "volume-units/line-factor",
+          "b": "volume-units/triple-factor",
+          "differShare": 1
+        },
+        {
+          "a": "volume-units/area-factor",
+          "b": "volume-units/wrong-way",
+          "differShare": 1
+        },
+        {
+          "a": "volume-units/area-factor",
+          "b": "volume-units/triple-factor",
+          "differShare": 1
+        },
+        {
+          "a": "volume-units/wrong-way",
+          "b": "volume-units/triple-factor",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "time-units",
+      "pack": "science",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 62,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "time-units/hundred-minutes",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "time-units/clock-reading",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "time-units/wrong-way",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "time-units/hundred-minutes",
+          "b": "time-units/clock-reading",
+          "differShare": 0.958
+        },
+        {
+          "a": "time-units/hundred-minutes",
+          "b": "time-units/wrong-way",
+          "differShare": 1
+        },
+        {
+          "a": "time-units/clock-reading",
+          "b": "time-units/wrong-way",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "density",
+      "pack": "science",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 126,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "density/upside-down",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "density/times-volume",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "density/always-multiply",
+          "appliesShare": 0.662,
+          "wrongShare": 0.662,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "density/upside-down",
+          "b": "density/times-volume",
+          "differShare": 1
+        },
+        {
+          "a": "density/upside-down",
+          "b": "density/always-multiply",
+          "differShare": 0.66
+        },
+        {
+          "a": "density/times-volume",
+          "b": "density/always-multiply",
+          "differShare": 0.678
+        }
+      ],
+      "issues": []
+    },
+    {
       "id": "eng-irregular-past",
       "pack": "english",
       "problemsChecked": 1000,
@@ -550,6 +1140,186 @@
           "a": "eng-y-past/keep-y",
           "b": "eng-y-past/always-ied",
           "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "eng-plural",
+      "pack": "english",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 72,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "eng-plural/just-add-s",
+          "appliesShare": 0.67,
+          "wrongShare": 0.67,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-plural/regularise",
+          "appliesShare": 0.26,
+          "wrongShare": 0.26,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-plural/spanish-es",
+          "appliesShare": 0.799,
+          "wrongShare": 0.799,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-plural/always-ies",
+          "appliesShare": 0.14,
+          "wrongShare": 0.14,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "eng-plural/just-add-s",
+          "b": "eng-plural/regularise",
+          "differShare": 0.41
+        },
+        {
+          "a": "eng-plural/just-add-s",
+          "b": "eng-plural/spanish-es",
+          "differShare": 0.949
+        },
+        {
+          "a": "eng-plural/just-add-s",
+          "b": "eng-plural/always-ies",
+          "differShare": 0.81
+        },
+        {
+          "a": "eng-plural/regularise",
+          "b": "eng-plural/spanish-es",
+          "differShare": 0.748
+        },
+        {
+          "a": "eng-plural/regularise",
+          "b": "eng-plural/always-ies",
+          "differShare": 0.4
+        },
+        {
+          "a": "eng-plural/spanish-es",
+          "b": "eng-plural/always-ies",
+          "differShare": 0.799
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "eng-third-person",
+      "pack": "english",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 59,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "eng-third-person/no-s",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-third-person/plain-s",
+          "appliesShare": 0.557,
+          "wrongShare": 0.557,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-third-person/always-ies",
+          "appliesShare": 0.208,
+          "wrongShare": 0.208,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "eng-third-person/no-s",
+          "b": "eng-third-person/plain-s",
+          "differShare": 1
+        },
+        {
+          "a": "eng-third-person/no-s",
+          "b": "eng-third-person/always-ies",
+          "differShare": 1
+        },
+        {
+          "a": "eng-third-person/plain-s",
+          "b": "eng-third-person/always-ies",
+          "differShare": 0.765
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "eng-comparative",
+      "pack": "english",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 74,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "eng-comparative/more-everything",
+          "appliesShare": 0.787,
+          "wrongShare": 0.787,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-comparative/double-comparative",
+          "appliesShare": 0.787,
+          "wrongShare": 0.787,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-comparative/er-everything",
+          "appliesShare": 0.312,
+          "wrongShare": 0.312,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-comparative/glue-er",
+          "appliesShare": 0.498,
+          "wrongShare": 0.498,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "eng-comparative/more-everything",
+          "b": "eng-comparative/double-comparative",
+          "differShare": 0.787
+        },
+        {
+          "a": "eng-comparative/more-everything",
+          "b": "eng-comparative/er-everything",
+          "differShare": 1
+        },
+        {
+          "a": "eng-comparative/more-everything",
+          "b": "eng-comparative/glue-er",
+          "differShare": 0.787
+        },
+        {
+          "a": "eng-comparative/double-comparative",
+          "b": "eng-comparative/er-everything",
+          "differShare": 1
+        },
+        {
+          "a": "eng-comparative/double-comparative",
+          "b": "eng-comparative/glue-er",
+          "differShare": 0.787
+        },
+        {
+          "a": "eng-comparative/er-everything",
+          "b": "eng-comparative/glue-er",
+          "differShare": 0.81
         }
       ],
       "issues": []

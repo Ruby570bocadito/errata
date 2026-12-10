@@ -96,7 +96,7 @@ function normaliseMath(raw: string): string {
   s = s
     .replace(/[−‒–—﹣－]/g, '-')
     .replace(/[×✕✖⋅·∙]/g, '*')
-    .replace(/[÷∶:]/g, '/')
+    .replace(/[÷∶:]/g, '÷')
     .replace(/[    ]/g, ' ');
   // superscript runs → ^(digits)
   s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (run) => '^' + [...run].map((c) => SUPERSCRIPTS[c]).join(''));
@@ -126,14 +126,23 @@ function tokenize(s: string, allowX: boolean): Tok[] | null {
         j++;
         while (j < s.length && /\d/.test(s[j])) j++;
       }
-      const v = parseDecimal(s.slice(i, j));
+      let v = parseDecimal(s.slice(i, j));
       if (!v) return null;
+      // A written fraction "3/5" (ASCII slash, no spaces, integer over integer)
+      // is one number, so "3/5 ÷ 2/7" means (3/5) ÷ (2/7).
+      const fm = /^\/(\d+)(?![\d.^])/.exec(s.slice(j));
+      if (fm && /^\d+$/.test(s.slice(i, j))) {
+        const d = BigInt(fm[1]);
+        if (d === 0n) return null;
+        v = q(v.n, d);
+        j += fm[0].length;
+      }
       out.push({ t: 'num', v });
       i = j;
       continue;
     }
-    if ('+-*/^()'.includes(c)) {
-      out.push({ t: 'op', v: c });
+    if ('+-*/^()÷'.includes(c)) {
+      out.push({ t: 'op', v: c === '÷' ? '/' : c });
       i++;
       continue;
     }
@@ -580,6 +589,280 @@ function irregularPast(prompt: string): string | null {
   return IRREGULAR[v] ?? null;
 }
 
+// ------------------------------------------------------------ percentages
+
+const NUM_RE = '(-?\\d+(?:[.,]\\d+)?(?:\\/\\d+)?)';
+
+/** "20 % of 150", "Increase 80 by 25 %", "Decrease 60 by 10 %". */
+function percentChange(prompt: string): string | null {
+  const s = prompt
+    .replace(/[−–—]/g, '-')
+    .replace(/[   ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*[=?.]+\s*$/, '')
+    .trim()
+    .toLowerCase()
+    .replace(/^(?:find|work out|calculate|what is)\s+/, '');
+  let m = new RegExp(`^${NUM_RE} ?% of ${NUM_RE}$`).exec(s);
+  if (m) {
+    const p = parseQuantity(m[1]);
+    const n = parseQuantity(m[2]);
+    if (!p || !n) return null;
+    return fmt(div(mul(p, n), q(100n)));
+  }
+  m = new RegExp(`^(increase|decrease|reduce) ${NUM_RE} by ${NUM_RE} ?%$`).exec(s);
+  if (m) {
+    const n = parseQuantity(m[2]);
+    const p = parseQuantity(m[3]);
+    if (!n || !p) return null;
+    const factor = m[1] === 'increase' ? add(ONE, div(p, q(100n))) : sub(ONE, div(p, q(100n)));
+    return fmt(mul(n, factor));
+  }
+  return null;
+}
+
+// ------------------------------------------------------- volume, time, mass
+
+/** Volume unit → cubic metres. Litres: L = dm³, mL = cm³. */
+function volumeFactor(u: string): Q | null {
+  const t = u.replace(/\s+/g, '').replace(/\.$/, '');
+  const lit = /^(m|c|d|h)?(?:l|L|ℓ|litres?|liters?)$/.exec(t);
+  if (lit) {
+    const pre: Record<string, number> = { m: -3, c: -2, d: -1, h: 2 };
+    const e = lit[1] ? pre[lit[1]] : 0;
+    return mul(q(1n, 1000n), pow10(e));
+  }
+  const pu = parseMetricPowerUnit(t);
+  if (!pu || pu.dim !== 3) return null;
+  return pow10(3 * pu.exp);
+}
+
+function convertVolume(prompt: string): string | null {
+  const c = splitConversion(prompt);
+  if (!c) return null;
+  const f = volumeFactor(c.from);
+  const t = volumeFactor(c.to);
+  if (!f || !t) return null;
+  return fmt(div(mul(c.value, f), t));
+}
+
+/** Time unit → seconds. */
+function timeFactor(u: string): Q | null {
+  const t = u.replace(/\s+/g, '').replace(/\.$/, '').toLowerCase();
+  const table: Record<string, bigint> = {
+    s: 1n, sec: 1n, secs: 1n, second: 1n, seconds: 1n,
+    min: 60n, mins: 60n, minute: 60n, minutes: 60n,
+    h: 3600n, hr: 3600n, hrs: 3600n, hour: 3600n, hours: 3600n,
+    d: 86400n, day: 86400n, days: 86400n,
+  };
+  const v = table[t];
+  return v === undefined ? null : q(v);
+}
+
+function convertTime(prompt: string): string | null {
+  const c = splitConversion(prompt);
+  if (!c) return null;
+  const f = timeFactor(c.from);
+  const t = timeFactor(c.to);
+  if (!f || !t) return null;
+  return fmt(div(mul(c.value, f), t));
+}
+
+/** Mass unit → kilograms. */
+function massFactor(u: string): Q | null {
+  const t = u.replace(/\s+/g, '');
+  const table: Record<string, Q> = {
+    mg: q(1n, 1000000n), g: q(1n, 1000n), kg: ONE, t: q(1000n),
+  };
+  return table[t] ?? null;
+}
+
+/** "g/cm³" → kg per m³. */
+function densityFactor(u: string): Q | null {
+  const parts = u.replace(/\s+/g, '').split('/');
+  if (parts.length !== 2) return null;
+  const m = massFactor(parts[0]);
+  const v = volumeFactor(parts[1]);
+  if (!m || !v) return null;
+  return div(m, v);
+}
+
+/** "m = 500 g, V = 100 cm³ → d = ? g/cm³" (also find m, find V). */
+function solveDensity(prompt: string): string | null {
+  const s = prompt
+    .replace(/[   ]/g, ' ')
+    .replace(/ρ/g, 'd');
+  const halves = s.split(/→|->|⟶|;\s*(?=[a-zA-Zρ]\s*=\s*\?)/);
+  if (halves.length !== 2) return null;
+  const known: Record<string, Q> = {};
+  for (const part of halves[0].split(/[,;]\s+|\s+and\s+/)) {
+    const m = /^\s*([mVvd])\s*=\s*(\d+(?:[.,]\d+)?(?:\/\d+)?)\s*(\S+)\s*$/.exec(part);
+    if (!m) return null;
+    const sym = m[1].toLowerCase();
+    const val = parseQuantity(m[2]);
+    if (!val) return null;
+    const f = sym === 'm' ? massFactor(m[3]) : sym === 'v' ? volumeFactor(m[3]) : densityFactor(m[3]);
+    if (!f) return null;
+    known[sym] = mul(val, f);
+  }
+  const tm = /^\s*([mVvd])\s*=\s*\?\s*(\S+)\s*$/.exec(halves[1]);
+  if (!tm) return null;
+  const target = tm[1].toLowerCase();
+  if (known[target]) return null;
+  let si: Q;
+  let f: Q | null;
+  try {
+    if (target === 'd' && known.m && known.v) {
+      si = div(known.m, known.v);
+      f = densityFactor(tm[2]);
+    } else if (target === 'm' && known.d && known.v) {
+      si = mul(known.d, known.v);
+      f = massFactor(tm[2]);
+    } else if (target === 'v' && known.m && known.d) {
+      si = div(known.m, known.d);
+      f = volumeFactor(tm[2]);
+    } else return null;
+  } catch {
+    return null;
+  }
+  if (!f) return null;
+  return fmt(div(si, f));
+}
+
+// ------------------------------------------------------ English: plurals
+
+const IRREGULAR_PLURAL: Record<string, string> = {
+  man: 'men', woman: 'women', child: 'children', foot: 'feet', tooth: 'teeth',
+  goose: 'geese', mouse: 'mice', louse: 'lice', person: 'people', ox: 'oxen',
+  die: 'dice', policeman: 'policemen', policewoman: 'policewomen', fireman: 'firemen',
+  postman: 'postmen', businessman: 'businessmen', gentleman: 'gentlemen', snowman: 'snowmen',
+  fisherman: 'fishermen', grandchild: 'grandchildren',
+  cactus: 'cacti', fungus: 'fungi', nucleus: 'nuclei', radius: 'radii', stimulus: 'stimuli',
+  crisis: 'crises', analysis: 'analyses', thesis: 'theses', basis: 'bases', oasis: 'oases',
+  diagnosis: 'diagnoses', hypothesis: 'hypotheses', parenthesis: 'parentheses',
+  phenomenon: 'phenomena', criterion: 'criteria', bacterium: 'bacteria', medium: 'media',
+  curriculum: 'curricula', datum: 'data', appendix: 'appendices', index: 'indices',
+  // f / fe → ves
+  knife: 'knives', wife: 'wives', life: 'lives', leaf: 'leaves', loaf: 'loaves',
+  half: 'halves', calf: 'calves', shelf: 'shelves', wolf: 'wolves', thief: 'thieves',
+  sheaf: 'sheaves', elf: 'elves', self: 'selves', scarf: 'scarves', hoof: 'hooves',
+  wharf: 'wharves', midwife: 'midwives', housewife: 'housewives',
+  // -o + es
+  potato: 'potatoes', tomato: 'tomatoes', hero: 'heroes', echo: 'echoes', veto: 'vetoes',
+  torpedo: 'torpedoes', volcano: 'volcanoes', mosquito: 'mosquitoes', domino: 'dominoes',
+  tornado: 'tornadoes', buffalo: 'buffaloes', embargo: 'embargoes', mango: 'mangoes',
+  // -ch pronounced /k/
+  stomach: 'stomachs', monarch: 'monarchs', epoch: 'epochs', patriarch: 'patriarchs',
+  matriarch: 'matriarchs', eunuch: 'eunuchs', loch: 'lochs', czech: 'czechs',
+  // single -s / -z doubling
+  quiz: 'quizzes', fez: 'fezzes',
+};
+
+/** Same in singular and plural. */
+const UNCHANGED_PLURAL = new Set<string>([
+  'sheep', 'deer', 'fish', 'series', 'species', 'aircraft', 'spacecraft', 'hovercraft',
+  'moose', 'salmon', 'trout', 'bison', 'swine', 'cod', 'shrimp', 'offspring', 'means',
+  'headquarters', 'crossroads', 'news', 'information', 'advice', 'furniture', 'luggage',
+  'equipment', 'rice', 'money', 'music', 'police', 'cattle', 'scissors', 'trousers',
+  'glasses', 'jeans', 'pants', 'shorts', 'clothes', 'people', 'children', 'men', 'women',
+]);
+
+function pluralOf(w: string): string {
+  if (UNCHANGED_PLURAL.has(w)) return w;
+  const irr = IRREGULAR_PLURAL[w];
+  if (irr) return irr;
+  if (/(s|x|z|ch|sh)$/.test(w)) return w + 'es';
+  if (w.endsWith('y')) {
+    const prev = w[w.length - 2];
+    return prev !== undefined && !isVowel(prev) ? w.slice(0, -1) + 'ies' : w + 's';
+  }
+  return w + 's'; // includes photo → photos, roof → roofs, chief → chiefs
+}
+
+function plural(prompt: string): string | null {
+  const w = readVerb(prompt);
+  return w ? pluralOf(w) : null;
+}
+
+// -------------------------------------------- English: third person singular
+
+const IRREGULAR_THIRD: Record<string, string> = {
+  be: 'is', have: 'has', do: 'does', go: 'goes', undo: 'undoes', redo: 'redoes',
+  outdo: 'outdoes', overdo: 'overdoes', undergo: 'undergoes', forgo: 'forgoes',
+  can: 'can', must: 'must', will: 'will', shall: 'shall', may: 'may', might: 'might',
+  could: 'could', would: 'would', should: 'should',
+  quiz: 'quizzes', whiz: 'whizzes',
+};
+
+function thirdOf(w: string): string {
+  const irr = IRREGULAR_THIRD[w];
+  if (irr) return irr;
+  if (/(s|x|z|ch|sh)$/.test(w) || /[^aeiou]o$/.test(w)) return w + 'es'; // echo → echoes
+  if (w.endsWith('y')) {
+    const prev = w[w.length - 2];
+    return prev !== undefined && !isVowel(prev) ? w.slice(0, -1) + 'ies' : w + 's';
+  }
+  return w + 's'; // includes moo → moos, boo → boos, taboo → taboos
+}
+
+function thirdPerson(prompt: string): string | null {
+  const w = readVerb(prompt);
+  return w ? thirdOf(w) : null;
+}
+
+// ------------------------------------------------- English: comparatives
+
+const IRREGULAR_COMPARATIVE: Record<string, string> = {
+  good: 'better', well: 'better', bad: 'worse', ill: 'worse', far: 'farther',
+  little: 'less', much: 'more', many: 'more',
+  // monosyllables ending in y that keep the y
+  shy: 'shyer', sly: 'slyer', spry: 'spryer', coy: 'coyer', grey: 'greyer', gray: 'grayer',
+  // two-syllable adjectives that commonly take -er
+  clever: 'cleverer', narrow: 'narrower', shallow: 'shallower', quiet: 'quieter',
+  simple: 'simpler', gentle: 'gentler', humble: 'humbler', noble: 'nobler', subtle: 'subtler',
+  able: 'abler', mellow: 'mellower',
+  // un- + -y
+  unhappy: 'unhappier', untidy: 'untidier', unlucky: 'unluckier', unhealthy: 'unhealthier',
+  unfriendly: 'unfriendlier',
+};
+
+/** Short adjectives that nevertheless take "more". */
+const MORE_SHORT = new Set<string>([
+  'fun', 'real', 'right', 'wrong', 'just', 'bored', 'scared', 'pleased', 'tired',
+  'worn', 'lost', 'spoilt', 'shocked', 'stressed', 'prized', 'loved',
+]);
+
+function comparativeOf(w: string): string {
+  const irr = IRREGULAR_COMPARATIVE[w];
+  if (irr) return irr;
+  if (MORE_SHORT.has(w) || /(ed|ing|ful|less|ous|ive|ish|ic|al|ent|ant|ible|able)$/.test(w) && countSyllables(w) > 1) {
+    return 'more ' + w;
+  }
+  // One-syllable participle adjectives (bored, scared, pleased): the part before
+  // "-ed" must itself be a verb stem with a vowel. Plain adjectives like red,
+  // wed or bred have no vowel before "-ed" and are compared normally.
+  if (/ed$/.test(w) && countSyllables(w) === 1 && !/eed$/.test(w) && /[aeiouy]/.test(w.slice(0, -2))) {
+    return 'more ' + w;
+  }
+  const syl = countSyllables(w);
+  if (syl === 1) {
+    if (w.endsWith('e')) return w + 'r'; // wide → wider, free → freer
+    if (w.endsWith('y')) {
+      const prev = w[w.length - 2];
+      return prev !== undefined && !isVowel(prev) ? w.slice(0, -1) + 'ier' : w + 'er'; // dry → drier
+    }
+    if (endsCVC(w)) return w + w[w.length - 1] + 'er'; // hot → hotter
+    return w + 'er';
+  }
+  if (syl === 2 && /[^aeiou]y$/.test(w)) return w.slice(0, -1) + 'ier'; // happy → happier
+  return 'more ' + w;
+}
+
+function comparative(prompt: string): string | null {
+  const w = readVerb(prompt);
+  return w ? comparativeOf(w) : null;
+}
+
 // ---------------------------------------------------------------- export
 
 /** skill id → the right answer for an exercise, worked out from its prompt text alone. Returns null when the prompt cannot be read. */
@@ -596,6 +879,20 @@ export const oracle: Record<string, (prompt: string) => string | null> = {
   'eng-irregular-past': irregularPast,
   'eng-doubling': pastSimple,
   'eng-y-past': pastSimple,
+  'frac-sub': evalArithmetic,
+  'frac-mult': evalArithmetic,
+  'frac-div': evalArithmetic,
+  'dec-mult': evalArithmetic,
+  'pow-product': evalArithmetic,
+  'eq-brackets': solveLinear,
+  'eq-both-sides': solveLinear,
+  'percent-change': percentChange,
+  'volume-units': convertVolume,
+  'time-units': convertTime,
+  density: solveDensity,
+  'eng-plural': plural,
+  'eng-third-person': thirdPerson,
+  'eng-comparative': comparative,
 };
 
 /** Exposed for testing the spelling rules directly. */

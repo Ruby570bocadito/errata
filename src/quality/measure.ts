@@ -112,6 +112,15 @@ export function statesAnswer(line: string, answer: string): boolean {
   return re.test(l);
 }
 
+/**
+ * True when the answer is where the line ends up: after its last "=" or "→" when it has one.
+ * "1.95 × 100 = 195" reaches 195 and does not reach 1.95, although 1.95 is written in it.
+ */
+export function reachesAnswer(line: string, answer: string): boolean {
+  const cut = Math.max(line.lastIndexOf('='), line.lastIndexOf('→'));
+  return statesAnswer(cut < 0 ? line : line.slice(cut + 1), answer);
+}
+
 const BAD_TEXT = /NaN|Infinity|undefined|\[object |\bnull\b/;
 
 function wellFormed(out: unknown, kind: Family['answerKind']): string | null {
@@ -264,7 +273,7 @@ export function measureFamily(family: Family, count = DEFAULT_PROBLEMS, seed = D
         }
         try {
           const line = rule.working(p);
-          if (typeof line !== 'string' || !statesAnswer(line, out.show)) {
+          if (typeof line !== 'string' || !reachesAnswer(line, out.show)) {
             report('working', [rule.id], `working() does not reach the bug's own answer "${out.show}" (from apply())`, example(p, { expected: right.show, got: out.show, line: String(line) }), 'working-answer');
           } else if (BAD_TEXT.test(line)) {
             report('working', [rule.id], 'working() contains NaN, Infinity, undefined or null', example(p, { line }), 'bad-working');

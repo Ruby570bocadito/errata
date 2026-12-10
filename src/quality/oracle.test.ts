@@ -17,15 +17,16 @@ describe('every skill agrees with an independent answer key', () => {
       const solve = oracle[family.id];
       expect(solve, `no independent solver for ${family.id}`).toBeTypeOf('function');
       const rng = makeRng(4242);
-      const disagreements: string[] = [];
+      // Each different disagreement once, so one repeated exercise cannot hide the others.
+      const disagreements = new Set<string>();
       for (let i = 0; i < PROBLEMS; i++) {
         const problem = family.generate(rng);
         const ours = family.correct(problem);
         const theirs = solve(problem.prompt);
         const same = theirs !== null && parseAnswer(theirs, family.answerKind).includes(ours.key);
-        if (!same && disagreements.length < 5) disagreements.push(`${problem.prompt}  ours: ${ours.show}  independent: ${theirs}`);
+        if (!same) disagreements.add(`${problem.prompt}  ours: ${ours.show}  independent: ${theirs}`);
       }
-      expect(disagreements).toEqual([]);
+      expect([...disagreements].slice(0, 20)).toEqual([]);
     });
   }
 });

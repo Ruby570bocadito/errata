@@ -154,6 +154,182 @@
     ]
   },
   {
+    "id": "frac-sub",
+    "title": "Subtracting fractions",
+    "instruction": "Subtract the fractions.",
+    "answerKind": "number",
+    "prompts": [
+      "7/12 − 1/2",
+      "4/7 − 2/7",
+      "11/12 − 3/4",
+      "11/12 − 1/12",
+      "5/8 − 1/2",
+      "3/4 − 1/3",
+      "7/10 − 3/8",
+      "3/4 − 5/12",
+      "4/5 − 2/5",
+      "5/6 − 3/4",
+      "5/6 − 1/5",
+      "7/10 − 4/9",
+      "4/9 − 1/3",
+      "1/4 − 1/6"
+    ]
+  },
+  {
+    "id": "frac-mult",
+    "title": "Multiplying fractions",
+    "instruction": "Multiply.",
+    "answerKind": "number",
+    "prompts": [
+      "8 × 1/3",
+      "3/5 × 2/7",
+      "8 × 5/8",
+      "4 × 1/4",
+      "1/6 × 1/6",
+      "6 × 5/8",
+      "2/9 × 8/9",
+      "8/9 × 1/9",
+      "6 × 9/10",
+      "4/7 × 3/8",
+      "4 × 1/3",
+      "7 × 2/9",
+      "9 × 1/6",
+      "1/4 × 2/7"
+    ]
+  },
+  {
+    "id": "frac-div",
+    "title": "Dividing fractions",
+    "instruction": "Divide.",
+    "answerKind": "number",
+    "prompts": [
+      "1/8 ÷ 3",
+      "3/5 ÷ 2/7",
+      "2/9 ÷ 4",
+      "3/8 ÷ 2/3",
+      "1/6 ÷ 2/3",
+      "2/7 ÷ 5/8",
+      "2/9 ÷ 9/10",
+      "7/8 ÷ 1/3",
+      "8/9 ÷ 2",
+      "5/8 ÷ 3/4",
+      "1/2 ÷ 1/8",
+      "3/10 ÷ 2",
+      "1/4 ÷ 3/7",
+      "3/4 ÷ 1/2"
+    ]
+  },
+  {
+    "id": "dec-mult",
+    "title": "Multiplying decimals",
+    "instruction": "Multiply.",
+    "answerKind": "number",
+    "prompts": [
+      "2.7 × 0.1",
+      "0.6 × 0.26",
+      "3.7 × 3.1",
+      "0.2 × 0.13",
+      "0.3 × 0.41",
+      "0.2 × 0.8",
+      "0.6 × 0.07",
+      "0.72 × 0.8",
+      "0.9 × 0.5",
+      "4.9 × 3.1",
+      "3.9 × 2.1",
+      "0.01 × 0.8",
+      "1.7 × 3.1",
+      "0.01 × 0.5"
+    ]
+  },
+  {
+    "id": "pow-product",
+    "title": "Rules of powers",
+    "instruction": "Work out the result.",
+    "answerKind": "number",
+    "prompts": [
+      "5⁴ ÷ 5²",
+      "(3³)³",
+      "5³ × 5²",
+      "(2³)³",
+      "2² × 2⁵",
+      "(4²)⁴",
+      "3⁸ ÷ 3⁵",
+      "3⁶ ÷ 3²",
+      "(2²)⁴",
+      "5⁵ ÷ 5²",
+      "4⁷ ÷ 4³",
+      "2² × 2⁴",
+      "5⁶ ÷ 5²",
+      "3⁶ ÷ 3⁴"
+    ]
+  },
+  {
+    "id": "eq-brackets",
+    "title": "Equations with brackets",
+    "instruction": "Find x.",
+    "answerKind": "number",
+    "prompts": [
+      "5(2x − 3) = 25",
+      "4(x − 6) = 16",
+      "5(2x − 5) = 35",
+      "3(2x − 6) = 12",
+      "3(3x + 4) = 57",
+      "2(x + 8) = 26",
+      "3(4x + 7) = 81",
+      "5(4x − 3) = 25",
+      "4(4x − 9) = 60",
+      "6(2x + 2) = 108",
+      "6(2x − 6) = 48",
+      "3(4x + 3) = 21",
+      "5(x + 7) = 75",
+      "5(x + 9) = 65"
+    ]
+  },
+  {
+    "id": "eq-both-sides",
+    "title": "x on both sides",
+    "instruction": "Find x.",
+    "answerKind": "number",
+    "prompts": [
+      "5x − 8 = 4x − 5",
+      "8x − 3 = 4x + 13",
+      "3x − 4 = x + 6",
+      "8x − 4 = 5x + 14",
+      "6x − 24 = 4x − 8",
+      "3x − 16 = 2x − 7",
+      "6x − 14 = 5x − 7",
+      "3x − 19 = 2x − 11",
+      "4x − 29 = x − 8",
+      "7x + 1 = 5x + 3",
+      "8x − 17 = 4x − 9",
+      "6x − 11 = 3x − 2",
+      "3x + 5 = 2x + 11",
+      "4x + 1 = 2x + 15"
+    ]
+  },
+  {
+    "id": "percent-change",
+    "title": "Percentages",
+    "instruction": "Work out the result.",
+    "answerKind": "number",
+    "prompts": [
+      "Decrease 102 by 50 %",
+      "Increase 235 by 20 %",
+      "Increase 360 by 10 %",
+      "Decrease 78 by 50 %",
+      "Increase 310 by 40 %",
+      "Increase 240 by 10 %",
+      "25 % of 204",
+      "40 % of 140",
+      "Increase 80 by 5 %",
+      "Decrease 270 by 30 %",
+      "50 % of 274",
+      "Increase 260 by 60 %",
+      "Decrease 80 by 20 %",
+      "Decrease 330 by 30 %"
+    ]
+  },
+  {
     "id": "area-units",
     "title": "Converting area units",
     "instruction": "Convert the area.",
@@ -191,6 +367,72 @@
       "18 km/h = ? m/s",
       "90 km/h = ? m/s",
       "180 km/h = ? m/s"
+    ]
+  },
+  {
+    "id": "volume-units",
+    "title": "Converting volume units",
+    "instruction": "Convert the volume.",
+    "answerKind": "number",
+    "prompts": [
+      "1500 L = ? m³",
+      "3500 cm³ = ? dm³",
+      "3 L = ? cm³",
+      "7000 L = ? m³",
+      "6 cm³ = ? mm³",
+      "2000 cm³ = ? L",
+      "5 m³ = ? L",
+      "7 m³ = ? L",
+      "500 cm³ = ? dm³",
+      "6 m³ = ? cm³",
+      "8 m³ = ? L",
+      "4 L = ? cm³",
+      "500 L = ? m³",
+      "9000 L = ? m³"
+    ]
+  },
+  {
+    "id": "time-units",
+    "title": "Hours and minutes",
+    "instruction": "Convert the time.",
+    "answerKind": "number",
+    "prompts": [
+      "90 min = ? h",
+      "3.45 h = ? min",
+      "1.35 h = ? min",
+      "141 min = ? h",
+      "3.3 h = ? min",
+      "4.35 h = ? min",
+      "1.05 h = ? min",
+      "4.5 h = ? min",
+      "1.5 h = ? min",
+      "132 min = ? h",
+      "5.4 h = ? min",
+      "150 min = ? h",
+      "4.05 h = ? min",
+      "153 min = ? h"
+    ]
+  },
+  {
+    "id": "density",
+    "title": "Density, mass and volume",
+    "instruction": "Find the missing quantity.",
+    "answerKind": "number",
+    "prompts": [
+      "m = 500 g, V = 100 cm³ → d = ? g/cm³",
+      "d = 2 g/cm³, V = 25 cm³ → m = ? g",
+      "m = 200 g, V = 50 cm³ → d = ? g/cm³",
+      "d = 8 g/cm³, m = 1600 g → V = ? cm³",
+      "d = 2 g/cm³, V = 40 cm³ → m = ? g",
+      "m = 125 g, V = 25 cm³ → d = ? g/cm³",
+      "d = 4 g/cm³, V = 10 cm³ → m = ? g",
+      "d = 4 g/cm³, V = 20 cm³ → m = ? g",
+      "m = 100 g, V = 40 cm³ → d = ? g/cm³",
+      "d = 2 g/cm³, V = 100 cm³ → m = ? g",
+      "d = 4 g/cm³, m = 80 g → V = ? cm³",
+      "d = 5 g/cm³, m = 200 g → V = ? cm³",
+      "d = 2 g/cm³, V = 200 cm³ → m = ? g",
+      "m = 1000 g, V = 200 cm³ → d = ? g/cm³"
     ]
   },
   {
@@ -257,6 +499,72 @@
       "destroy →",
       "tidy →",
       "play →"
+    ]
+  },
+  {
+    "id": "eng-plural",
+    "title": "Plural nouns",
+    "instruction": "Write the plural.",
+    "answerKind": "text",
+    "prompts": [
+      "deer →",
+      "car →",
+      "kiss →",
+      "cherry →",
+      "flower →",
+      "sheep →",
+      "door →",
+      "way →",
+      "class →",
+      "baby →",
+      "body →",
+      "lunch →",
+      "beach →",
+      "book →"
+    ]
+  },
+  {
+    "id": "eng-third-person",
+    "title": "Present simple: he, she, it",
+    "instruction": "Write the he/she/it form of the present simple.",
+    "answerKind": "text",
+    "prompts": [
+      "annoy →",
+      "like →",
+      "miss →",
+      "copy →",
+      "listen →",
+      "destroy →",
+      "sleep →",
+      "reply →",
+      "catch →",
+      "study →",
+      "hurry →",
+      "relax →",
+      "finish →",
+      "walk →"
+    ]
+  },
+  {
+    "id": "eng-comparative",
+    "title": "Comparative adjectives",
+    "instruction": "Write the comparative.",
+    "answerKind": "text",
+    "prompts": [
+      "boring →",
+      "young →",
+      "wide →",
+      "ugly →",
+      "slow →",
+      "intelligent →",
+      "high →",
+      "noisy →",
+      "hot →",
+      "happy →",
+      "rude →",
+      "flat →",
+      "fit →",
+      "old →"
     ]
   }
 ]

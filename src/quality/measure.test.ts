@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { keyOf, q } from '../engine/rational';
 import { int } from '../engine/rng';
 import type { Family, Rule } from '../engine/types';
-import { behaviourIssues, measureFamily, statesAnswer } from './measure';
+import { behaviourIssues, measureFamily, reachesAnswer, statesAnswer } from './measure';
 
 const out = (v: number) => ({ key: keyOf(q(v)), show: String(v) });
 
@@ -60,6 +60,11 @@ describe('quality gates catch broken content', () => {
     expect(statesAnswer('= 10 m/s.', '10')).toBe(true);
     expect(statesAnswer('stop → stopped', 'stop')).toBe(true);
     expect(statesAnswer('stopped', 'stop')).toBe(false);
+    // An answer that is only passed through on the way does not count as reached.
+    expect(reachesAnswer('1.95 × 100 = 195', '195')).toBe(true);
+    expect(reachesAnswer('1.95 × 100 = 195', '1.95')).toBe(false);
+    expect(reachesAnswer('tell → telled', 'telled')).toBe(true);
+    expect(reachesAnswer('The minus goes in front: −9', '-9')).toBe(true);
   });
 
   it('malformed answers and empty prompts', () => {

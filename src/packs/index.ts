@@ -1,9 +1,21 @@
 import type { Family, Rule } from '../engine/types';
 import { englishFamilies } from './english';
+import { moreEnglishFamilies } from './english-more';
 import { mathFamilies } from './math';
+import { algebraFamilies } from './math-algebra';
+import { fractionFamilies } from './math-fractions';
 import { scienceFamilies } from './science';
+import { moreScienceFamilies } from './science-more';
 
-export const families: Family[] = [...mathFamilies, ...scienceFamilies, ...englishFamilies];
+export const families: Family[] = [
+  ...mathFamilies,
+  ...fractionFamilies,
+  ...algebraFamilies,
+  ...scienceFamilies,
+  ...moreScienceFamilies,
+  ...englishFamilies,
+  ...moreEnglishFamilies,
+];
 
 export function familyById(id: string): Family {
   const family = families.find((f) => f.id === id);
