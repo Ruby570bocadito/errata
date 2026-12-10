@@ -11,10 +11,16 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
 
 ## What is here today
 
+- `src/app`: the app. Erra watches a few answers, seals its prediction of the next one, shows
+  your bug in words and as code with the proof, lets you correct Erra, and re-tests you until it
+  can no longer predict you.
 - `src/engine`: the diagnosis engine. Exact fractions, answer parsing, and a Bayesian diagnoser
   that keeps a belief over "knows it", each known bug and "unknown bug", predicts the next answer
-  and picks the question that best separates the remaining bugs.
+  and picks the question that best separates the remaining bugs. `session.ts` is the visit to a
+  skill as a state machine, and `sha256.ts` is the seal: the prediction is hashed before you
+  answer and opened afterwards.
 - `src/packs`: 34 bugs as executable rules, in 12 micro-skills of maths, science units and English.
+  Each bug can show its working, and each skill its right procedure.
 - `tools/benchmark.ts`: simulated students with slips. Results are saved in `benchmarks/`.
 - `gate/`: a 16-question test page used to try the engine with volunteers. It stores nothing
   personal: an optional age band and what was typed, on the volunteer's own device.
@@ -23,9 +29,10 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
 
 ```
 npm install
-npm test          # engine and rule tests
+npm run dev       # the app, on http://localhost:5173
+npm test          # engine, session and rule tests
 npm run bench     # simulated students
-npm run gate:build
+npm run build
 ```
 
 ## First numbers (simulated students, December 10, 2026)

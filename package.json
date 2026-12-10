@@ -6,6 +6,10 @@
   "description": "Errata finds the hidden rule behind a student's mistakes and proves it by predicting their next wrong answer.",
   "license": "MIT",
   "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
     "test": "vitest run",
     "bench": "tsx tools/benchmark.ts",
     "gate:build": "vite build --config vite.gate.config.ts",
@@ -14,10 +18,17 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
