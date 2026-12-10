@@ -43,8 +43,8 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
   On 15 exam texts written for the purpose, 5 of them never used to adjust the reader, it finds
   every expected skill and no other (`src/quality/exam.test.ts`). They are our own texts, not
   real students' messages: that test is still to come.
-- `src/packs`: 82 bugs as executable rules, in 26 micro-skills of maths, science and English for
-  ages 12–15. Each bug can show its working, and each skill its right procedure.
+- `src/packs`: 110 bugs as executable rules, in 34 micro-skills of maths, science and English:
+  8 for primary (ages 8–11) and 26 for secondary (ages 12–15). Each bug can show its working, and each skill its right procedure.
 - `src/quality`: the gates every skill has to pass before it ships (see "How content is checked").
 - `tools/benchmark.ts`: simulated students with slips. Results are saved in `benchmarks/`.
 - `gate/`: a 16-question test page used to try the engine with volunteers. It stores nothing
@@ -75,7 +75,7 @@ written with AI agents. So no skill ships on its author's word:
    student sees (`quality/samples.json`: title, instruction and a few exercises, no answers) and
    never this project's solutions. The two keys are compared on 1,000 exercises per skill.
 
-Today: 26 skills, 82 bugs, 26,000 exercises, 95 pairs of bugs, 0 issues, 0 disagreements
+Today: 34 skills, 110 bugs, 34,000 exercises, 131 pairs of bugs, 0 issues, 0 disagreements
 (`benchmarks/content-quality.json`). Getting there took two rounds: the keys disagreed on
 "far" (further and farther are both right, so the word was removed) and on "red" (the second key
 was wrong, and its author fixed it).
@@ -84,24 +84,25 @@ A bug whose source in the teaching literature we have not verified is marked `pl
 
 ## First numbers (simulated students, December 10, 2026)
 
-26 skills, 1,500 simulated students per skill who follow one bug and slip now and then.
+34 skills, 1,500 simulated students per skill who follow one bug and slip now and then.
 After three answers, how often had the engine sealed the exact wrong answer that came next?
 
 | Slips | Errata | Always betting on the most common bug |
 |---|---|---|
-| 5% | 93.3% | 56.6% |
-| 10% | 83.6% | 54.7% |
-| 20% | 54.7% | 48.5% |
+| 5% | 93.2% | 56.3% |
+| 10% | 83.3% | 54.2% |
+| 20% | 54.6% | 48.3% |
 
-- In three skills where one bug accounts for almost every mistake (multiplying negatives and two
-  English spelling skills), the simple baseline is a little better than the engine at 10% slips.
-- When a student's bug is left out of the library, the engine says "unsure" 62% of the time; when
-  it does seal, it is right 67% of the time.
-- A bug is announced to 1.1% of students who know the skill (10% slips).
+- In five skills the simple baseline beats the engine at 10% slips: three where one bug accounts
+  for almost every mistake (multiplying negatives and two English spelling skills) and the two
+  "which is bigger" skills, where there is only one possible wrong answer to bet on.
+- When a student's bug is left out of the library, the engine says "unsure" 60% of the time; when
+  it does seal, it is right 64% of the time.
+- A bug is announced to 1.2% of students who know the skill (10% slips).
 
 These students follow rules from our own library, so this is an upper bound. Numbers with real
 people will be added here, whatever they are. Results: `benchmarks/simulated-2026-12-10.json`
-(the first run, with 12 skills, is kept beside it).
+(the earlier runs, with 12 and with 26 skills, are kept beside it).
 
 ## Rules that are not in the library (December 10, 2026)
 
@@ -136,7 +137,7 @@ Errata has no server, no accounts and no analytics. That is enforced and shown, 
 - **Threat model in one line:** the only thing Errata reads from outside is what the student
   types, and it is parsed as a number or a word, never run or sent.
 - Every push runs types, tests, a search for keys and tokens, `npm audit`, the build and a size
-  budget (first visit 164 KB compressed, budget 230 KB): `.github/workflows/ci.yml`.
+  budget (first visit 197 KB compressed, budget 230 KB): `.github/workflows/ci.yml`.
 
 ## How AI was used
 

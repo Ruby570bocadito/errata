@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { addDays, daysBetween, localDay, planExam, readExam, type SkillState } from '../engine/exam';
 import { families } from '../packs/index';
 import { TOPICS, UNCOVERED } from '../packs/topics';
-import { DEV_TEXTS, HELD_OUT_TEXTS, type ExamText } from './exam-texts';
+import { stageSkills } from '../packs/curriculum';
+import { DEV_TEXTS, HELD_OUT_TEXTS, PRIMARY_HELD_OUT, PRIMARY_TEXTS, type ExamText } from './exam-texts';
 
 // The gate of the exam mode: of the skills it says are on the exam, at least 7 in 10 must be
 // (precision), and of those that are, it must find at least 85 in 100 (coverage).
@@ -18,7 +19,9 @@ function measure(texts: ExamText[]) {
   const notes: string[] = [];
   for (const sample of texts) {
     const reading = readExam(sample.text, TOPICS, UNCOVERED);
-    const ids = reading.skills.map((skill) => skill.id);
+    // As in the app: only the stops of the student's own stage are offered.
+    const mine = new Set(stageSkills(sample.stage ?? 'secondary').map((family) => family.id));
+    const ids = reading.skills.map((skill) => skill.id).filter((id) => mine.has(id));
     const names = reading.uncovered.map((u) => UNCOVERED[u.index].name.es);
     const extra = ids.filter((id) => !sample.skills.includes(id));
     const missed = sample.skills.filter((id) => !ids.includes(id));
@@ -44,14 +47,14 @@ describe('reading what is on an exam', () => {
   });
 
   it('passes the gate on the texts it was written with', () => {
-    const result = measure(DEV_TEXTS);
+    const result = measure([...DEV_TEXTS, ...PRIMARY_TEXTS]);
     console.log(`texts used while writing: precision ${(result.precision * 100).toFixed(0)}%, coverage ${(result.coverage * 100).toFixed(0)}%, uncovered topics recognised ${(result.topics * 100).toFixed(0)}%\n  ${result.notes.join('\n  ')}`);
     expect(result.precision).toBeGreaterThanOrEqual(PRECISION);
     expect(result.coverage).toBeGreaterThanOrEqual(COVERAGE);
   });
 
   it('passes the gate on texts it had never seen', () => {
-    const result = measure(HELD_OUT_TEXTS);
+    const result = measure([...HELD_OUT_TEXTS, ...PRIMARY_HELD_OUT]);
     console.log(`texts held out: precision ${(result.precision * 100).toFixed(0)}%, coverage ${(result.coverage * 100).toFixed(0)}%, uncovered topics recognised ${(result.topics * 100).toFixed(0)}%\n  ${result.notes.join('\n  ')}`);
     expect(result.precision).toBeGreaterThanOrEqual(PRECISION);
     expect(result.coverage).toBeGreaterThanOrEqual(COVERAGE);

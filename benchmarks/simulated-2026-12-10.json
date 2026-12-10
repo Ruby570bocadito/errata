@@ -2,8 +2,8 @@
   "date": "2026-12-10",
   "seed": 20261210,
   "setup": {
-    "families": 26,
-    "rules": 82,
+    "families": 34,
+    "rules": 110,
     "studentsPerFamily": 1500,
     "answersPerStudent": 8,
     "countedAfterAnswers": 3,
@@ -14,15 +14,87 @@
       "noise": 0.05,
       "leaveOut": false,
       "all": {
-        "wrongAnswers": 179691,
-        "exactWrongAnswerPct": 93.3,
-        "baselinePct": 56.6,
-        "sealedBugPredictions": 186449,
+        "wrongAnswers": 231835,
+        "exactWrongAnswerPct": 93.2,
+        "baselinePct": 56.3,
+        "sealedBugPredictions": 240413,
         "sealedBugPrecisionPct": 89.9,
-        "anyNextAnswerPct": 88.3,
+        "anyNextAnswerPct": 88.2,
         "unsurePct": 1.6
       },
       "perFamily": {
+        "add-carry": {
+          "wrongAnswers": 7134,
+          "exactWrongAnswerPct": 92.5,
+          "baselinePct": 47.1,
+          "sealedBugPredictions": 7356,
+          "sealedBugPrecisionPct": 89.7,
+          "anyNextAnswerPct": 88,
+          "unsurePct": 1.8
+        },
+        "sub-borrow": {
+          "wrongAnswers": 6811,
+          "exactWrongAnswerPct": 93.9,
+          "baselinePct": 44.3,
+          "sealedBugPredictions": 7069,
+          "sealedBugPrecisionPct": 90.4,
+          "anyNextAnswerPct": 89.1,
+          "unsurePct": 1.3
+        },
+        "mult-carry": {
+          "wrongAnswers": 7073,
+          "exactWrongAnswerPct": 92.5,
+          "baselinePct": 36.2,
+          "sealedBugPredictions": 7319,
+          "sealedBugPrecisionPct": 89.4,
+          "anyNextAnswerPct": 87.3,
+          "unsurePct": 2.4
+        },
+        "round-whole": {
+          "wrongAnswers": 5525,
+          "exactWrongAnswerPct": 91.4,
+          "baselinePct": 56.1,
+          "sealedBugPredictions": 5660,
+          "sealedBugPrecisionPct": 89.2,
+          "anyNextAnswerPct": 87.9,
+          "unsurePct": 1.8
+        },
+        "dec-compare": {
+          "wrongAnswers": 6088,
+          "exactWrongAnswerPct": 93.1,
+          "baselinePct": 96.9,
+          "sealedBugPredictions": 6300,
+          "sealedBugPrecisionPct": 89.9,
+          "anyNextAnswerPct": 87.8,
+          "unsurePct": 0.6
+        },
+        "dec-add": {
+          "wrongAnswers": 7129,
+          "exactWrongAnswerPct": 92.5,
+          "baselinePct": 43.5,
+          "sealedBugPredictions": 7355,
+          "sealedBugPrecisionPct": 89.6,
+          "anyNextAnswerPct": 87.9,
+          "unsurePct": 1.9
+        },
+        "frac-compare": {
+          "wrongAnswers": 5369,
+          "exactWrongAnswerPct": 92.8,
+          "baselinePct": 96.7,
+          "sealedBugPredictions": 5575,
+          "sealedBugPrecisionPct": 89.4,
+          "anyNextAnswerPct": 88,
+          "unsurePct": 1.7
+        },
+        "rect-measure": {
+          "wrongAnswers": 7015,
+          "exactWrongAnswerPct": 93.5,
+          "baselinePct": 37.9,
+          "sealedBugPredictions": 7330,
+          "sealedBugPrecisionPct": 89.5,
+          "anyNextAnswerPct": 87.6,
+          "unsurePct": 1.5
+        },
         "frac-add": {
           "wrongAnswers": 7130,
           "exactWrongAnswerPct": 93,
@@ -260,23 +332,95 @@
       },
       "meanUnknownBelief": 0.003,
       "studentsWhoKnowIt": {
-        "answers": 65000,
-        "bugSealedPct": 0.5
+        "answers": 85000,
+        "bugSealedPct": 0.6
       }
     },
     {
       "noise": 0.1,
       "leaveOut": false,
       "all": {
-        "wrongAnswers": 169087,
-        "exactWrongAnswerPct": 83.6,
-        "baselinePct": 54.7,
-        "sealedBugPredictions": 176562,
-        "sealedBugPrecisionPct": 80,
-        "anyNextAnswerPct": 74.8,
-        "unsurePct": 6
+        "wrongAnswers": 217931,
+        "exactWrongAnswerPct": 83.3,
+        "baselinePct": 54.2,
+        "sealedBugPredictions": 227361,
+        "sealedBugPrecisionPct": 79.9,
+        "anyNextAnswerPct": 74.7,
+        "unsurePct": 5.9
       },
       "perFamily": {
+        "add-carry": {
+          "wrongAnswers": 6767,
+          "exactWrongAnswerPct": 83.4,
+          "baselinePct": 45.2,
+          "sealedBugPredictions": 7034,
+          "sealedBugPrecisionPct": 80.2,
+          "anyNextAnswerPct": 75.3,
+          "unsurePct": 5.9
+        },
+        "sub-borrow": {
+          "wrongAnswers": 6333,
+          "exactWrongAnswerPct": 84.7,
+          "baselinePct": 40.8,
+          "sealedBugPredictions": 6713,
+          "sealedBugPrecisionPct": 79.9,
+          "anyNextAnswerPct": 75,
+          "unsurePct": 5.2
+        },
+        "mult-carry": {
+          "wrongAnswers": 6740,
+          "exactWrongAnswerPct": 80.8,
+          "baselinePct": 33.2,
+          "sealedBugPredictions": 6832,
+          "sealedBugPrecisionPct": 79.7,
+          "anyNextAnswerPct": 72.6,
+          "unsurePct": 8.6
+        },
+        "round-whole": {
+          "wrongAnswers": 5362,
+          "exactWrongAnswerPct": 80.3,
+          "baselinePct": 56.2,
+          "sealedBugPredictions": 5441,
+          "sealedBugPrecisionPct": 79.2,
+          "anyNextAnswerPct": 74.8,
+          "unsurePct": 5.3
+        },
+        "dec-compare": {
+          "wrongAnswers": 5484,
+          "exactWrongAnswerPct": 83.9,
+          "baselinePct": 92.9,
+          "sealedBugPredictions": 5831,
+          "sealedBugPrecisionPct": 78.9,
+          "anyNextAnswerPct": 74.7,
+          "unsurePct": 2.7
+        },
+        "dec-add": {
+          "wrongAnswers": 6741,
+          "exactWrongAnswerPct": 82,
+          "baselinePct": 41,
+          "sealedBugPredictions": 6944,
+          "sealedBugPrecisionPct": 79.6,
+          "anyNextAnswerPct": 73.7,
+          "unsurePct": 7.2
+        },
+        "frac-compare": {
+          "wrongAnswers": 4891,
+          "exactWrongAnswerPct": 82.5,
+          "baselinePct": 91.9,
+          "sealedBugPredictions": 5160,
+          "sealedBugPrecisionPct": 78.2,
+          "anyNextAnswerPct": 75.9,
+          "unsurePct": 3.6
+        },
+        "rect-measure": {
+          "wrongAnswers": 6526,
+          "exactWrongAnswerPct": 83.1,
+          "baselinePct": 36.1,
+          "sealedBugPredictions": 6844,
+          "sealedBugPrecisionPct": 79.2,
+          "anyNextAnswerPct": 73.1,
+          "unsurePct": 6.3
+        },
         "frac-add": {
           "wrongAnswers": 6733,
           "exactWrongAnswerPct": 81.6,
@@ -514,23 +658,95 @@
       },
       "meanUnknownBelief": 0.025,
       "studentsWhoKnowIt": {
-        "answers": 65000,
-        "bugSealedPct": 1.1
+        "answers": 85000,
+        "bugSealedPct": 1.2
       }
     },
     {
       "noise": 0.2,
       "leaveOut": false,
       "all": {
-        "wrongAnswers": 146685,
-        "exactWrongAnswerPct": 54.7,
-        "baselinePct": 48.5,
-        "sealedBugPredictions": 135131,
-        "sealedBugPrecisionPct": 59.4,
-        "anyNextAnswerPct": 44.5,
-        "unsurePct": 23.7
+        "wrongAnswers": 189068,
+        "exactWrongAnswerPct": 54.6,
+        "baselinePct": 48.3,
+        "sealedBugPredictions": 174101,
+        "sealedBugPrecisionPct": 59.3,
+        "anyNextAnswerPct": 45,
+        "unsurePct": 23
       },
       "perFamily": {
+        "add-carry": {
+          "wrongAnswers": 6005,
+          "exactWrongAnswerPct": 51,
+          "baselinePct": 41.6,
+          "sealedBugPredictions": 5133,
+          "sealedBugPrecisionPct": 59.7,
+          "anyNextAnswerPct": 41.3,
+          "unsurePct": 29.5
+        },
+        "sub-borrow": {
+          "wrongAnswers": 5561,
+          "exactWrongAnswerPct": 55,
+          "baselinePct": 38.3,
+          "sealedBugPredictions": 5122,
+          "sealedBugPrecisionPct": 59.8,
+          "anyNextAnswerPct": 44.7,
+          "unsurePct": 23.1
+        },
+        "mult-carry": {
+          "wrongAnswers": 5977,
+          "exactWrongAnswerPct": 50.6,
+          "baselinePct": 28.8,
+          "sealedBugPredictions": 5073,
+          "sealedBugPrecisionPct": 59.6,
+          "anyNextAnswerPct": 41,
+          "unsurePct": 29.6
+        },
+        "round-whole": {
+          "wrongAnswers": 4672,
+          "exactWrongAnswerPct": 52.2,
+          "baselinePct": 53.9,
+          "sealedBugPredictions": 4185,
+          "sealedBugPrecisionPct": 58.3,
+          "anyNextAnswerPct": 49.4,
+          "unsurePct": 17
+        },
+        "dec-compare": {
+          "wrongAnswers": 4487,
+          "exactWrongAnswerPct": 62,
+          "baselinePct": 83.5,
+          "sealedBugPredictions": 4752,
+          "sealedBugPrecisionPct": 58.6,
+          "anyNextAnswerPct": 53.8,
+          "unsurePct": 8.4
+        },
+        "dec-add": {
+          "wrongAnswers": 6034,
+          "exactWrongAnswerPct": 52.4,
+          "baselinePct": 38.1,
+          "sealedBugPredictions": 5304,
+          "sealedBugPrecisionPct": 59.6,
+          "anyNextAnswerPct": 42.6,
+          "unsurePct": 27.5
+        },
+        "frac-compare": {
+          "wrongAnswers": 4143,
+          "exactWrongAnswerPct": 59.5,
+          "baselinePct": 81.8,
+          "sealedBugPredictions": 4236,
+          "sealedBugPrecisionPct": 58.2,
+          "anyNextAnswerPct": 55,
+          "unsurePct": 9.7
+        },
+        "rect-measure": {
+          "wrongAnswers": 5504,
+          "exactWrongAnswerPct": 55.6,
+          "baselinePct": 35.6,
+          "sealedBugPredictions": 5165,
+          "sealedBugPrecisionPct": 59.2,
+          "anyNextAnswerPct": 44.5,
+          "unsurePct": 21.8
+        },
         "frac-add": {
           "wrongAnswers": 5975,
           "exactWrongAnswerPct": 51.5,
@@ -766,9 +982,9 @@
           "unsurePct": 23
         }
       },
-      "meanUnknownBelief": 0.197,
+      "meanUnknownBelief": 0.191,
       "studentsWhoKnowIt": {
-        "answers": 65000,
+        "answers": 85000,
         "bugSealedPct": 2.7
       }
     }
@@ -778,15 +994,87 @@
       "noise": 0.1,
       "leaveOut": true,
       "all": {
-        "wrongAnswers": 134599,
-        "exactWrongAnswerPct": 12.4,
-        "baselinePct": 51.1,
-        "sealedBugPredictions": 24837,
-        "sealedBugPrecisionPct": 67.1,
-        "anyNextAnswerPct": 28.2,
-        "unsurePct": 61.8
+        "wrongAnswers": 173628,
+        "exactWrongAnswerPct": 13.7,
+        "baselinePct": 52.1,
+        "sealedBugPredictions": 36886,
+        "sealedBugPrecisionPct": 64.4,
+        "anyNextAnswerPct": 28.9,
+        "unsurePct": 60
       },
       "perFamily": {
+        "add-carry": {
+          "wrongAnswers": 6617,
+          "exactWrongAnswerPct": 0,
+          "baselinePct": 46.2,
+          "sealedBugPredictions": 14,
+          "sealedBugPrecisionPct": 7.1,
+          "anyNextAnswerPct": 0.5,
+          "unsurePct": 96.9
+        },
+        "sub-borrow": {
+          "wrongAnswers": 4797,
+          "exactWrongAnswerPct": 8.4,
+          "baselinePct": 51.8,
+          "sealedBugPredictions": 637,
+          "sealedBugPrecisionPct": 63.6,
+          "anyNextAnswerPct": 31,
+          "unsurePct": 60.7
+        },
+        "mult-carry": {
+          "wrongAnswers": 6740,
+          "exactWrongAnswerPct": 0,
+          "baselinePct": 33.2,
+          "sealedBugPredictions": 25,
+          "sealedBugPrecisionPct": 0,
+          "anyNextAnswerPct": 0.5,
+          "unsurePct": 93.5
+        },
+        "round-whole": {
+          "wrongAnswers": 4197,
+          "exactWrongAnswerPct": 51.7,
+          "baselinePct": 84.1,
+          "sealedBugPredictions": 3168,
+          "sealedBugPrecisionPct": 68.5,
+          "anyNextAnswerPct": 55,
+          "unsurePct": 23.4
+        },
+        "dec-compare": {
+          "wrongAnswers": 1680,
+          "exactWrongAnswerPct": 28.8,
+          "baselinePct": 76.3,
+          "sealedBugPredictions": 1660,
+          "sealedBugPrecisionPct": 29.2,
+          "anyNextAnswerPct": 61.6,
+          "unsurePct": 11.7
+        },
+        "dec-add": {
+          "wrongAnswers": 5520,
+          "exactWrongAnswerPct": 9.9,
+          "baselinePct": 52.8,
+          "sealedBugPredictions": 1673,
+          "sealedBugPrecisionPct": 32.6,
+          "anyNextAnswerPct": 9.9,
+          "unsurePct": 69.5
+        },
+        "frac-compare": {
+          "wrongAnswers": 4330,
+          "exactWrongAnswerPct": 80.3,
+          "baselinePct": 91.3,
+          "sealedBugPredictions": 4836,
+          "sealedBugPrecisionPct": 71.9,
+          "anyNextAnswerPct": 71.6,
+          "unsurePct": 5
+        },
+        "rect-measure": {
+          "wrongAnswers": 5148,
+          "exactWrongAnswerPct": 0,
+          "baselinePct": 45.7,
+          "sealedBugPredictions": 36,
+          "sealedBugPrecisionPct": 0,
+          "anyNextAnswerPct": 19.2,
+          "unsurePct": 71.7
+        },
         "frac-add": {
           "wrongAnswers": 6731,
           "exactWrongAnswerPct": 9.2,
@@ -1022,7 +1310,7 @@
           "unsurePct": 60.8
         }
       },
-      "meanUnknownBelief": 0.648,
+      "meanUnknownBelief": 0.627,
       "studentsWhoKnowIt": null
     }
   ]

@@ -9,16 +9,468 @@
     "maxPrevalenceSum": 1.0001
   },
   "totals": {
-    "families": 26,
-    "rules": 82,
-    "problemsChecked": 26000,
-    "pairs": 95,
+    "families": 34,
+    "rules": 110,
+    "problemsChecked": 34000,
+    "pairs": 131,
     "pairsNeverApart": 0,
     "pairsSlow": 0,
     "familiesWithIssues": 0,
     "issues": 0
   },
   "families": [
+    {
+      "id": "add-carry",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 954,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "add-carry/no-carry",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "add-carry/both-digits",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "add-carry/swap-carry",
+          "appliesShare": 1,
+          "wrongShare": 0.878,
+          "wrongShareWhenApplies": 0.878
+        }
+      ],
+      "pairs": [
+        {
+          "a": "add-carry/no-carry",
+          "b": "add-carry/both-digits",
+          "differShare": 1
+        },
+        {
+          "a": "add-carry/no-carry",
+          "b": "add-carry/swap-carry",
+          "differShare": 1
+        },
+        {
+          "a": "add-carry/both-digits",
+          "b": "add-carry/swap-carry",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "sub-borrow",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 962,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "sub-borrow/smaller-from-larger",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "sub-borrow/borrow-no-decrement",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "sub-borrow/borrow-from-zero",
+          "appliesShare": 0.341,
+          "wrongShare": 0.341,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "sub-borrow/zero-minus-n",
+          "appliesShare": 0.196,
+          "wrongShare": 0.196,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "sub-borrow/smaller-from-larger",
+          "b": "sub-borrow/borrow-no-decrement",
+          "differShare": 0.934
+        },
+        {
+          "a": "sub-borrow/smaller-from-larger",
+          "b": "sub-borrow/borrow-from-zero",
+          "differShare": 1
+        },
+        {
+          "a": "sub-borrow/smaller-from-larger",
+          "b": "sub-borrow/zero-minus-n",
+          "differShare": 0.839
+        },
+        {
+          "a": "sub-borrow/borrow-no-decrement",
+          "b": "sub-borrow/borrow-from-zero",
+          "differShare": 1
+        },
+        {
+          "a": "sub-borrow/borrow-no-decrement",
+          "b": "sub-borrow/zero-minus-n",
+          "differShare": 0.981
+        },
+        {
+          "a": "sub-borrow/borrow-from-zero",
+          "b": "sub-borrow/zero-minus-n",
+          "differShare": 0.537
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "mult-carry",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 594,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "mult-carry/no-carry",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "mult-carry/carry-first",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "mult-carry/both-digits",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "mult-carry/ones-only",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "mult-carry/no-carry",
+          "b": "mult-carry/carry-first",
+          "differShare": 1
+        },
+        {
+          "a": "mult-carry/no-carry",
+          "b": "mult-carry/both-digits",
+          "differShare": 1
+        },
+        {
+          "a": "mult-carry/no-carry",
+          "b": "mult-carry/ones-only",
+          "differShare": 1
+        },
+        {
+          "a": "mult-carry/carry-first",
+          "b": "mult-carry/both-digits",
+          "differShare": 1
+        },
+        {
+          "a": "mult-carry/carry-first",
+          "b": "mult-carry/ones-only",
+          "differShare": 0.97
+        },
+        {
+          "a": "mult-carry/both-digits",
+          "b": "mult-carry/ones-only",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "round-whole",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 791,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "round-whole/always-down",
+          "appliesShare": 1,
+          "wrongShare": 0.698,
+          "wrongShareWhenApplies": 0.698
+        },
+        {
+          "id": "round-whole/five-down",
+          "appliesShare": 0.271,
+          "wrongShare": 0.271,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "round-whole/wrong-place",
+          "appliesShare": 0.665,
+          "wrongShare": 0.665,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "round-whole/chain",
+          "appliesShare": 0.211,
+          "wrongShare": 0.211,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "round-whole/always-down",
+          "b": "round-whole/five-down",
+          "differShare": 0.427
+        },
+        {
+          "a": "round-whole/always-down",
+          "b": "round-whole/wrong-place",
+          "differShare": 0.963
+        },
+        {
+          "a": "round-whole/always-down",
+          "b": "round-whole/chain",
+          "differShare": 0.909
+        },
+        {
+          "a": "round-whole/five-down",
+          "b": "round-whole/wrong-place",
+          "differShare": 0.804
+        },
+        {
+          "a": "round-whole/five-down",
+          "b": "round-whole/chain",
+          "differShare": 0.482
+        },
+        {
+          "a": "round-whole/wrong-place",
+          "b": "round-whole/chain",
+          "differShare": 0.665
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "dec-compare",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 919,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "dec-compare/longer-is-larger",
+          "appliesShare": 0.41,
+          "wrongShare": 0.41,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "dec-compare/shorter-is-larger",
+          "appliesShare": 0.285,
+          "wrongShare": 0.285,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "dec-compare/zero-ignored",
+          "appliesShare": 0.254,
+          "wrongShare": 0.254,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "dec-compare/longer-is-larger",
+          "b": "dec-compare/shorter-is-larger",
+          "differShare": 0.695
+        },
+        {
+          "a": "dec-compare/longer-is-larger",
+          "b": "dec-compare/zero-ignored",
+          "differShare": 0.472
+        },
+        {
+          "a": "dec-compare/shorter-is-larger",
+          "b": "dec-compare/zero-ignored",
+          "differShare": 0.539
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "dec-add",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 908,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "dec-add/right-aligned",
+          "appliesShare": 0.799,
+          "wrongShare": 0.799,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "dec-add/split-at-point",
+          "appliesShare": 0.805,
+          "wrongShare": 0.805,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "dec-add/point-dropped",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "dec-add/right-aligned",
+          "b": "dec-add/split-at-point",
+          "differShare": 0.733
+        },
+        {
+          "a": "dec-add/right-aligned",
+          "b": "dec-add/point-dropped",
+          "differShare": 1
+        },
+        {
+          "a": "dec-add/split-at-point",
+          "b": "dec-add/point-dropped",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "frac-compare",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 484,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "frac-compare/bigger-bottom",
+          "appliesShare": 0.67,
+          "wrongShare": 0.67,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "frac-compare/bigger-numbers",
+          "appliesShare": 0.424,
+          "wrongShare": 0.424,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "frac-compare/smaller-bottom-always",
+          "appliesShare": 0.196,
+          "wrongShare": 0.196,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "frac-compare/bigger-bottom",
+          "b": "frac-compare/bigger-numbers",
+          "differShare": 0.246
+        },
+        {
+          "a": "frac-compare/bigger-bottom",
+          "b": "frac-compare/smaller-bottom-always",
+          "differShare": 0.866
+        },
+        {
+          "a": "frac-compare/bigger-numbers",
+          "b": "frac-compare/smaller-bottom-always",
+          "differShare": 0.62
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "rect-measure",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 359,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "rect-measure/swapped",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "rect-measure/two-sides",
+          "appliesShare": 0.483,
+          "wrongShare": 0.483,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "rect-measure/multiply-and-double",
+          "appliesShare": 0.483,
+          "wrongShare": 0.483,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "rect-measure/area-by-adding",
+          "appliesShare": 0.517,
+          "wrongShare": 0.517,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "rect-measure/swapped",
+          "b": "rect-measure/two-sides",
+          "differShare": 1
+        },
+        {
+          "a": "rect-measure/swapped",
+          "b": "rect-measure/multiply-and-double",
+          "differShare": 1
+        },
+        {
+          "a": "rect-measure/swapped",
+          "b": "rect-measure/area-by-adding",
+          "differShare": 1
+        },
+        {
+          "a": "rect-measure/two-sides",
+          "b": "rect-measure/multiply-and-double",
+          "differShare": 0.483
+        },
+        {
+          "a": "rect-measure/two-sides",
+          "b": "rect-measure/area-by-adding",
+          "differShare": 1
+        },
+        {
+          "a": "rect-measure/multiply-and-double",
+          "b": "rect-measure/area-by-adding",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
     {
       "id": "frac-add",
       "pack": "math",

@@ -863,6 +863,61 @@ function comparative(prompt: string): string | null {
   return w ? comparativeOf(w) : null;
 }
 
+// ------------------------------------------------------ primary arithmetic
+
+/** "Round 385 to the nearest 10" → 390. Halves round up (towards +∞). */
+function roundWhole(prompt: string): string | null {
+  const s = prompt
+    .replace(/[−–—]/g, '-')
+    .replace(/[   ]/g, ' ')
+    .replace(/(\d)[ ,](?=\d{3}\b)/g, '$1') // thousands separators: 3 951 / 3,951
+    .replace(/\s+/g, ' ')
+    .replace(/[.?]+$/, '')
+    .trim()
+    .toLowerCase();
+  const m = /^round (-?\d+(?:\.\d+)?) to the nearest (\d+|ten|hundred|thousand)$/.exec(s);
+  if (!m) return null;
+  const words: Record<string, string> = { ten: '10', hundred: '100', thousand: '1000' };
+  const x = parseQuantity(m[1]);
+  const step = parseQuantity(words[m[2]] ?? m[2]);
+  if (!x || !step || isZero(step)) return null;
+  // floor(x/step + 1/2) · step
+  const t = add(div(x, step), q(1n, 2n));
+  let fl = t.n / t.d;
+  if (t.n < 0n && t.n % t.d !== 0n) fl -= 1n;
+  return fmt(mul(q(fl), step));
+}
+
+/** "3.7 ○ 3.46" or "3/5 ○ 2/7" → the bigger of the two (either one on a tie). */
+function biggerOfTwo(prompt: string): string | null {
+  const parts = prompt.split(/\s*[○◯⚪◦○□_?]+\s*|\s+(?:or|vs\.?)\s+/).filter((p) => p.trim() !== '');
+  if (parts.length !== 2) return null;
+  const vals: Q[] = [];
+  for (const p of parts) {
+    const toks = tokenize(normaliseMath(p).trim(), false);
+    if (!toks) return null;
+    const v = parseExpr(toks);
+    if (!v || !isConst(v)) return null;
+    vals.push(v.b);
+  }
+  const d = sub(vals[0], vals[1]);
+  return fmt(d.n >= 0n ? vals[0] : vals[1]);
+}
+
+/** "Perimeter: 3 cm by 11 cm" / "Area: 5 m by 3 m" → the number only. */
+function rectMeasure(prompt: string): string | null {
+  const s = prompt.replace(/[   ]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const m = /^(perimeter|area)\s*:?\s*(\d+(?:[.,]\d+)?)\s*([a-z]*)\s*(?:by|×|x|\*)\s*(\d+(?:[.,]\d+)?)\s*([a-z]*)\.?$/.exec(s);
+  if (!m) return null;
+  const u1 = m[3];
+  const u2 = m[5];
+  if (u1 !== u2 && u1 !== '' && u2 !== '') return null; // mixed units: refuse
+  const a = parseQuantity(m[2]);
+  const b = parseQuantity(m[4]);
+  if (!a || !b) return null;
+  return fmt(m[1] === 'area' ? mul(a, b) : mul(q(2n), add(a, b)));
+}
+
 // ---------------------------------------------------------------- export
 
 /** skill id → the right answer for an exercise, worked out from its prompt text alone. Returns null when the prompt cannot be read. */
@@ -893,6 +948,14 @@ export const oracle: Record<string, (prompt: string) => string | null> = {
   'eng-plural': plural,
   'eng-third-person': thirdPerson,
   'eng-comparative': comparative,
+  'add-carry': evalArithmetic,
+  'sub-borrow': evalArithmetic,
+  'mult-carry': evalArithmetic,
+  'round-whole': roundWhole,
+  'dec-compare': biggerOfTwo,
+  'dec-add': evalArithmetic,
+  'frac-compare': biggerOfTwo,
+  'rect-measure': rectMeasure,
 };
 
 /** Exposed for testing the spelling rules directly. */

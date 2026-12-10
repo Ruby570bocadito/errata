@@ -4,10 +4,14 @@ import { moreEnglishFamilies } from './english-more';
 import { mathFamilies } from './math';
 import { algebraFamilies } from './math-algebra';
 import { fractionFamilies } from './math-fractions';
+import { primaryArithmeticFamilies } from './primary-arithmetic';
+import { primaryNumberFamilies } from './primary-numbers';
 import { scienceFamilies } from './science';
 import { moreScienceFamilies } from './science-more';
 
 export const families: Family[] = [
+  ...primaryArithmeticFamilies,
+  ...primaryNumberFamilies,
   ...mathFamilies,
   ...fractionFamilies,
   ...algebraFamilies,

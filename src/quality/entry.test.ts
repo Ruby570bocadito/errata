@@ -16,8 +16,9 @@ const wordSkills = families.filter((f) => f.answerKind === 'text');
 describe('an exercise typed by the student', () => {
   it('can be entered in almost every number skill', () => {
     const without = numberSkills.filter((f) => looksOf(f).length === 0).map((f) => f.id);
-    // Decimals are stored in a way the boxes cannot read yet. Listed, so that nobody is surprised.
-    expect(without).toEqual(['dec-mult']);
+    // The boxes take whole numbers, so the three skills whose exercises are written with decimals
+    // cannot be brought from class yet. Listed, so that nobody is surprised.
+    expect(without.sort()).toEqual(['dec-add', 'dec-compare', 'dec-mult']);
   });
 
   for (const family of numberSkills) {

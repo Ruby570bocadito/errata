@@ -24,6 +24,32 @@ const pastSimple = { es: ['past simple', 'pasado simple'], en: ['past simple', '
 const join = (a: { es: string[]; en: string[] }, es: string[], en: string[]) => ({ es: [...a.es, ...es], en: [...a.en, ...en] });
 
 export const TOPICS: Record<string, Topic> = {
+  // ---------- primary ----------
+  'add-carry': {
+    terms: { es: ['sumas', 'sumas con llevadas', 'suma con llevadas', 'sumar llevando', 'sumas llevando', 'sumas y restas'], en: ['addition', 'adding with carrying', 'column addition', 'addition and subtraction'] },
+    patterns: [/\b\d{2,3}\s*\+\s*\d{2,3}\b(?!\s*[/.,]\d)/],
+  },
+  'sub-borrow': {
+    terms: { es: ['restas', 'restas con llevadas', 'resta con llevadas', 'restar llevando', 'restas llevando', 'sumas y restas'], en: ['subtraction', 'subtracting with borrowing', 'column subtraction', 'addition and subtraction'] },
+    patterns: [/(?<![\d-])\b\d{2,3}\s+-\s+\d{2,3}\b(?!\s*[/.,]\d)/],
+  },
+  'mult-carry': {
+    terms: { es: ['multiplicaciones', 'multiplicar por una cifra', 'multiplicacion por una cifra', 'multiplicar llevando', 'multiplicaciones llevando', 'tablas de multiplicar'], en: ['multiplication', 'times tables', 'multiplying by one digit'] },
+    patterns: [/\b\d{2,3}\s*[*x]\s*\d\b(?!\s*[/.,^]|\d)/],
+  },
+  'round-whole': { terms: { es: ['redondeo', 'redondear', 'redondea', 'aproximar', 'aproximacion'], en: ['rounding', 'round to the nearest', 'nearest ten', 'nearest hundred'] }, patterns: [] },
+  'dec-compare': { terms: { es: ['comparar decimales', 'ordenar decimales', 'comparar y ordenar decimales', 'decimales', 'numeros decimales'], en: ['comparing decimals', 'ordering decimals', 'decimals', 'decimal numbers'] }, patterns: [] },
+  'dec-add': {
+    terms: { es: ['sumar decimales', 'suma de decimales', 'sumas con decimales', 'operaciones con decimales', 'decimales', 'numeros decimales'], en: ['adding decimals', 'decimals', 'decimal numbers'] },
+    patterns: [/\d+[.,]\d+\s*\+\s*\d+/, /\b\d+\s*\+\s*\d+[.,]\d+/],
+  },
+  'frac-compare': { terms: { es: ['comparar fracciones', 'ordenar fracciones', 'comparar y ordenar fracciones', 'fracciones'], en: ['comparing fractions', 'ordering fractions', 'fractions'] }, patterns: [] },
+  'rect-measure': {
+    terms: { es: ['perimetro', 'perimetros', 'area', 'areas', 'perimetro y area', 'area y perimetro', 'areas y perimetros', 'rectangulo', 'rectangulos'], en: ['perimeter', 'area', 'perimeter and area', 'area and perimeter', 'rectangle', 'rectangles'] },
+    patterns: [],
+  },
+
+  // ---------- secondary ----------
   'order-ops': {
     terms: { es: ['jerarquia de operaciones', 'jerarquia de las operaciones', 'orden de las operaciones', 'operaciones combinadas', 'prioridad de operaciones', 'prioridad de las operaciones'], en: ['order of operations', 'bodmas', 'bidmas', 'pemdas'] },
     patterns: [/\d+\s*[+-]\s*\d+\s*[*x:]\s*\d+(?!\s*\/)/, /\d+\s*[*x:]\s*\d+\s*[+-]\s*\d+(?!\s*\/)/],
@@ -89,7 +115,7 @@ export const UNCOVERED: Uncovered[] = [
   { name: { es: 'Inecuaciones', en: 'Inequalities' }, terms: ['inecuaciones', 'inequalities'] },
   { name: { es: 'Proporcionalidad', en: 'Ratio and proportion' }, terms: ['proporcionalidad', 'regla de tres', 'razones y proporciones', 'proportion', 'ratios', 'ratio'] },
   { name: { es: 'Funciones y gráficas', en: 'Functions and graphs' }, terms: ['funciones', 'funcion lineal', 'graficas', 'functions', 'graphs', 'rectas'] },
-  { name: { es: 'Geometría', en: 'Geometry' }, terms: ['geometria', 'geometry', 'areas y perimetros', 'perimetro', 'perimetros', 'triangulos', 'circunferencia', 'angulos', 'angles', 'poligonos', 'cuerpos geometricos', 'area and perimeter'] },
+  { name: { es: 'Geometría', en: 'Geometry' }, terms: ['geometria', 'geometry', 'triangulos', 'circunferencia', 'circulo', 'angulos', 'angles', 'poligonos', 'cuerpos geometricos', 'triangles', 'circles'] },
   { name: { es: 'Raíces', en: 'Roots' }, terms: ['raices', 'raiz cuadrada', 'radicales', 'square roots', 'roots', 'surds'] },
   { name: { es: 'Notación científica', en: 'Scientific notation' }, terms: ['notacion cientifica', 'scientific notation', 'standard form', 'potencias de 10', 'potencias de base 10'] },
   { name: { es: 'Divisibilidad', en: 'Factors and multiples' }, terms: ['divisibilidad', 'minimo comun multiplo', 'maximo comun divisor', 'mcm', 'mcd', 'numeros primos', 'prime numbers', 'factors and multiples', 'lcm', 'hcf'] },

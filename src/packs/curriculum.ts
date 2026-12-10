@@ -19,7 +19,16 @@ export interface Stage {
 }
 
 export const STAGES: Stage[] = [
-  { id: 'primary', units: [] },
+  {
+    id: 'primary',
+    units: [
+      { id: 'p-sums', title: 'Adding and subtracting', skills: ['add-carry', 'sub-borrow'] },
+      { id: 'p-times', title: 'Multiplying and rounding', skills: ['mult-carry', 'round-whole'] },
+      { id: 'p-decimals', title: 'Decimals', skills: ['dec-compare', 'dec-add'] },
+      { id: 'p-fractions', title: 'Fractions', skills: ['frac-compare'] },
+      { id: 'p-shapes', title: 'Shapes', skills: ['rect-measure'] },
+    ],
+  },
   {
     id: 'secondary',
     units: [

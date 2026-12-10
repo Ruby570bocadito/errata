@@ -8,6 +8,8 @@
 
 export interface ExamText {
   name: string;
+  /** Whose exam it is. The app only offers the stops of the student's own stage. Secondary unless said. */
+  stage?: 'primary' | 'secondary';
   text: string;
   skills: string[];
   /** Spanish names of the uncovered topics it should recognise. */
@@ -79,6 +81,41 @@ export const DEV_TEXTS: ExamText[] = [
     text: 'Examen de cinemática: movimiento rectilíneo uniforme, pasar de km/h a m/s y gráficas.',
     skills: ['speed-units'],
     uncovered: ['Movimiento', 'Funciones y gráficas'],
+  },
+];
+
+/** Primary texts, added with the primary skills. The last one was written before the reader was run on it. */
+export const PRIMARY_TEXTS: ExamText[] = [
+  {
+    name: 'primary, the teacher’s note',
+    stage: 'primary',
+    text: 'Control de mates: sumas y restas con llevadas, multiplicar por una cifra y redondear.',
+    skills: ['add-carry', 'sub-borrow', 'mult-carry', 'round-whole'],
+    uncovered: [],
+  },
+  {
+    name: 'primary, two units',
+    stage: 'primary',
+    text: 'Examen tema 6: los números decimales (comparar y sumar decimales). Tema 7: fracciones.',
+    skills: ['dec-compare', 'dec-add', 'frac-compare'],
+    uncovered: [],
+  },
+  {
+    name: 'primary, a sheet of sums',
+    stage: 'primary',
+    text: '1) 256 + 178 =\n2) 403 − 158 =\n3) 27 × 3 =\n4) Calcula el perímetro y el área de un rectángulo de 5 cm por 3 cm',
+    skills: ['add-carry', 'sub-borrow', 'mult-carry', 'rect-measure'],
+    uncovered: [],
+  },
+];
+
+export const PRIMARY_HELD_OUT: ExamText[] = [
+  {
+    name: 'primary, a message between classmates',
+    stage: 'primary',
+    text: 'mañana examen de mates!! entra perímetro y área, redondeo y las restas llevando',
+    skills: ['rect-measure', 'round-whole', 'sub-borrow'],
+    uncovered: [],
   },
 ];
 

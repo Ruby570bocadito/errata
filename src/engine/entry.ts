@@ -201,7 +201,10 @@ function standsBehind(family: Family, problem: Problem): boolean {
 /** The different ways an exercise of this skill can look, each with the shapes behind it. */
 export function looksOf(family: Family): Array<{ skeleton: string; shapes: Shape[] }> {
   const looks = new Map<string, Shape[]>();
-  for (const shape of shapesOf(family)) looks.set(shape.skeleton, [...(looks.get(shape.skeleton) ?? []), shape]);
+  // What tells two looks apart is what the student sees: the fixed text and where the boxes go.
+  // "Round □ to the nearest 10" and "Round □ to the nearest 100" are two looks, not one.
+  const seen = (shape: Shape): string => shape.parts.map((part) => (typeof part === 'string' ? part : part.raised ? '▫' : '□')).join('');
+  for (const shape of shapesOf(family)) looks.set(seen(shape), [...(looks.get(seen(shape)) ?? []), shape]);
   return [...looks].map(([skeleton, shapes]) => ({ skeleton, shapes }));
 }
 
