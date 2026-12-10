@@ -64,6 +64,13 @@
 @keyframes appear { from { opacity: 0; } }
 
 .erra.hopping .jump { animation: hop 750ms cubic-bezier(.3, .7, .4, 1); }
+.erra.hopping.again .jump { animation-name: hop-again; }
+@keyframes hop-again {
+  0% { transform: translateY(0) scale(1.1, .88); }
+  38% { transform: translateY(-52px) scale(.94, 1.08); }
+  72% { transform: translateY(0) scale(1.12, .86); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
 
 .confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .confetti i { position: absolute; left: 50%; top: 55%; display: grid; font-style: normal; font-weight: 800; line-height: 1; animation: confetti 1300ms var(--delay, 0ms) cubic-bezier(.2, .7, .3, 1) forwards; }

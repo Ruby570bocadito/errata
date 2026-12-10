@@ -109,11 +109,20 @@ export function readExam(text: string, topics: Record<string, Topic>, uncoveredT
     if (/\bmenos\s*$/.test(before)) return true;
     return /^\s*(?:no entran?|no caen?|no van?|is not on|are not on|is not in|will not be)/.test(after);
   };
+  // A few words around the name, never half a word.
   const snippet = (start: number, end: number): string => {
-    let from = Math.max(0, start - 8);
-    let to = Math.min(text.length, end + 8);
-    while (from > 0 && /\S/.test(text[from - 1]) && start - from < 16) from--;
-    while (to < text.length && /\S/.test(text[to]) && to - end < 16) to++;
+    const isWord = (i: number): boolean => /[^\s.,;:!?()«»"]/.test(text[i]);
+    let from = start;
+    let to = end;
+    while (from > 0 && isWord(from - 1)) from--;
+    while (to < text.length && isWord(to)) to++;
+    for (let words = 0; words < 2 && from > 0; words++) {
+      let i = from - 1;
+      while (i > 0 && !isWord(i - 1) && !CLAUSE_END.test(text[i - 1])) i--;
+      if (i === 0 || CLAUSE_END.test(text[i - 1]) || /[()«»"]/.test(text[i])) break;
+      while (i > 0 && isWord(i - 1)) i--;
+      from = i;
+    }
     return text.slice(from, to).replace(/\s+/g, ' ').trim();
   };
 

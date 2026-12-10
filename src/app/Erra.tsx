@@ -45,6 +45,8 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, look = n
   const [hopping, setHopping] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const taps = useRef<number[]>([]);
+  const [poked, setPoked] = useState(0);
+  const pokeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Erra can be poked: it hops, and the fifth poke in a row makes it spin.
   const poke = () => {
@@ -57,9 +59,11 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, look = n
       setTimeout(() => setSpinning(false), 700);
       return;
     }
-    setHopping(false);
-    requestAnimationFrame(() => setHopping(true));
-    setTimeout(() => setHopping(false), 800);
+    // Two names for the same hop: changing the name is what restarts it on a second poke.
+    setPoked((n) => n + 1);
+    setHopping(true);
+    clearTimeout(pokeTimer.current);
+    pokeTimer.current = setTimeout(() => setHopping(false), 800);
   };
 
   useEffect(() => {
@@ -118,7 +122,7 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, look = n
     };
   }, [hop]);
 
-  const className = ['erra', `pose-${pose}`, shape === 'check' ? 'is-check' : '', hopping ? 'hopping' : '', spinning ? 'spinning' : ''].filter(Boolean).join(' ');
+  const className = ['erra', `pose-${pose}`, shape === 'check' ? 'is-check' : '', hopping ? (poked % 2 ? 'hopping again' : 'hopping') : '', spinning ? 'spinning' : ''].filter(Boolean).join(' ');
 
   return (
     <svg className={className} viewBox="0 0 240 236" width={size} height={(size * 236) / 240} role="img" aria-label={label} onClick={poke}>

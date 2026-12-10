@@ -65,7 +65,7 @@ describe('SkillSession', () => {
     expect(proof.every((line) => line.reproduces)).toBe(true);
   });
 
-  it('teaches, re-tests and patches the bug after three right answers in a row', () => {
+  it('teaches, re-tests and patches the bug once it has lost its three points of strength', () => {
     const session = new SkillSession(fractionAddition, { seed: 2 });
     play(session, buggy);
     expect(session.phase).toBe('bug');
@@ -86,12 +86,35 @@ describe('SkillSession', () => {
     expect(first.sealed.show).toBe(buggy(first.problem));
 
     session.answer(right(session.question!.problem));
+    session.answer(right(session.question!.problem));
+    expect(session.bugStrength).toBe(1);
+    // Falling back once gives the bug one point back, not all three.
+    session.answer(buggy(session.question!.problem));
     expect(session.bugStrength).toBe(2);
-    session.answer(buggy(session.question!.problem)); // falls back once
-    expect(session.bugStrength).toBe(3);
+    expect(session.phase).toBe('retest');
     play(session, right);
     expect(session.phase).toBe('patched');
     expect(session.bugStrength).toBe(0);
+    expect(session.retestTurns.filter((turn) => turn.isRight)).toHaveLength(4);
+  });
+
+  it('does not count a slip the bug did not predict against the student', () => {
+    const session = new SkillSession(fractionAddition, { seed: 2 });
+    play(session, buggy);
+    session.startTeaching();
+    session.guessRule(bug.id);
+    session.startRetest();
+    session.answer(right(session.question!.problem));
+    session.answer(right(session.question!.problem));
+    expect(session.bugStrength).toBe(1);
+    // Wrong, but not what the bug would write: Erra's sealed prediction missed as well.
+    const slip = session.answer('1/97');
+    expect(slip.isRight).toBe(false);
+    expect(slip.matched).toBe(false);
+    expect(session.bugStrength).toBe(1);
+    expect(session.retestWrong).toBe(0);
+    session.answer(right(session.question!.problem));
+    expect(session.phase).toBe('patched');
   });
 
   it('reports the bug as still alive when the student keeps using it', () => {

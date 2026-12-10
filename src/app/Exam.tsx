@@ -137,12 +137,18 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
         {reading && (
           <div className="stack-s" aria-live="polite">
             <p className="subtitle">{reading.skills.length ? t('exam.found', reading.skills.length) : t('exam.foundNone')}</p>
-            {/* One line for each piece of the text, with everything it gave away. */}
+            {/* One line for each piece of the text, and under it what it gave away: tap to take one out. */}
             {[...new Set(reading.skills.map((skill) => skill.evidence[0]))].map((evidence) => (
-              <p key={evidence} className="small">
-                <span className="muted">{t('exam.sawIt')} «{evidence}»:</span>{' '}
-                <strong>{reading.skills.filter((skill) => skill.evidence[0] === evidence).map((skill) => tx(familyById(skill.id).title)).join(', ')}</strong>
-              </p>
+              <div key={evidence} className="stack-s">
+                <span className="small muted">{t('exam.sawIt')} «{evidence}»</span>
+                <div className="looks">
+                  {reading.skills.filter((skill) => skill.evidence[0] === evidence).map((skill) => (
+                    <button key={skill.id} type="button" className="look-chip" aria-pressed={chosen.has(skill.id)} onClick={() => toggle(skill.id)}>
+                      {tx(familyById(skill.id).title)}
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         )}
@@ -154,8 +160,8 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
         )}
       </div>
 
-      <div className="card stack">
-        <span className="eyebrow">{t('exam.pick')}</span>
+      <details className="card pick" open={!reading}>
+        <summary className="eyebrow">{t(reading ? 'exam.more' : 'exam.pick')}</summary>
         {units.map((unit) => (
           <div key={unit.id} className="stack-s">
             <span className="tiny muted">{tx(unit.title)}</span>
@@ -166,10 +172,10 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
             </div>
           </div>
         ))}
-      </div>
+      </details>
 
       <button className="btn primary" disabled={chosen.size === 0 || days < 0} onClick={() => onSave({ date, skills: units.flatMap((unit) => unit.skills).filter((id) => chosen.has(id)), uncovered })}>
-        {t('exam.save')}
+        {t('exam.save')}{chosen.size > 0 ? ` (${chosen.size})` : ''}
       </button>
     </>
   );

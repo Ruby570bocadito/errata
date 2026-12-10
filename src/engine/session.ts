@@ -27,8 +27,8 @@ export const HUNT_MAX = 6; // answers after which it admits it found no pattern
 export const CALL_AT = 0.7; // belief in one bug needed to call it
 export const CLEAN_AT = 0.85; // belief in "knows it" needed to declare the skill clean
 export const MAX_MISSED_CALLS = 2;
-export const PATCH_STREAK = 3; // right answers in a row that patch a bug
-export const RETEST_MAX_WRONG = 2;
+export const PATCH_STREAK = 3; // the strength a bug starts the re-test with: one point per right answer
+export const RETEST_MAX_WRONG = 2; // times the student may write the bug's answer again before it is called alive
 export const RETEST_MAX = 7;
 export const MAX_SEARCHES = 2; // times it may try to work out an unlisted rule in one visit
 
@@ -102,8 +102,12 @@ export class SkillSession {
   question: Question | null = null;
   bugId: string | null = null;
   missedCalls = 0;
-  /** Right answers in a row during the re-test. */
+  /**
+   * Points won against the bug in the re-test: a right answer wins one, writing the bug's own
+   * answer again gives one back. A slip the bug did not predict changes nothing.
+   */
   streak = 0;
+  /** Times the student wrote the bug's answer again in the re-test. */
   retestWrong = 0;
   teachProblem: Problem | null = null;
   teachOptions: Rule[] = [];
@@ -272,10 +276,13 @@ export class SkillSession {
       }
     } else if (question.phase === 'retest') {
       if (turn.isRight) this.streak++;
-      else {
-        this.streak = 0;
+      else if (turn.matched) {
+        // The bug answered for the student: it gets one point of strength back, not all of them.
+        this.streak = Math.max(0, this.streak - 1);
         this.retestWrong++;
       }
+      // Any other wrong answer is a slip. The sealed prediction missed it too, so it is not the
+      // bug's doing: the bug neither gains nor loses.
       if (this.streak >= PATCH_STREAK) this.phase = 'patched';
       else if (this.retestWrong >= RETEST_MAX_WRONG || this.retestTurns.length >= RETEST_MAX) this.phase = 'alive';
     }

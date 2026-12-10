@@ -48,6 +48,11 @@ export function App() {
     root.style.setProperty('--scale', String(TEXT_SCALE[settings.textSize]));
   }, [settings.lang, settings.calm, settings.textSize, info.dir]);
 
+  // Every screen opens at its top, whatever the one before was scrolled to.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view.name, tab]);
+
   // Always from the latest state, so two quick changes never overwrite each other.
   const update = (change: (current: Progress) => Progress) =>
     setProgress((current) => {
@@ -80,6 +85,8 @@ export function App() {
         family={family}
         fool={view.fool}
         brought={view.brought}
+        // The way out says where it leads: the path only when the visit started there.
+        back={view.fool || view.from === 'exam' || view.brought ? t('nav.backShort') : undefined}
         onExit={() => setView(view.from === 'exam' ? { name: 'exam' } : { name: 'tabs' })}
         // Going again is a fresh visit: the mistake from class has already been looked at.
         onRestart={() => setView({ ...view, brought: undefined, visit: view.visit + 1 })}
@@ -143,7 +150,14 @@ export function App() {
 
 // ---------- bugs ----------
 
+/** "10 dic": a day the way people say it. */
+const shortDay = (day: string, lang: string): string => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+};
+
 function BugsScreen({ progress, onOpen, onPath }: { progress: Progress; onOpen: (familyId: string) => void; onPath: () => void }) {
+  const { settings } = progress;
   const bugs = Object.entries(progress.skills)
     .filter(([, record]) => record.bugId)
     .map(([familyId, record]) => ({ family: families.find((f) => f.id === familyId), record, rule: ruleById(record.bugId!) }))
@@ -171,7 +185,7 @@ function BugsScreen({ progress, onOpen, onPath }: { progress: Progress; onOpen: 
               <div className="stack-s grow">
                 <div>
                   <div className="skill-title">{tx(rule!.name)}</div>
-                  <div className="tiny muted">{tx(family!.title)} · {t(record.status === 'patched' ? 'bugs.patched' : 'bugs.alive')} · <Ltr>{record.day}</Ltr></div>
+                  <div className="tiny muted">{tx(family!.title)} · {t(record.status === 'patched' ? 'bugs.patched' : 'bugs.alive')} · {shortDay(record.day, settings.lang)}</div>
                 </div>
                 <div className="small">{tx(rule!.plain)}</div>
                 <div className="small muted"><Ltr>{pretty(rule!.code)}</Ltr></div>
@@ -212,7 +226,7 @@ function SkillRow({ family, onOpen }: { family: Family; onOpen: () => void }) {
       <span className="skill-main">
         <span className="skill-title">{tx(family.title)}</span>
         <br />
-        <span className="skill-sample"><Ltr>{sample}{family.answerKind === 'text' ? ' ?' : ' = ?'}</Ltr></span>
+        <span className="skill-sample"><Ltr>{/[=→?]/.test(sample) ? sample : `${sample} = ?`}</Ltr></span>
       </span>
       <span className="arrow" aria-hidden="true">›</span>
     </button>

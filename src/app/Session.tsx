@@ -1,17 +1,21 @@
-import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
+import { Children, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { parseAnswer } from '../engine/answers';
 import { HUNT_MAX, HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase, type Question, type Turn } from '../engine/session';
+import { readMistake } from '../engine/entry';
 import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } from '../engine/synth';
 import type { Family, Problem, Rule } from '../engine/types';
-import { tx } from '../i18n/tr';
+import { contentLang, tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
 import { CopyButton, sealCommand } from './Copy';
 import { Envelope } from './Envelope';
 import { BugFace, Confetti, Erra, type ErraPose } from './Erra';
 import type { SkillStatus } from './storage';
 
-/** Typographic minus for anything shown to people. */
-export const pretty = (text: string): string => text.replace(/-(?=\d)/g, '−');
+/** Spanish writes 3,6 and English 3.6. What is stored, sealed and parsed always uses the point. */
+const decimals = (text: string): string => (contentLang() === 'es' ? text.replace(/(\d)\.(?=\d)/g, '$1,') : text);
+
+/** Typographic minus and the language's decimal mark, for anything shown to people. */
+export const pretty = (text: string): string => decimals(text.replace(/-(?=\d)/g, '−'));
 
 const randomSalt = (): string => {
   const bytes = new Uint8Array(4);
@@ -23,7 +27,9 @@ const randomSalt = (): string => {
 const TERMINAL: Partial<Record<Phase, SkillStatus>> = { patched: 'patched', alive: 'alive', clean: 'clean', unsure: 'unsure' };
 const count = (n: number): string => n.toLocaleString('en-US');
 /** Maths and exercises always read left to right, also inside a right-to-left language. */
-export const Ltr = ({ children }: { children: ReactNode }) => <bdi dir="ltr">{children}</bdi>;
+export const Ltr = ({ children }: { children: ReactNode }) => (
+  <bdi dir="ltr">{Children.map(children, (child) => (typeof child === 'string' ? decimals(child) : child))}</bdi>
+);
 
 interface Props {
   family: Family;
@@ -31,12 +37,15 @@ interface Props {
   fool?: boolean;
   /** A mistake brought from class: the visit starts from it. */
   brought?: { problem: Problem; raw: string };
+  /** What the way out is called, when it does not lead to the path. */
+  back?: string;
   onExit: () => void;
   onResult: (status: SkillStatus, bugId: string | null) => void;
   onRestart: () => void;
 }
 
-export function Session({ family, fool = false, brought, onExit, onResult, onRestart }: Props) {
+export function Session({ family, fool = false, brought, back, onExit, onResult, onRestart }: Props) {
+  const backLabel = back ?? t('end.back');
   const ref = useRef<SkillSession | null>(null);
   if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool, brought });
   const session = ref.current;
@@ -72,6 +81,13 @@ export function Session({ family, fool = false, brought, onExit, onResult, onRes
     // Reported once, when the visit reaches its end.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
+
+  // A bug belongs to the student from the moment it is found, even if they leave before patching it.
+  const found = phase === 'bug' && !fool && !custom ? session.bugId : null;
+  useEffect(() => {
+    if (found) onResult('alive', found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [found]);
 
   // Every new step starts at the top of the screen, where Erra is.
   const step = `${phase}-${session.turns.length}-${reveal ? 'reveal' : 'ask'}`;
@@ -201,6 +217,7 @@ export function Session({ family, fool = false, brought, onExit, onResult, onRes
             onSubmit={() => submitRef.current()}
             onSkip={() => submit('')}
             onKey={glance}
+            note={question.phase === 'hunt' && !fool ? t('q.later') : undefined}
           />
         )}
 
@@ -210,6 +227,8 @@ export function Session({ family, fool = false, brought, onExit, onResult, onRes
             bug={bug}
             custom={custom}
             fool={fool}
+            family={family}
+            backLabel={backLabel}
             onNext={() => { session.startTeaching(); refresh(); }}
             onRestart={onRestart}
             onExit={onExit}
@@ -261,9 +280,9 @@ export function Session({ family, fool = false, brought, onExit, onResult, onRes
           <div className="card stack center">
             <span className="eyebrow">{t('end.patched')}</span>
             <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
-            <p>{t('end.patchedText', PATCH_STREAK)}</p>
+            <p>{t('end.patchedText', session.retestTurns.filter((turn) => turn.isRight).length)}</p>
             <p className="note">{t('end.comeBack')}</p>
-            <button className="btn go" onClick={onExit}>{t('end.back')}</button>
+            <button className="btn go" onClick={onExit}>{backLabel}</button>
           </div>
         )}
 
@@ -272,9 +291,9 @@ export function Session({ family, fool = false, brought, onExit, onResult, onRes
             <span className="eyebrow">{t('end.alive')}</span>
             <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
             <p className="subtitle">{tx(bug.fix)}</p>
-            <Review turns={session.retestTurns} />
+            <Review family={family} turns={session.retestTurns} />
             <button className="btn primary" onClick={onRestart}>{t('end.again')}</button>
-            <button className="link" onClick={onExit}>{t('end.back')}</button>
+            <button className="link" onClick={onExit}>{backLabel}</button>
           </div>
         )}
 
@@ -283,8 +302,9 @@ export function Session({ family, fool = false, brought, onExit, onResult, onRes
             <span className="eyebrow">{t('end.clean')}</span>
             <h1 className="title">{tx(family.title)}</h1>
             <p>{t('end.cleanText', session.turns.filter((turn) => turn.isRight).length, session.turns.length)}</p>
+            {!fool && <Review family={family} turns={session.turns} slips />}
             {fool && <button className="btn primary" onClick={onRestart}>{t('end.invent')}</button>}
-            <button className="btn go" onClick={onExit}>{t('end.back')}</button>
+            <button className="btn go" onClick={onExit}>{backLabel}</button>
           </div>
         )}
 
@@ -293,9 +313,9 @@ export function Session({ family, fool = false, brought, onExit, onResult, onRes
             <span className="eyebrow">{t(session.rulesTried > 0 ? 'end.noRule' : 'end.noSingle')}</span>
             <p className="subtitle">{session.rulesTried > 0 ? t('end.noRuleText', count(session.rulesTried)) : t('end.noSingleText')}</p>
             {session.rulesTried > 0 && <p className="note">{t('end.limit', MAX_NUMBERS)}</p>}
-            <Review turns={session.turns} />
+            <Review family={family} turns={session.turns} />
             <button className="btn primary" onClick={onRestart}>{t('end.retry')}</button>
-            <button className="link" onClick={onExit}>{t('end.back')}</button>
+            <button className="link" onClick={onExit}>{backLabel}</button>
           </div>
         )}
       </main>
@@ -424,7 +444,7 @@ export function QuestionCard(props: {
                 {key}
               </button>
             ))}
-            <button type="button" className="key soft" onClick={() => press('.')} aria-label={t('key.point')}>.</button>
+            <button type="button" className="key soft" onClick={() => press('.')} aria-label={t('key.point')}>{contentLang() === 'es' ? ',' : '.'}</button>
             <button type="button" className="key wide" onClick={() => press('0')}>0</button>
             <button type="button" className="key soft" onClick={() => press('C')} aria-label={t('key.clear')}>C</button>
           </div>
@@ -525,11 +545,13 @@ function Thinking({ family, examples, onDone }: { family: Family; examples: Synt
   );
 }
 
-function BugCard({ session, bug, custom, fool, onNext, onRestart, onExit }: {
+function BugCard({ session, bug, custom, fool, family, backLabel, onNext, onRestart, onExit }: {
   session: SkillSession;
   bug: Rule;
   custom: boolean;
   fool: boolean;
+  family: Family;
+  backLabel: string;
   onNext: () => void;
   onRestart: () => void;
   onExit: () => void;
@@ -585,12 +607,18 @@ function BugCard({ session, bug, custom, fool, onNext, onRestart, onExit }: {
             </tbody>
           </table>
           <p className="small"><strong>{t('bug.reproduces', reproduced, wrong.length)}</strong></p>
+          {!fool && (
+            <details className="verify">
+              <summary>{t('bug.rights')}</summary>
+              <Review family={family} turns={proof.map((line) => line.turn)} />
+            </details>
+          )}
         </div>
         {custom && <p className="note">{t('bug.searched', count(session.rulesTried))}</p>}
         {fool ? (
           <>
             <button className="btn primary" onClick={onRestart}>{t('bug.another')}</button>
-            <button className="link" onClick={onExit}>{t('end.back')}</button>
+            <button className="link" onClick={onExit}>{backLabel}</button>
           </>
         ) : (
           <>
@@ -603,20 +631,46 @@ function BugCard({ session, bug, custom, fool, onNext, onRestart, onExit }: {
   );
 }
 
-function Review({ turns }: { turns: Turn[] }) {
+/**
+ * Every answer of the visit against the right one, and each wrong one opened up: how it is done,
+ * and which bug it looks like. With `slips`, a wrong answer that did not come back is called
+ * what it is: a slip, not a bug.
+ */
+function Review({ family, turns, slips = false }: { family: Family; turns: Turn[]; slips?: boolean }) {
+  const wrong = turns.filter((turn) => !turn.isRight);
   return (
-    <table className="proof">
-      <thead><tr><th>{t('table.question')}</th><th>{t('table.you')}</th><th>{t('table.right')}</th><th /></tr></thead>
-      <tbody>
-        {turns.map((turn) => (
-          <tr key={turn.problem.prompt}>
-            <td><Ltr>{turn.problem.prompt}</Ltr></td>
-            <td><Ltr>{turn.raw === '' ? '?' : pretty(turn.raw)}</Ltr></td>
-            <td><Ltr>{pretty(turn.right.show)}</Ltr></td>
-            <td className={turn.isRight ? 'tick' : 'cross'}>{turn.isRight ? '✓' : '✗'}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="stack-s review">
+      <table className="proof">
+        <thead><tr><th>{t('table.question')}</th><th>{t('table.you')}</th><th>{t('table.right')}</th><th /></tr></thead>
+        <tbody>
+          {turns.map((turn) => (
+            <tr key={turn.problem.prompt}>
+              <td><Ltr>{turn.problem.prompt}</Ltr></td>
+              <td><Ltr>{turn.raw === '' ? '?' : pretty(turn.raw)}</Ltr></td>
+              <td><Ltr>{pretty(turn.right.show)}</Ltr></td>
+              <td className={turn.isRight ? 'tick' : 'cross'}>{turn.isRight ? '✓' : '✗'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {wrong.map((turn) => {
+        const suspect = turn.raw === '' ? undefined : readMistake(family, turn.problem, turn.raw).suspects[0];
+        return (
+          <details className="verify" key={turn.problem.prompt} open={wrong.length === 1}>
+            <summary><Ltr>{turn.problem.prompt}</Ltr>: {t('review.why')}</summary>
+            {suspect && (
+              <p>
+                {t('review.looks')} <strong>{tx(suspect.name)}</strong>. {tx(suspect.plain)}
+                {slips && wrong.length === 1 && <> {t('review.slip')}</>}
+              </p>
+            )}
+            {suspect && <div className="working"><Ltr>{pretty(suspect.working(turn.problem))}</Ltr></div>}
+            {!suspect && turn.raw !== '' && <p>{t('review.unknown')}</p>}
+            <p><strong>{t('fix.rightWay', turn.problem.prompt)}</strong></p>
+            <Steps family={family} problem={turn.problem} />
+          </details>
+        );
+      })}
+    </div>
   );
 }

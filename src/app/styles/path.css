@@ -63,3 +63,8 @@
 .exam-head .eyebrow { color: var(--ink); opacity: .75; }
 .watch { display: flex; gap: 12px; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); }
 .watch:first-of-type { border-top: 0; padding-top: 0; }
+details.pick { display: flex; flex-direction: column; }
+details.pick > summary { cursor: pointer; padding: 2px 0; }
+details.pick[open] > summary { margin-bottom: 10px; }
+details.pick > .stack-s + .stack-s { margin-top: 10px; }
+.review details.verify summary { color: var(--ink); }
