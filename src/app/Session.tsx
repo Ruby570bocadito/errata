@@ -7,7 +7,7 @@ import { tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
 import { CopyButton, sealCommand } from './Copy';
 import { Envelope } from './Envelope';
-import { Confetti, Erra, type ErraPose } from './Erra';
+import { BugFace, Confetti, Erra, type ErraPose } from './Erra';
 import type { SkillStatus } from './storage';
 
 /** Typographic minus for anything shown to people. */
@@ -46,6 +46,15 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
   const [reveal, setReveal] = useState<Turn | null>(null);
   const [wrongGuesses, setWrongGuesses] = useState<string[]>([]);
   const [hop, setHop] = useState(0);
+  /** Where Erra's eyes go for a moment after a key is pressed. */
+  const [look, setLook] = useState<[number, number] | null>(null);
+  const lookTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const glance = (key: string) => {
+    setLook(glanceAt(key));
+    clearTimeout(lookTimer.current);
+    lookTimer.current = setTimeout(() => setLook(null), 650);
+  };
+  useEffect(() => () => clearTimeout(lookTimer.current), []);
 
   const phase = session.phase;
   const question = reveal ? null : session.question;
@@ -144,6 +153,8 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
   }
 
   const lineText = t(line);
+  /** The question on screen carries a visible seal: Erra stamps it. */
+  const sealing = !!question && (question.phase === 'call' || question.phase === 'retest');
   return (
     <>
       <header className="top">
@@ -151,12 +162,14 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
         {meter}
       </header>
 
-      <section className="stage">
+      {/* With a question on screen Erra steps aside, so the question, the keypad and the button fit. */}
+      <section className={`stage${question ? (sealing ? ' sealing' : ' side') : ''}`}>
         <div className="bubble" aria-live="polite" key={lineText}>{lineText}</div>
         <div className="erra-wrap">
-          <Erra shape={shape} pose={pose} hop={hop} size={phase === 'bug' || done ? 190 : 170} />
+          <Erra shape={shape} pose={sealing ? 'stamp' : pose} hop={hop} look={question ? look : null} size={question ? (sealing ? 92 : 96) : phase === 'bug' || done ? 190 : 170} />
           <Confetti burst={phase === 'patched' && !reveal ? hop : 0} />
         </div>
+        {question && sealing && <Envelope key={question.seal.hash} state="sealed" hash={question.seal.hash} size="s" caption={false} />}
       </section>
 
       <main className="content">
@@ -183,6 +196,7 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
             onChange={(next) => { setValue(next); setError(null); }}
             onSubmit={() => submitRef.current()}
             onSkip={() => submit('')}
+            onKey={glance}
           />
         )}
 
@@ -354,6 +368,15 @@ function VerifySeal({ turn }: { turn: Turn }) {
   );
 }
 
+/** Where each key sits on the keypad, so Erra can glance at the one just pressed. */
+const KEY_ROWS = [['7', '8', '9', '⌫'], ['4', '5', '6', '/'], ['1', '2', '3', '−'], ['.', '0', '0', 'C']];
+export function glanceAt(key: string): [number, number] | null {
+  const row = KEY_ROWS.findIndex((keys) => keys.includes(key === '-' ? '−' : key));
+  if (row < 0) return null;
+  const column = key === '0' ? 1.5 : KEY_ROWS[row].indexOf(key === '-' ? '−' : key);
+  return [(column - 1.5) * 3.2, 3 + row * 1.2];
+}
+
 export function QuestionCard(props: {
   family: Family;
   question: Question;
@@ -362,26 +385,28 @@ export function QuestionCard(props: {
   onChange: (value: string) => void;
   onSubmit: () => void;
   onSkip: () => void;
-  /** A line under the envelope, for the bet of the first visit. */
+  /** A key of the keypad was pressed. */
+  onKey?: (key: string) => void;
+  /** A line under the button, for the bet of the first visit. */
   note?: string;
-  envelope?: 's' | 'm';
 }) {
   const { family, question, value, error } = props;
-  const sealedOpenly = question.phase === 'call' || question.phase === 'retest';
   const press = (key: string) => {
+    props.onKey?.(key);
     if (key === '⌫') props.onChange(value.slice(0, -1));
     else if (key === 'C') props.onChange('');
     else props.onChange((value + (key === '−' ? '-' : key)).slice(0, 14));
   };
   const label = (key: string): string => (key === '⌫' ? t('key.delete') : key === '/' ? t('key.fraction') : key === '−' ? t('key.minus') : key);
   return (
-    <div className="card stack">
+    <div className="card stack question">
       <div className="stack-s">
-        <span className="instruction">{tx(family.instruction)}</span>
+        <div className="q-head">
+          <span className="instruction">{tx(family.instruction)}</span>
+          <button type="button" className="q-skip" onClick={props.onSkip}>{t('q.skip')}</button>
+        </div>
         <div className={`prompt${question.problem.prompt.length > 14 ? ' wordy' : ''}`}><Ltr>{question.problem.prompt}</Ltr></div>
       </div>
-      {sealedOpenly && <Envelope state="sealed" hash={question.seal.hash} size={props.envelope ?? 's'} />}
-      {props.note && <p className="small muted center">{props.note}</p>}
       {family.answerKind === 'number' ? (
         <div>
           <div className={`answer-box${value ? '' : ' empty'}`} aria-live="polite">{value ? <Ltr>{pretty(value)}</Ltr> : t('q.yourAnswer')}</div>
@@ -415,7 +440,7 @@ export function QuestionCard(props: {
       )}
       <div className="error" role="alert">{error}</div>
       <button className="btn primary" onClick={props.onSubmit}>{t('q.answer')}</button>
-      <button className="link" onClick={props.onSkip}>{t('q.skip')}</button>
+      {props.note && <p className="tiny muted center">{props.note}</p>}
     </div>
   );
 }
@@ -525,7 +550,10 @@ function BugCard({ session, bug, custom, fool, onNext, onRestart, onExit }: {
       <div className="card stack">
         <div className="stack-s">
           <span className="eyebrow">{t(custom ? 'bug.unlisted' : 'bug.yours')}</span>
-          <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
+          <div className="bug-head">
+            <BugFace id={bug.id} size={54} />
+            <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
+          </div>
           {!custom && <p className="subtitle">{tx(bug.plain)}</p>}
         </div>
         <div className="stack-s">

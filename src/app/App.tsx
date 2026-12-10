@@ -5,7 +5,7 @@ import { setContentLang, tx, type Lang } from '../i18n/tr';
 import { LANGS, deviceLang, langInfo, t, type UiKey } from '../i18n/ui';
 import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
 import { families, familyById, ruleById } from '../packs/index';
-import { Erra, Mark } from './Erra';
+import { BugFace, Erra, Mark } from './Erra';
 import { useNetCount } from './net';
 import { Onboarding } from './Onboarding';
 import { PathScreen } from './Path';
@@ -136,7 +136,7 @@ function BugsScreen({ progress, onOpen, onPath }: { progress: Progress; onOpen: 
         <div className="card">
           {bugs.map(({ family, record, rule }) => (
             <div className="bug-row" key={family!.id}>
-              <span className={`bug-mark ${record.status === 'patched' ? 'patched' : 'alive'}`} aria-hidden="true">{record.status === 'patched' ? '✓' : '×'}</span>
+              <BugFace id={rule!.id} patched={record.status === 'patched'} size={48} />
               <div className="stack-s grow">
                 <div>
                   <div className="skill-title">{tx(rule!.name)}</div>

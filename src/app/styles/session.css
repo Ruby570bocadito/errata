@@ -46,3 +46,34 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 .bug-mark { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 2px solid var(--ink); font-weight: 900; }
 .bug-mark.alive { background: var(--red); color: #fff; }
 .bug-mark.patched { background: var(--green); color: #fff; }
+
+/* ---------- a question that fits on a small phone ---------- */
+.q-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.q-skip { flex: none; min-height: 36px; padding: 4px 12px; background: none; border: 2px solid var(--line); border-radius: 99px; color: var(--muted); font-weight: 800; font-size: var(--t-12); cursor: pointer; }
+.question { gap: 10px; }
+.question .prompt { padding: 4px 0 6px; }
+.question .error:empty { display: none; }
+.question .keypad { margin-top: 10px; }
+
+/* While a seal is being stamped: the line on top, then Erra and the envelope side by side. */
+.stage.sealing { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 10px 14px; padding-top: 4px; }
+/* The line stays in front of the letter while it drops into the envelope. */
+.stage.sealing .bubble { flex-basis: 100%; z-index: 7; }
+.stage.sealing .env-wrap { align-self: flex-end; margin-bottom: 8px; }
+.stage.sealing .env-hash { position: absolute; z-index: 6; top: 100%; left: 16px; right: 16px; width: auto; }
+
+@media (max-height: 700px) {
+  .top { min-height: 52px; padding: 10px 16px 4px; }
+  .question { padding: 12px 14px; }
+  .question .prompt { font-size: var(--t-28); }
+  .question .answer-box { min-height: 50px; font-size: var(--t-22); }
+  .question .key { min-height: 44px; }
+  .question .keypad { gap: 6px; }
+  .question .btn { min-height: 50px; }
+  .stage.sealing .bubble, .stage.side .bubble { min-height: 48px; padding: 8px 14px; font-size: var(--t-14); }
+  .stage.sealing .env-wrap.env-m { --w: 148px; }
+  .stage.sealing { gap: 4px 12px; padding-top: 0; }
+  .stage.sealing .env-wrap { margin-bottom: 2px; }
+  .stage.sealing + .content, .stage.side + .content { padding-top: 6px; }
+}
+.bug-head { display: flex; align-items: center; gap: 10px; }

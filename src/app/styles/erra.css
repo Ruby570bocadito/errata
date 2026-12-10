@@ -66,15 +66,35 @@
 .erra.hopping .jump { animation: hop 750ms cubic-bezier(.3, .7, .4, 1); }
 
 .confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-.confetti i { position: absolute; left: 50%; top: 55%; width: 9px; height: 14px; border-radius: 3px; animation: confetti 1250ms cubic-bezier(.2, .7, .3, 1) forwards; }
+.confetti i { position: absolute; left: 50%; top: 55%; display: grid; font-style: normal; font-weight: 800; line-height: 1; animation: confetti 1300ms var(--delay, 0ms) cubic-bezier(.2, .7, .3, 1) forwards; }
+.confetti b { grid-area: 1 / 1; }
+.confetti .was { color: var(--red); animation: fade-away 1300ms var(--delay, 0ms) linear forwards; }
+.confetti .now { color: var(--green); opacity: 0; animation: fade-in 1300ms var(--delay, 0ms) linear forwards; }
 @keyframes confetti {
   0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
   40% { transform: translate(calc(var(--dx) * .6), var(--dy)) rotate(calc(var(--r) * .5)); opacity: 1; }
   100% { transform: translate(var(--dx), 150px) rotate(var(--r)); opacity: 0; }
 }
+@keyframes fade-away { 0%, 38% { opacity: 1; } 55%, 100% { opacity: 0; } }
+@keyframes fade-in { 0%, 38% { opacity: 0; } 55%, 100% { opacity: 1; } }
+
+/* Erra glances at the key just pressed, stamps the seal, and can be poked. */
+.erra { cursor: pointer; }
+.erra .look { transition: transform 140ms var(--ease); }
+.erra .stamp-tool { opacity: 0; }
+.erra.pose-stamp .stamp-tool { opacity: 1; }
+.erra.pose-stamp .eyes  { transform: translate(5px, 2px); }
+.erra.pose-stamp .arm-l { animation: none; transform: rotate(-20deg); }
+.erra.pose-stamp .arm-r { animation: stamp 900ms 80ms cubic-bezier(.4, 0, .3, 1) both; }
+@keyframes stamp { 0% { transform: rotate(0deg); } 38% { transform: rotate(-58deg); } 66% { transform: rotate(30deg); } 78% { transform: rotate(16deg); } 100% { transform: rotate(22deg); } }
+.erra.spinning .tilt { animation: spin 650ms var(--ease) 1; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.bug-face { display: block; flex: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .erra .bob, .erra .arm-l, .erra .arm-r, .erra .shadow, .erra .dot, .bubble { animation: none !important; }
-  .erra.hopping .jump, .erra.pose-smug .tilt, .erra.pose-oops .tilt, .erra.pose-surprise .tilt { animation: none !important; }
+  .erra.hopping .jump, .erra.pose-smug .tilt, .erra.pose-oops .tilt, .erra.pose-surprise .tilt, .erra.spinning .tilt { animation: none !important; }
+  .erra.pose-stamp .arm-r { animation: none !important; transform: rotate(22deg); }
   .erra.pose-draw .stroke-a, .erra.pose-draw .stroke-b, .erra.pose-draw .legs, .erra.pose-draw .eyes { animation: none !important; }
   .confetti { display: none; }
 }
@@ -82,5 +102,6 @@
 /* Calm mode (a setting): the same as above, chosen by the student. */
 .calm .erra .bob, .calm .erra .arm-l, .calm .erra .arm-r, .calm .erra .shadow, .calm .erra .dot, .calm .bubble { animation: none !important; }
  .calm .erra.hopping .jump, .calm .erra.pose-smug .tilt, .calm .erra.pose-oops .tilt, .calm .erra.pose-surprise .tilt { animation: none !important; }
+ .calm .erra.pose-stamp .arm-r { animation: none !important; transform: rotate(22deg); }
  .calm .erra.pose-draw .stroke-a, .calm .erra.pose-draw .stroke-b, .calm .erra.pose-draw .legs, .calm .erra.pose-draw .eyes { animation: none !important; }
  .calm .confetti { display: none; }

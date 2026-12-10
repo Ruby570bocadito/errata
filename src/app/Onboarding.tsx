@@ -6,7 +6,7 @@ import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
 import { betFamily, betOutcome, betQuestion, betTurn } from './bet';
 import { Envelope } from './Envelope';
 import { Erra, Mark, type ErraPose } from './Erra';
-import { Ltr, QuestionCard, Reveal, useNumberKeys } from './Session';
+import { Ltr, QuestionCard, Reveal, glanceAt, useNumberKeys } from './Session';
 import type { BetOutcome, Settings } from './storage';
 
 // The first visit, in four screens and under a minute:
@@ -87,6 +87,7 @@ function Bet({ onDone }: { onDone: (outcome: BetOutcome | null) => void }) {
   const [value, setValue] = useState('');
   const [error, setError] = useState<UiKey | null>(null);
   const [turn, setTurn] = useState<Turn | null>(null);
+  const [look, setLook] = useState<[number, number] | null>(null);
 
   const answer = (raw: string) => {
     const next = betTurn(question, raw);
@@ -109,9 +110,10 @@ function Bet({ onDone }: { onDone: (outcome: BetOutcome | null) => void }) {
 
   return (
     <>
-      <section className="stage side">
+      <section className={`stage ${turn ? 'side' : 'sealing'}`}>
         <div className="bubble" aria-live="polite" key={lineText}>{lineText}</div>
-        <Erra pose={pose} size={104} hop={outcome === 'fell' ? 1 : 0} />
+        <Erra pose={turn ? pose : 'stamp'} size={turn ? 104 : 96} hop={outcome === 'fell' ? 1 : 0} look={turn ? null : look} />
+        {!turn && <Envelope state="sealed" hash={question.seal.hash} size="m" caption={false} />}
       </section>
       <main className="content">
         {turn ? (
@@ -127,7 +129,7 @@ function Bet({ onDone }: { onDone: (outcome: BetOutcome | null) => void }) {
               onSubmit={() => submit.current()}
               onSkip={() => answer('')}
               note={t('intro.betNote')}
-              envelope="m"
+              onKey={(key) => setLook(glanceAt(key))}
             />
             <button className="link" onClick={() => onDone(null)}>{t('intro.skip')}</button>
           </>

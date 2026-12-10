@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { families } from '../packs/index';
 
 // Erra, the mascot: a red × that turns into a green ✓ when a bug is patched.
 // It is drawn and animated in code so it looks the same everywhere and every app state
@@ -6,7 +7,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 export type ErraShape = 'x' | 'check';
 /** `draw`: Erra draws itself, stroke by stroke. `point`: it points at what is below it. */
-export type ErraPose = 'idle' | 'wave' | 'think' | 'smug' | 'cheer' | 'oops' | 'draw' | 'surprise' | 'point';
+/** `stamp`: it brings a stamp down, once, on the envelope beside it. */
+export type ErraPose = 'idle' | 'wave' | 'think' | 'smug' | 'cheer' | 'oops' | 'draw' | 'surprise' | 'point' | 'stamp';
 
 // Each stroke keeps its direction between the two shapes, so the change reads as one movement.
 const X = { a: [70, 50, 170, 150], b: [170, 50, 70, 150], left: [104, 84], right: [136, 84], rgb: [232, 55, 44] };
@@ -28,10 +30,12 @@ interface Props {
   size?: number;
   /** Change this number to make Erra hop. */
   hop?: number;
+  /** Where the eyes glance for a moment, in the drawing's own units. */
+  look?: [number, number] | null;
   label?: string;
 }
 
-export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, label = 'Erra' }: Props) {
+export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, look = null, label = 'Erra' }: Props) {
   const strokeA = useRef<SVGLineElement>(null);
   const strokeB = useRef<SVGLineElement>(null);
   const body = useRef<SVGGElement>(null);
@@ -39,6 +43,24 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, label = 
   const eyeRight = useRef<SVGGElement>(null);
   const position = useRef(shape === 'check' ? 1 : 0);
   const [hopping, setHopping] = useState(false);
+  const [spinning, setSpinning] = useState(false);
+  const taps = useRef<number[]>([]);
+
+  // Erra can be poked: it hops, and the fifth poke in a row makes it spin.
+  const poke = () => {
+    if (prefersReducedMotion()) return;
+    const now = performance.now();
+    taps.current = [...taps.current.filter((time) => now - time < 2500), now];
+    if (taps.current.length >= 5) {
+      taps.current = [];
+      setSpinning(true);
+      setTimeout(() => setSpinning(false), 700);
+      return;
+    }
+    setHopping(false);
+    requestAnimationFrame(() => setHopping(true));
+    setTimeout(() => setHopping(false), 800);
+  };
 
   useEffect(() => {
     const draw = (t: number) => {
@@ -96,10 +118,10 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, label = 
     };
   }, [hop]);
 
-  const className = ['erra', `pose-${pose}`, shape === 'check' ? 'is-check' : '', hopping ? 'hopping' : ''].filter(Boolean).join(' ');
+  const className = ['erra', `pose-${pose}`, shape === 'check' ? 'is-check' : '', hopping ? 'hopping' : '', spinning ? 'spinning' : ''].filter(Boolean).join(' ');
 
   return (
-    <svg className={className} viewBox="0 0 240 236" width={size} height={(size * 236) / 240} role="img" aria-label={label}>
+    <svg className={className} viewBox="0 0 240 236" width={size} height={(size * 236) / 240} role="img" aria-label={label} onClick={poke}>
       <ellipse className="shadow" cx="120" cy="216" rx="56" ry="8" fill="#1E1B22" opacity=".13" />
       <g className="jump">
         <g className="bob">
@@ -115,11 +137,16 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, label = 
             <g className="arm-r">
               <path d="M148 108Q174 94 198 102" stroke="#1E1B22" strokeWidth="9" strokeLinecap="round" fill="none" />
               <circle cx="200" cy="102" r="7.5" fill="#1E1B22" />
+              <g className="stamp-tool">
+                <rect x="192" y="84" width="16" height="22" rx="5" fill="#1E1B22" />
+                <rect x="183" y="104" width="34" height="13" rx="4" fill="#B8261D" stroke="#1E1B22" strokeWidth="3" />
+              </g>
             </g>
             <g ref={body} stroke="#E8372C" strokeWidth="34" strokeLinecap="round">
               <line className="stroke-a" ref={strokeA} pathLength={1} x1="70" y1="50" x2="170" y2="150" />
               <line className="stroke-b" ref={strokeB} pathLength={1} x1="170" y1="50" x2="70" y2="150" />
             </g>
+            <g className="look" style={look ? { transform: `translate(${look[0]}px, ${look[1]}px)` } : undefined}>
             <g className="eyes">
               <g ref={eyeLeft} transform="translate(104 84)">
                 <circle className="dot" r="5.4" fill="#1E1B22" />
@@ -130,6 +157,7 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, label = 
                 <path className="arc" d="M-6 2Q0 -7 6 2" />
               </g>
             </g>
+            </g>
           </g>
         </g>
       </g>
@@ -137,20 +165,67 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, label = 
   );
 }
 
-/** A burst of paper pieces for the moment a bug is patched. */
+// ---------- every bug has its own face ----------
+
+const BUG_COLORS = ['#E8372C', '#F0883E', '#8E5BD9', '#2F7DE1', '#E0518F', '#C99A00'];
+
+/** A number that is always the same for the same bug, so its face never changes. */
+function faceOf(id: string): number {
+  let hash = 7;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return hash;
+}
+
+/**
+ * A bug, drawn as a small cousin of Erra: a × with its own colour and look. Patched, it is a
+ * green tick with happy eyes, whatever it was before.
+ */
+export function BugFace({ id, patched = false, size = 44 }: { id: string; patched?: boolean; size?: number }) {
+  // Bugs of the same skill are told apart at a glance: each takes the next colour and the next eyes.
+  const family = families.find((f) => id.startsWith(`${f.id}/`));
+  const place = Math.max(0, family?.rules.findIndex((rule) => rule.id === id) ?? 0);
+  const face = faceOf(family?.id ?? id);
+  const color = BUG_COLORS[(face + place) % BUG_COLORS.length];
+  const eyes = ((face >>> 4) + place) % 3;
+  if (patched) {
+    return (
+      <svg className="bug-face" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+        <path d="M10 26l9 10L38 13" fill="none" stroke="#12B076" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M24.5 25q2-3 4 0M30 18.5q2-3 4 0" fill="none" stroke="#1E1B22" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="bug-face" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+      <path d="M12 12l24 24M36 12L12 36" fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" />
+      {eyes === 0 && <path d="M20.5 19.5v.1M27.5 19.5v.1" stroke="#1E1B22" strokeWidth="3.6" strokeLinecap="round" />}
+      {eyes === 1 && <path d="M18.6 18.2l3.6 1.8M29.4 18.2l-3.6 1.8" stroke="#1E1B22" strokeWidth="2.2" strokeLinecap="round" />}
+      {eyes === 2 && (
+        <>
+          <circle cx="20.3" cy="19.4" r="2.7" fill="#fff" stroke="#1E1B22" strokeWidth="1.4" />
+          <circle cx="27.7" cy="19.4" r="2.7" fill="#fff" stroke="#1E1B22" strokeWidth="1.4" />
+          <path d="M20.8 19.8v.1M28.2 19.8v.1" stroke="#1E1B22" strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** The moment a bug is patched: a burst of red crosses that turn into green ticks as they fall. */
 export function Confetti({ burst }: { burst: number }) {
-  const pieces = useMemo(() => {
-    const colors = ['#E8372C', '#12B076', '#FFC83D', '#1E1B22'];
-    return Array.from({ length: 30 }, (_, i) => ({
-      color: colors[i % colors.length],
-      dx: Math.round(Math.random() * 300 - 150),
-      dy: -Math.round(70 + Math.random() * 110),
-      r: Math.round(Math.random() * 720 - 360),
-      delay: Math.round(Math.random() * 120),
-    }));
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 26 }, () => ({
+        dx: Math.round(Math.random() * 300 - 150),
+        dy: -Math.round(70 + Math.random() * 110),
+        r: Math.round(Math.random() * 540 - 270),
+        delay: Math.round(Math.random() * 120),
+        size: 16 + Math.round(Math.random() * 10),
+      })),
     // A new burst gets new pieces.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [burst]);
+    [burst],
+  );
   if (!burst) return null;
   return (
     <div className="confetti" aria-hidden="true" key={burst}>
@@ -158,13 +233,16 @@ export function Confetti({ burst }: { burst: number }) {
         <i
           key={i}
           style={{
-            background: piece.color,
-            animationDelay: `${piece.delay}ms`,
+            fontSize: piece.size,
+            ['--delay' as string]: `${piece.delay}ms`,
             ['--dx' as string]: `${piece.dx}px`,
             ['--dy' as string]: `${piece.dy}px`,
             ['--r' as string]: `${piece.r}deg`,
           }}
-        />
+        >
+          <b className="was">×</b>
+          <b className="now">✓</b>
+        </i>
       ))}
     </div>
   );
