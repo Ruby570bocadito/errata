@@ -1,0 +1,23 @@
+{
+  "name": "errata",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Errata finds the hidden rule behind a student's mistakes and proves it by predicting their next wrong answer.",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run",
+    "bench": "tsx tools/benchmark.ts",
+    "gate:build": "vite build --config vite.gate.config.ts",
+    "gate:report": "tsx tools/gate-report.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^3.2.7"
+  }
+}
