@@ -1,5 +1,4 @@
 import { contentLang, registerCatalog, type Lang } from './tr';
-import contentEs from './content.es.json';
 
 // The words of the app itself (buttons, Erra's lines, settings), by language.
 // English is the reference: a language that lacks a line falls back to it.
@@ -322,6 +321,10 @@ const en = {
   'bugs.rematch': 'Rematch',
   'bug.who': 'Who did that?',
   'erra.caught': 'Called it!',
+  'erra.sleep': 'Zzz… going over your mistakes. Kidding. Sleeping.',
+  'erra.woke': 'I’m up, I’m up. Where were we?',
+  'erra.wait': 'No rush. I’m not going anywhere.',
+  'end.noGuess': 'My prediction for next time: no idea.',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -621,6 +624,10 @@ const es: Record<UiKey, string> = {
   'bugs.rematch': 'Revancha',
   'bug.who': '¿Quién ha sido?',
   'erra.caught': '¡Lo sabía!',
+  'erra.sleep': 'Zzz… repasaba tus fallos. Mentira, dormía.',
+  'erra.woke': 'Ya, ya. Estoy despierta. ¿Por dónde íbamos?',
+  'erra.wait': 'Sin prisa. No me voy a ningún sitio.',
+  'end.noGuess': 'Mi predicción para la próxima: ni idea.',
 };
 
 const ui: Partial<Record<Lang, Record<UiKey, string>>> = { en, es };
@@ -641,5 +648,17 @@ export function deviceLang(): Lang {
   return LANGS.find((l) => l.id === wanted)?.id ?? 'en';
 }
 
-// Names of the stops and units on the path that are not in the generated catalog.
-registerCatalog('es', contentEs as Record<string, string>);
+// The words of the exercises, bugs and worked steps are a big file for each language. Only the
+// one in use is fetched: someone who reads English never downloads the Spanish one.
+const CONTENT: Partial<Record<Lang, () => Promise<{ default: Record<string, string> }>>> = {
+  es: () => import('./content.es.json'),
+};
+const fetched = new Set<Lang>(['en']);
+
+/** Makes a language ready. Until it is, its content shows in English, which is never wrong. */
+export async function loadLang(lang: Lang): Promise<void> {
+  if (fetched.has(lang)) return;
+  const fetchIt = CONTENT[lang];
+  if (fetchIt) registerCatalog(lang, (await fetchIt()).default);
+  fetched.add(lang);
+}

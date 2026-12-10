@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { makeRng } from '../engine/rng';
 import type { Family, Problem } from '../engine/types';
 import { setContentLang, tx, type Lang } from '../i18n/tr';
-import { LANGS, deviceLang, langInfo, t, type UiKey } from '../i18n/ui';
+import { LANGS, deviceLang, langInfo, loadLang, t, type UiKey } from '../i18n/ui';
 import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
 import { familyById } from '../packs/index';
 import { Erra, Mark } from './Erra';
@@ -50,6 +50,16 @@ export function App() {
     root.dataset.calm = settings.calm ? '1' : '0';
     root.style.setProperty('--scale', String(TEXT_SCALE[settings.textSize]));
   }, [settings.lang, settings.calm, settings.textSize, info.dir]);
+
+  // A language chosen later is fetched then; the screen is drawn again once it is there.
+  const [, setFetched] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    loadLang(settings.lang).then(() => alive && setFetched((n) => n + 1), () => {});
+    return () => {
+      alive = false;
+    };
+  }, [settings.lang]);
 
   // Every screen opens at its top, whatever the one before was scrolled to.
   useEffect(() => {

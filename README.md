@@ -80,7 +80,8 @@ Today: 34 skills, 110 bugs, 34,000 exercises, 131 pairs of bugs, 0 issues, 0 dis
 "far" (further and farther are both right, so the word was removed) and on "red" (the second key
 was wrong, and its author fixed it).
 
-A bug whose source in the teaching literature we have not verified is marked `plausible` in the code.
+A bug whose source in the teaching literature we have not verified is marked `plausible` in the
+code, and `SOURCES.md` says how far each reference we do cite was checked.
 
 ## First numbers (simulated students, December 10, 2026)
 
@@ -103,6 +104,32 @@ After three answers, how often had the engine sealed the exact wrong answer that
 These students follow rules from our own library, so this is an upper bound. Numbers with real
 people will be added here, whatever they are. Results: `benchmarks/simulated-2026-12-10.json`
 (the earlier runs, with 12 and with 26 skills, are kept beside it).
+
+## Whole visits, with harder students (December 10, 2026)
+
+The table above looks at one prediction. This one plays the whole visit (`npm run bench:visits`),
+200 simulated students of each kind per skill, and asks what a student would ask: when Erra says
+"this is your bug", is it?
+
+| Student | Erra names their bug | Names another | Says "no bug" | Says "not sure" |
+|---|---|---|---|---|
+| Knows it, slips 15% of the time | never | never | 94.7% | 5.3% |
+| Knows it, slips 30% of the time | never | never | 76.2% | 23.8% |
+| Knows it, one slip that looks like a bug | never | never | 97.0% | 3.0% |
+| Follows a bug every time | 100% | 0% | 0% | 0% |
+| Follows it 3 times in 4 | 88.9% | 0.6% | 3.5% | 7.0% |
+| Follows it half the time | 54.4% | 1.0% | 21.9% | 22.7% |
+| Has two bugs at once | 64.7% (one of them) | 0.6% | 2.1% | 32.6% |
+
+- In 20,400 visits by students with no bug, Erra never named one.
+- When it names another bug, the visits we looked at were all of one kind: the student happened
+  to slip into their bug only where a narrower bug also explains it, so what Erra named did
+  reproduce every wrong answer it saw.
+- A student who follows a bug half the time is told "no bug" one visit in five. Most of those
+  are visits where the bug did not show at all in the first four answers.
+- Two changes came out of this run: "no bug" now needs four right answers instead of three, and
+  the question Erra seals is chosen so that the other bugs still in the running would write
+  something else. Results: `benchmarks/visits-2026-12-10.json`.
 
 ## Rules that are not in the library (December 10, 2026)
 

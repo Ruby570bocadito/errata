@@ -58,6 +58,9 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   const [reveal, setReveal] = useState<Turn | null>(null);
   const [wrongGuesses, setWrongGuesses] = useState<string[]>([]);
   const [hop, setHop] = useState(0);
+  /** Erra says, once in a visit, that there is no hurry. */
+  const [waiting, setWaiting] = useState(false);
+  const waited = useRef(false);
   /** On the bug screen: the envelope first, then who did it. */
   const [unmasked, setUnmasked] = useState(false);
   /** Where Erra's eyes go for a moment after a key is pressed. */
@@ -88,6 +91,23 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
     // Reported once, when the visit reaches its end.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
+
+  // Twenty seconds on a question with nothing typed: Erra gives room, once. It never hurries.
+  const idleKey = `${question?.problem.prompt ?? ''}|${value}`;
+  useEffect(() => {
+    if (!question || waited.current) return;
+    const start = setTimeout(() => {
+      waited.current = true;
+      setWaiting(true);
+    }, 20000);
+    return () => clearTimeout(start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idleKey]);
+  useEffect(() => {
+    if (!waiting) return;
+    const stop = setTimeout(() => setWaiting(false), 4000);
+    return () => clearTimeout(stop);
+  }, [waiting]);
 
   // A bug belongs to the student from the moment it is found, even if they leave before patching it.
   const found = phase === 'bug' && !fool && !custom ? session.bugId : null;
@@ -202,7 +222,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   const fighting = phase === 'retest' || (!!reveal && reveal.phase === 'retest');
   const strength = fighting && shape === 'x' ? session.bugStrength / PATCH_STREAK : 1;
   const { poked, onPoke } = usePoke();
-  const lineText = t(poked ?? line);
+  const lineText = t(poked ?? (waiting && question ? 'erra.wait' : line));
   /** The question on screen carries a visible seal: Erra stamps it. */
   const sealing = !!question && (question.phase === 'call' || question.phase === 'retest');
   return (
@@ -326,6 +346,10 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
             <span className="eyebrow">{t('end.patched')}</span>
             <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
             <p>{t('end.patchedText', session.retestTurns.filter((turn) => turn.isRight).length)}</p>
+            <div className="no-guess">
+              <Envelope state="sealed" size="s" caption={false} unknown />
+              <span>{t('end.noGuess')}</span>
+            </div>
             <p className="note">{t('end.comeBack')}</p>
             <button className="btn go" onClick={onExit}>{backLabel}</button>
           </div>

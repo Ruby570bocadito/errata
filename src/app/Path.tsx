@@ -23,6 +23,12 @@ const STATUS_KEY: Record<Status, UiKey> = {
 /** Stickers are stuck by hand: none is quite straight. */
 const TILT = [-5, 3, -2, 5, -4, 2];
 
+/** From eleven at night to six in the morning. The address ending in #night shows it at any time. */
+const isNight = (): boolean => {
+  const hour = new Date().getHours();
+  return hour >= 23 || hour < 6 || (typeof location !== 'undefined' && location.hash === '#night');
+};
+
 /** Where the student is: their stage, what is still alive, and the next stop. */
 function whereOf(progress: Progress) {
   const stage = stageById(progress.settings.stage);
@@ -57,12 +63,21 @@ export function TodayScreen({ progress, onOpen, onStage, onFool, onMistake, onEx
   const hello: UiKey = skills.length === 0 ? 'path.empty' : alive ? 'path.hello.alive' : !next ? 'path.hello.done' : visited ? 'path.hello.back' : 'path.hello.first';
   const aliveBug = alive ? ruleById(progress.skills[alive.id]?.bugId ?? '') : undefined;
   const { poked, onPoke } = usePoke();
+  // Late at night Erra is asleep. It does not ask you to study: it waits until you wake it.
+  const [asleep, setAsleep] = useState(isNight);
+  const [justWoke, setJustWoke] = useState(false);
+  const poke = () => {
+    setJustWoke(asleep);
+    setAsleep(false);
+    onPoke();
+  };
+  const line: UiKey = asleep ? 'erra.sleep' : poked ? (justWoke ? 'erra.woke' : poked) : hello;
 
   return (
     <>
       <section className="stage side">
-        <div className="bubble" key={(poked ?? hello) + stage.id} aria-live="polite">{t(poked ?? hello)}</div>
-        <Erra pose={poked ? 'surprise' : next ? 'point' : 'think'} size={96} onPoke={onPoke} />
+        <div className="bubble" key={line + stage.id} aria-live="polite">{t(line)}</div>
+        <Erra pose={asleep ? 'sleep' : poked ? 'surprise' : next ? 'point' : 'think'} size={96} onPoke={poke} />
       </section>
 
       <main className="content with-tabs">

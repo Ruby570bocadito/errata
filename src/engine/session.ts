@@ -26,6 +26,11 @@ export const HUNT_MIN = 3; // answers before Erra may call a bug or declare the 
 export const HUNT_MAX = 6; // answers after which it admits it found no pattern
 export const CALL_AT = 0.7; // belief in one bug needed to call it
 export const CLEAN_AT = 0.85; // belief in "knows it" needed to declare the skill clean
+/**
+ * Right answers needed before saying "no bug here". One more than it takes to call a bug: a
+ * student who follows their bug only half the time gets three in a row right one visit in eight.
+ */
+export const CLEAN_MIN = 4;
 export const MAX_MISSED_CALLS = 2;
 export const PATCH_STREAK = 3; // the strength a bug starts the re-test with: one point per right answer
 export const RETEST_MAX_WRONG = 2; // times the student may write the bug's answer again before it is called alive
@@ -221,7 +226,7 @@ export class SkillSession {
       const prediction = this.diagnoser.predict(problem);
       this.ask(problem, prediction.answer, prediction.kind);
     } else if (this.phase === 'call') {
-      const problem = this.fresh(1, this.exposesBug)[0];
+      const problem = this.callProblem();
       if (this.customRule && this.customRule.id === this.bugId) {
         this.ask(problem, this.customRule.apply(problem)!, 'bug');
       } else {
@@ -234,6 +239,27 @@ export class SkillSession {
     } else {
       this.question = null;
     }
+  }
+
+  /**
+   * The question Erra seals. It has to show the bug, and when another bug is still in the
+   * running it is one where the two would write different things: then the seal itself tells
+   * them apart, and a student who follows the other bug is not given this one's name.
+   */
+  private callProblem(): Problem {
+    const candidates = this.fresh(8, this.exposesBug);
+    const bug = this.bug;
+    if (!bug || (this.customRule && this.customRule.id === this.bugId)) return candidates[0];
+    const belief = this.diagnoser.posterior();
+    const rivals = this.family.rules.filter((rule) => rule.id !== bug.id && (belief[rule.id] ?? 0) >= 0.02);
+    if (rivals.length === 0) return candidates[0];
+    // How much of the remaining doubt a question would clear up: the belief held by the rivals
+    // that would write something else on it.
+    const cleared = (p: Problem): number => {
+      const mine = bug.apply(p)!.key;
+      return rivals.reduce((sum, rival) => sum + ((rival.apply(p) ?? this.family.correct(p)).key !== mine ? belief[rival.id] ?? 0 : 0), 0);
+    };
+    return candidates.reduce((best, p) => (cleared(p) > cleared(best) ? p : best), candidates[0]);
   }
 
   private ask(problem: Problem, sealed: Out, sealedKind: Question['sealedKind']): void {
@@ -299,7 +325,7 @@ export class SkillSession {
     if (rule && top.prob >= CALL_AT) {
       this.bugId = rule.id;
       this.phase = 'call';
-    } else if (top.id === CORRECT && top.prob >= CLEAN_AT) {
+    } else if (top.id === CORRECT && top.prob >= CLEAN_AT && (answered >= CLEAN_MIN || this.fool)) {
       this.phase = 'clean';
     } else if (answered >= this.huntMax) {
       this.phase = 'unsure';

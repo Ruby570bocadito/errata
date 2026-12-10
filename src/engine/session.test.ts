@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fractionAddition, orderOfOperations } from '../packs/math';
 import { irregularPast } from '../packs/english';
 import { families } from '../packs/index';
-import { HUNT_MAX, HUNT_MIN, MAX_SEARCHES, SkillSession, makeSeal, verifySeal } from './session';
+import { CLEAN_MIN, HUNT_MAX, HUNT_MIN, MAX_SEARCHES, SkillSession, makeSeal, verifySeal } from './session';
 import { synthesize } from './synth';
 import { sha256Hex } from './sha256';
 import type { Problem, Rule } from './types';
@@ -132,7 +132,8 @@ describe('SkillSession', () => {
     const session = new SkillSession(fractionAddition, { seed: 4 });
     play(session, right);
     expect(session.phase).toBe('clean');
-    expect(session.turns).toHaveLength(HUNT_MIN);
+    // One question more than it takes to call a bug: saying "no bug" too soon misses students who only slip into it sometimes.
+    expect(session.turns).toHaveLength(CLEAN_MIN);
     expect(session.bugId).toBeNull();
   });
 

@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-10",
+  "seed": 20261211,
+  "skills": 34,
+  "studentsPerSkillAndKind": 200,
+  "rows": [
+    {
+      "student": "knows it, slips 15%",
+      "named a bug %": 0,
+      "the right one %": 0,
+      "a wrong one %": 0,
+      "\"no bug\" %": 94.7,
+      "\"not sure\" %": 5.3,
+      "questions": 4.2
+    },
+    {
+      "student": "knows it, slips 30%",
+      "named a bug %": 0,
+      "the right one %": 0,
+      "a wrong one %": 0,
+      "\"no bug\" %": 76.2,
+      "\"not sure\" %": 23.8,
+      "questions": 4.7
+    },
+    {
+      "student": "one slip that looks like a bug",
+      "named a bug %": 0,
+      "the right one %": 0,
+      "a wrong one %": 0,
+      "\"no bug\" %": 97,
+      "\"not sure\" %": 3,
+      "questions": 5
+    },
+    {
+      "student": "bug, always",
+      "named a bug %": 100,
+      "the right one %": 100,
+      "a wrong one %": 0,
+      "\"no bug\" %": 0,
+      "\"not sure\" %": 0,
+      "questions": 4
+    },
+    {
+      "student": "bug, 3 times in 4",
+      "named a bug %": 89.5,
+      "the right one %": 88.9,
+      "a wrong one %": 0.6,
+      "\"no bug\" %": 3.5,
+      "\"not sure\" %": 7,
+      "questions": 4.4
+    },
+    {
+      "student": "bug, half the time",
+      "named a bug %": 55.4,
+      "the right one %": 54.4,
+      "a wrong one %": 1,
+      "\"no bug\" %": 21.9,
+      "\"not sure\" %": 22.7,
+      "questions": 4.9
+    },
+    {
+      "student": "two bugs at once",
+      "named a bug %": 65.2,
+      "the right one %": 64.7,
+      "a wrong one %": 0.6,
+      "\"no bug\" %": 2.1,
+      "\"not sure\" %": 32.6,
+      "questions": 5.1
+    }
+  ],
+  "wrongByFamily": {
+    "sub-borrow": 2,
+    "round-whole": 30,
+    "dec-compare": 1,
+    "frac-compare": 40,
+    "order-ops": 1,
+    "pow-basic": 30,
+    "density": 10,
+    "eng-plural": 38
+  }
+}

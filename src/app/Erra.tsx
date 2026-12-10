@@ -8,7 +8,8 @@ import { families } from '../packs/index';
 export type ErraShape = 'x' | 'check';
 /** `draw`: Erra draws itself, stroke by stroke. `point`: it points at what is below it. */
 /** `stamp`: it brings a stamp down, once, on the envelope beside it. */
-export type ErraPose = 'idle' | 'wave' | 'think' | 'smug' | 'cheer' | 'oops' | 'draw' | 'surprise' | 'point' | 'stamp';
+/** `sleep`: eyes shut and a few z's, until someone pokes it. */
+export type ErraPose = 'idle' | 'wave' | 'think' | 'smug' | 'cheer' | 'oops' | 'draw' | 'surprise' | 'point' | 'stamp' | 'sleep';
 
 /**
  * What Erra's face says. A face is not movement: with "reduce motion" or calm mode on, Erra
@@ -18,7 +19,7 @@ export type ErraFace = 'neutral' | 'smirk' | 'open' | 'worried' | 'grin' | 'flat
 
 /** The face each pose wears unless it is told otherwise. */
 const FACE_OF: Record<ErraPose, ErraFace> = {
-  idle: 'neutral', wave: 'grin', think: 'flat', smug: 'smirk', cheer: 'grin', oops: 'worried', draw: 'neutral', surprise: 'open', point: 'smirk', stamp: 'smirk',
+  idle: 'neutral', wave: 'grin', think: 'flat', smug: 'smirk', cheer: 'grin', oops: 'worried', draw: 'neutral', surprise: 'open', point: 'smirk', stamp: 'smirk', sleep: 'neutral',
 };
 
 const PALE = [242, 164, 158];
@@ -212,6 +213,11 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, look = n
               <path className="m-flat" d="M-8 0H8" />
             </g>
             </g>
+            <g className="zzz" fill="#1E1B22" fontWeight="800" fontFamily="inherit" aria-hidden="true">
+              <text x="176" y="52" fontSize="22">z</text>
+              <text x="192" y="34" fontSize="16">z</text>
+              <text x="204" y="20" fontSize="12">z</text>
+            </g>
             <path className="sweat" d="M178 52q7 10 0 15q-7 -5 0 -15z" fill="#8CCBF7" stroke="#1E1B22" strokeWidth="2.5" strokeLinejoin="round" />
           </g>
         </g>
@@ -258,8 +264,10 @@ export function BugFace({ id, patched = false, size = 44 }: { id: string; patche
     );
   }
   return (
-    <svg className="bug-face" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+    <svg className="bug-face alive" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
       <path d="M12 12l24 24M36 12L12 36" fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" />
+      {/* Each bug blinks in its own time. */}
+      <g className="bug-eyes" style={{ animationDelay: `${(face % 37) * 110}ms`, animationDuration: `${3200 + (face % 5) * 600}ms` }}>
       {eyes === 0 && <path d="M20.5 19.5v.1M27.5 19.5v.1" stroke="#1E1B22" strokeWidth="3.6" strokeLinecap="round" />}
       {eyes === 1 && <path d="M18.6 18.2l3.6 1.8M29.4 18.2l-3.6 1.8" stroke="#1E1B22" strokeWidth="2.2" strokeLinecap="round" />}
       {eyes === 2 && (
@@ -269,6 +277,7 @@ export function BugFace({ id, patched = false, size = 44 }: { id: string; patche
           <path d="M20.8 19.8v.1M28.2 19.8v.1" stroke="#1E1B22" strokeWidth="2.2" strokeLinecap="round" />
         </>
       )}
+    </g>
     </svg>
   );
 }

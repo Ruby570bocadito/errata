@@ -9,6 +9,7 @@ import { stageById, type StageId } from '../packs/curriculum';
 import { familyById } from '../packs/index';
 import { BugFace, Erra, type ErraPose } from './Erra';
 import { Ltr, QuestionCard, Steps, pretty, useNumberKeys } from './Session';
+import { usePoke } from './usePoke';
 
 // "I got this one wrong." The student brings one exercise from class and what they wrote.
 // Erra answers with suspects, never with a verdict: one mistake is not proof. The proof is the
@@ -43,6 +44,7 @@ export function Mistake({ stage, onExit, onConfirm }: Props) {
     window.scrollTo(0, 0);
   };
 
+  const { poked, onPoke } = usePoke();
   let pose: ErraPose = 'think';
   let line = t('mistake.pick');
   if (step.name === 'write') line = t(step.family.answerKind === 'text' ? 'mistake.word' : 'mistake.numbers');
@@ -61,8 +63,8 @@ export function Mistake({ stage, onExit, onConfirm }: Props) {
         <div className="meter"><div className="subtitle">{t('mistake.title')}</div></div>
       </header>
       <section className="stage side">
-        <div className="bubble" aria-live="polite" key={line}>{line}</div>
-        <Erra pose={pose} size={96} />
+        <div className="bubble" aria-live="polite" key={poked ?? line}>{poked ? t(poked) : line}</div>
+        <Erra pose={pose} size={96} onPoke={onPoke} />
       </section>
       <main className="content">
         {step.name === 'pick' && <Pick stage={stage} onPick={(family) => go({ name: 'write', family })} />}

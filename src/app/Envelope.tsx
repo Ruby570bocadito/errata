@@ -34,9 +34,11 @@ interface Props {
   animate?: boolean;
   /** Show the line under the envelope that says whether it is sealed or open. */
   caption?: boolean;
+  /** A seal with a question mark: there is no prediction inside. */
+  unknown?: boolean;
 }
 
-export function Envelope({ state, hash, children, size = 'm', animate = true, caption = true }: Props) {
+export function Envelope({ state, hash, children, size = 'm', animate = true, caption = true, unknown = false }: Props) {
   const [showHash, setShowHash] = useState(false);
   const sealed = state === 'sealed';
 
@@ -58,7 +60,8 @@ export function Envelope({ state, hash, children, size = 'm', animate = true, ca
         <path d={WAX} fill="#D7281E" stroke="#1E1B22" strokeWidth="2.4" strokeLinejoin="round" />
         <circle cx="30" cy="30" r="18" fill="none" stroke="#A91C14" strokeWidth="2.2" />
         <path d="M17 21c3-5 8-8 13-8" stroke="#FF9186" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-        {!hash && <path d="M23 23l14 14M37 23L23 37" stroke="#7A120C" strokeWidth="4.5" strokeLinecap="round" />}
+        {!hash && !unknown && <path d="M23 23l14 14M37 23L23 37" stroke="#7A120C" strokeWidth="4.5" strokeLinecap="round" />}
+        {unknown && <path d="M24.5 25.5c0-7 11-7 11 0 0 5-5.5 5-5.5 9.5M30 40.5v.2" fill="none" stroke="#7A120C" strokeWidth="4.2" strokeLinecap="round" />}
       </svg>
       {hash && <span className="env-mark" dir="ltr">{hash.slice(0, 4)}</span>}
     </>

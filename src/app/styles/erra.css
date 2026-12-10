@@ -147,6 +147,25 @@
  .calm .erra.pose-draw .stroke-a, .calm .erra.pose-draw .stroke-b, .calm .erra.pose-draw .legs, .calm .erra.pose-draw .eyes { animation: none !important; }
  .calm .confetti { display: none; }
 
+/* Asleep: eyes shut, slow breath, z's drifting up. */
+.erra .zzz { opacity: 0; }
+.erra.pose-sleep .dot { opacity: 0; }
+.erra.pose-sleep .arc { opacity: 1; transform: scaleY(-1); transform-box: fill-box; transform-origin: center; }
+.erra.pose-sleep .bob { animation-duration: 3.4s; }
+.erra.pose-sleep .arm-l, .erra.pose-sleep .arm-r { animation: none; }
+.erra.pose-sleep .arm-l { transform: rotate(-34deg); }
+.erra.pose-sleep .arm-r { transform: rotate(34deg); }
+.erra.pose-sleep .tilt { transform: rotate(5deg); }
+.erra.pose-sleep .zzz { opacity: 1; }
+.erra.pose-sleep .zzz text { animation: zzz 3s ease-in-out infinite; }
+.erra.pose-sleep .zzz text:nth-child(2) { animation-delay: .5s; }
+.erra.pose-sleep .zzz text:nth-child(3) { animation-delay: 1s; }
+@keyframes zzz { 0%, 100% { opacity: .25; transform: translateY(3px); } 50% { opacity: 1; transform: translateY(-3px); } }
+/* Bugs that are still alive blink; the patched ones rest. */
+.bug-face.alive .bug-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+@media (prefers-reduced-motion: reduce) { .erra.pose-sleep .zzz text, .bug-face.alive .bug-eyes { animation: none !important; } }
+.calm .erra.pose-sleep .zzz text, .calm .bug-face.alive .bug-eyes { animation: none !important; }
+
 /* The page that shows every face (address ending in #erra). */
 .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .gallery-grid.small { grid-template-columns: repeat(6, 1fr); }

@@ -1,13 +1,16 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { makeRng } from '../engine/rng';
 import { STAGES, unplacedSkills } from '../packs/curriculum';
 import { families } from '../packs/index';
 import keys from './content.keys.json';
 import es from './content.es.json';
 import { recordPhrases, setContentLang, stopRecording, tr, tx } from './tr';
-import { LANGS, t } from './ui';
+import { LANGS, loadLang, t } from './ui';
 
 const placeholders = (text: string): string[] => (text.match(/\{\d+\}/g) ?? []).sort();
+
+// A language's content is fetched when it is first needed.
+beforeAll(() => loadLang('es'));
 
 afterEach(() => {
   setContentLang('en');

@@ -7,6 +7,7 @@ import { familyById, ruleById } from '../packs/index';
 import { TOPICS, UNCOVERED } from '../packs/topics';
 import { BugFace, Erra, type ErraPose } from './Erra';
 import type { Progress } from './storage';
+import { usePoke } from './usePoke';
 
 // Exam mode. The student says when the exam is and what is on it (by pasting the teacher's
 // words, or by tapping topics). Errata answers honestly: these I have, these I don't. Then a
@@ -46,6 +47,7 @@ export function ExamScreen({ progress, onSave, onOpen, onMistake, onExit }: Prop
   const plan = examPlanOf(progress);
   const showSetup = editing || !progress.exam || !plan;
 
+  const { poked, onPoke } = usePoke();
   let pose: ErraPose = 'think';
   let line = t('exam.hello.setup');
   if (!showSetup && plan) {
@@ -62,8 +64,8 @@ export function ExamScreen({ progress, onSave, onOpen, onMistake, onExit }: Prop
         <div className="meter"><div className="subtitle">{t('exam.title')}</div></div>
       </header>
       <section className="stage side">
-        <div className="bubble" aria-live="polite" key={line}>{line}</div>
-        <Erra pose={pose} size={96} />
+        <div className="bubble" aria-live="polite" key={poked ?? line}>{poked ? t(poked) : line}</div>
+        <Erra pose={pose} size={96} onPoke={onPoke} />
       </section>
       <main className="content">
         {showSetup ? (

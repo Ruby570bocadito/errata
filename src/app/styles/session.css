@@ -81,3 +81,4 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 .card.late { animation-delay: 750ms; }
 details.proof-fold > summary { color: var(--ink); font-size: var(--t-14); }
 details.proof-fold[open] > summary { margin-bottom: 8px; }
+.no-guess { display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 800; font-size: var(--t-14); text-align: start; }
