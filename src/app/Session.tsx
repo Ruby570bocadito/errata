@@ -8,7 +8,8 @@ import { contentLang, tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
 import { CopyButton, sealCommand } from './Copy';
 import { Envelope } from './Envelope';
-import { BugFace, Confetti, Erra, type ErraPose } from './Erra';
+import { BugFace, Confetti, Erra, bugColor, type ErraFace, type ErraPose } from './Erra';
+import { usePoke } from './usePoke';
 import type { SkillStatus } from './storage';
 
 /** Spanish writes 3,6 and English 3.6. What is stored, sealed and parsed always uses the point. */
@@ -78,6 +79,10 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   useEffect(() => {
     if (done && !fool) onResult(done, custom ? null : session.bugId);
     if (done === 'patched' || done === 'clean') setHop((n) => n + 1);
+    // The patch is felt, on phones that can and once the page has been touched.
+    if (done === 'patched' && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && document.documentElement.dataset.calm !== '1') {
+      if ((navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive) navigator.vibrate([10, 40, 20]);
+    }
     // Reported once, when the visit reaches its end.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
@@ -123,20 +128,32 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   let pose: ErraPose = 'idle';
   let shape: 'x' | 'check' = 'x';
   let line: UiKey = 'erra.hunt.0';
+  /** The expression, when the pose's own is not the one for this moment. */
+  let face: ErraFace | undefined;
   if (reveal) {
     if (reveal.phase === 'call') [pose, line] = ['oops', 'erra.reveal.surprise'];
-    else if (reveal.isRight) [pose, line] = ['oops', session.phase === 'patched' ? 'erra.reveal.losing' : 'erra.reveal.right'];
+    else if (reveal.isRight) [pose, line] = ['oops', session.phase === 'patched' ? 'erra.reveal.losing' : session.streak >= 2 ? 'erra.reveal.right2' : 'erra.reveal.right'];
     else if (reveal.matched) [pose, line] = ['smug', 'erra.reveal.still'];
     else [pose, line] = ['think', 'erra.reveal.other'];
   } else if (searching) {
     [pose, line] = ['think', 'erra.searching'];
   } else if (phase === 'hunt') {
+    // Erra reacts to the answer just given, never to what is being typed: that would give it away.
+    const last = session.turns[session.turns.length - 1];
+    const turn = session.turns.length;
     pose = 'think';
-    line = session.startedFromMistake && session.turns.length === 1
-      ? 'erra.brought'
-      : fool
-      ? (['erra.fool.0', 'erra.fool.1', 'erra.fool.2'] as const)[Math.min(session.turns.length, 2)]
-      : (['erra.hunt.0', 'erra.hunt.1', 'erra.hunt.2', 'erra.hunt.3', 'erra.hunt.4', 'erra.hunt.5'] as const)[Math.min(session.turns.length, 5)];
+    if (fool) line = (['erra.fool.0', 'erra.fool.1', 'erra.fool.2'] as const)[Math.min(turn, 2)];
+    else if (!last) line = 'erra.hunt.0';
+    else if (session.startedFromMistake && turn === 1) line = 'erra.brought';
+    else if (last.raw === '') [pose, face, line] = ['oops', 'flat', 'erra.react.skip'];
+    else if (last.isRight) [pose, face, line] = ['idle', 'open', turn % 2 ? 'erra.react.right.0' : 'erra.react.right.1'];
+    else if (last.matched) [pose, face, line] = ['smug', 'smirk', turn % 2 ? 'erra.react.match.0' : 'erra.react.match.1'];
+    else {
+      // Wrong, and not what Erra expected: how sure it already is decides how it takes it.
+      const top = session.diagnoser.top();
+      const closing = top.id !== 'correct' && top.id !== 'unknown' && top.prob >= 0.45;
+      [face, line] = closing ? ['smirk', 'erra.hunt.4'] : turn % 2 ? ['flat', 'erra.hunt.1'] : ['open', 'erra.react.other'];
+    }
   } else if (phase === 'call') {
     [pose, line] = ['smug', custom ? 'erra.call.custom' : fool ? 'erra.call.fool' : 'erra.call'];
   } else if (phase === 'bug') {
@@ -147,7 +164,9 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
     [pose, line] = ['idle', 'erra.fix'];
   } else if (phase === 'retest') {
     pose = 'think';
-    line = (['erra.retest.0', 'erra.retest.1', 'erra.retest.2'] as const)[Math.min(session.streak, 2)];
+    face = session.bugStrength >= PATCH_STREAK ? 'smirk' : session.bugStrength === 2 ? 'flat' : 'worried';
+    const lastRetest = session.retestTurns[session.retestTurns.length - 1];
+    line = lastRetest?.matched ? 'erra.retest.back' : (['erra.retest.0', 'erra.retest.1', 'erra.retest.2'] as const)[Math.min(session.streak, 2)];
   } else if (phase === 'patched') {
     [pose, shape, line] = ['cheer', 'check', 'erra.patched'];
   } else if (phase === 'alive') {
@@ -172,7 +191,13 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
     meter = <div className="meter"><div className="meter-label">{tx(family.title)}</div></div>;
   }
 
-  const lineText = t(line);
+  // From the moment it is caught until it is patched, Erra wears the bug's colour, and loses
+  // it, an arm and its nerve as the bug loses strength.
+  const wearing = !!bug && !custom && (phase === 'bug' || phase === 'teach' || phase === 'fix' || phase === 'retest' || phase === 'alive' || (!!reveal && reveal.phase === 'retest' && shape === 'x'));
+  const fighting = phase === 'retest' || (!!reveal && reveal.phase === 'retest');
+  const strength = fighting && shape === 'x' ? session.bugStrength / PATCH_STREAK : 1;
+  const { poked, onPoke } = usePoke();
+  const lineText = t(poked ?? line);
   /** The question on screen carries a visible seal: Erra stamps it. */
   const sealing = !!question && (question.phase === 'call' || question.phase === 'retest');
   return (
@@ -186,7 +211,20 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
       <section className={`stage${question ? (sealing ? ' sealing' : ' side') : ''}`}>
         <div className="bubble" aria-live="polite" key={lineText}>{lineText}</div>
         <div className="erra-wrap">
-          <Erra shape={shape} pose={sealing ? 'stamp' : pose} hop={hop} look={question ? look : null} size={question ? (sealing ? 92 : 96) : phase === 'bug' || done ? 190 : 170} />
+          <Erra
+            shape={shape}
+            pose={sealing ? 'stamp' : pose}
+            // Stamping a first seal, Erra is sure of itself; in the re-test its face follows its strength.
+            face={sealing && phase !== 'retest' ? undefined : face}
+            hop={hop}
+            look={question ? look : null}
+            tint={wearing && bug ? bugColor(bug.id) : undefined}
+            strength={strength}
+            lostArm={fighting && strength < 1 && shape === 'x'}
+            sweat={fighting && strength <= 1 / PATCH_STREAK && strength > 0 && shape === 'x'}
+            onPoke={onPoke}
+            size={question ? (sealing ? 92 : 96) : phase === 'bug' || done ? 190 : 170}
+          />
           <Confetti burst={phase === 'patched' && !reveal ? hop : 0} />
         </div>
         {question && sealing && <Envelope key={question.seal.hash} state="sealed" hash={question.seal.hash} size="s" caption={false} />}
@@ -277,7 +315,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
         )}
 
         {done === 'patched' && bug && (
-          <div className="card stack center">
+          <div className="card stack center late">
             <span className="eyebrow">{t('end.patched')}</span>
             <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
             <p>{t('end.patchedText', session.retestTurns.filter((turn) => turn.isRight).length)}</p>

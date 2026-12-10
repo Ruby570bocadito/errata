@@ -77,3 +77,5 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
   .stage.sealing + .content, .stage.side + .content { padding-top: 6px; }
 }
 .bug-head { display: flex; align-items: center; gap: 10px; }
+/* The last card lets the tick have its moment first. */
+.card.late { animation-delay: 750ms; }

@@ -98,10 +98,42 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 .bug-face { display: block; flex: none; }
 
+/* ---------- the face: mouth, brows, sweat ----------
+   One mouth is visible at a time. Changing face is a change of opacity, not a movement. */
+.erra .mouth > * { opacity: 0; fill: none; stroke: var(--ink); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity 120ms; }
+.erra .mouth .m-open, .erra .mouth .m-grin { fill: var(--ink); }
+.erra.face-neutral .m-neutral, .erra.face-smirk .m-smirk, .erra.face-open .m-open,
+.erra.face-worried .m-worried, .erra.face-grin .m-grin, .erra.face-flat .m-flat { opacity: 1; }
+.erra .brow { opacity: 0; fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; transform-box: fill-box; transform-origin: center; transition: opacity 120ms, transform 160ms var(--ease); }
+.erra.face-smirk .brow, .erra.face-open .brow, .erra.face-worried .brow, .erra.face-flat .brow-r { opacity: 1; }
+.erra.face-smirk .brow-l { transform: translateY(2px) rotate(14deg); }
+.erra.face-smirk .brow-r { transform: translateY(-2px) rotate(-8deg); }
+.erra.face-open .brow { transform: translateY(-4px); }
+.erra.face-worried .brow-l { transform: rotate(-16deg); }
+.erra.face-worried .brow-r { transform: rotate(16deg); }
+.erra.face-flat .brow-r { transform: translateY(-3px) rotate(-10deg); }
+.erra.is-check .brow { opacity: 0; }
+.erra.face-open .dot { transform: scale(1.3); animation: none; }
+
+.erra .sweat { opacity: 0; transform-box: fill-box; }
+.erra.sweating .sweat { opacity: 1; animation: sweat 1.8s ease-in infinite; }
+@keyframes sweat { 0% { transform: translateY(-4px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(22px); opacity: 0; } }
+.erra.sweating .jump { animation: tremble 2.2s ease-in-out infinite; }
+@keyframes tremble { 0%, 88%, 100% { transform: translateX(0); } 91% { transform: translateX(-2px); } 94% { transform: translateX(2px); } 97% { transform: translateX(-1px); } }
+/* An arm comes off and stays off. */
+.erra.lost-arm .arm-l { animation: none; transform: translate(-14px, 96px) rotate(-80deg); opacity: 0; transition: transform 420ms cubic-bezier(.5, 0, .8, .4), opacity 420ms; }
+
+/* The tick arrives with a ring. */
+.erra .ring { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.erra.is-check .ring { animation: ring 760ms 380ms ease-out both; }
+@keyframes ring { 0% { opacity: .9; transform: scale(.5); } 100% { opacity: 0; transform: scale(1.45); } }
+
 @media (prefers-reduced-motion: reduce) {
   .erra .bob, .erra .arm-l, .erra .arm-r, .erra .shadow, .erra .dot, .bubble { animation: none !important; }
   .erra.hopping .jump, .erra.pose-smug .tilt, .erra.pose-oops .tilt, .erra.pose-surprise .tilt, .erra.spinning .tilt { animation: none !important; }
   .erra.pose-stamp .arm-r { animation: none !important; transform: rotate(22deg); }
+  .erra.sweating .sweat { animation: none !important; transform: translateY(8px); }
+  .erra.sweating .jump, .erra.is-check .ring { animation: none !important; }
   .erra.pose-draw .stroke-a, .erra.pose-draw .stroke-b, .erra.pose-draw .legs, .erra.pose-draw .eyes { animation: none !important; }
   .confetti { display: none; }
 }
@@ -110,5 +142,13 @@
 .calm .erra .bob, .calm .erra .arm-l, .calm .erra .arm-r, .calm .erra .shadow, .calm .erra .dot, .calm .bubble { animation: none !important; }
  .calm .erra.hopping .jump, .calm .erra.pose-smug .tilt, .calm .erra.pose-oops .tilt, .calm .erra.pose-surprise .tilt { animation: none !important; }
  .calm .erra.pose-stamp .arm-r { animation: none !important; transform: rotate(22deg); }
+ .calm .erra.sweating .sweat { animation: none !important; transform: translateY(8px); }
+ .calm .erra.sweating .jump, .calm .erra.is-check .ring { animation: none !important; }
  .calm .erra.pose-draw .stroke-a, .calm .erra.pose-draw .stroke-b, .calm .erra.pose-draw .legs, .calm .erra.pose-draw .eyes { animation: none !important; }
  .calm .confetti { display: none; }
+
+/* The page that shows every face (address ending in #erra). */
+.gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gallery-grid.small { grid-template-columns: repeat(6, 1fr); }
+.gallery figure { margin: 0; display: flex; flex-direction: column; align-items: center; background: var(--paper); border: 2px solid var(--line); border-radius: var(--r-m); padding: 6px 2px; }
+.gallery figcaption { font-size: var(--t-12); font-weight: 700; color: var(--muted); }

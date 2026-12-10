@@ -8,6 +8,7 @@ import { families, familyById, ruleById } from '../packs/index';
 import { BugFace, Erra, Mark } from './Erra';
 import { useNetCount } from './net';
 import { ExamScreen, examPlanOf } from './Exam';
+import { Gallery } from './Gallery';
 import { Mistake } from './Mistake';
 import { Onboarding } from './Onboarding';
 import { PathScreen } from './Path';
@@ -64,7 +65,9 @@ export function App() {
   const openSkill = (familyId: string, fool = false) => setView({ name: 'session', familyId, visit: 0, fool });
 
   let screen: ReactNode;
-  if (!progress.onboarded || view.name === 'intro') {
+  if (typeof location !== 'undefined' && location.hash === '#erra') {
+    screen = <Gallery />;
+  } else if (!progress.onboarded || view.name === 'intro') {
     screen = (
       <Onboarding
         settings={settings}

@@ -9,6 +9,7 @@ import { Envelope } from './Envelope';
 import { examPlanOf, leftText } from './Exam';
 import { Erra } from './Erra';
 import type { Progress, SkillStatus } from './storage';
+import { usePoke } from './usePoke';
 
 // Home. Three things, top to bottom: what Erra says, the one thing to do today, and the stops
 // of your own stage on a notebook page. The other stages are one tap away, not on screen.
@@ -47,13 +48,14 @@ export function PathScreen({ progress, onOpen, onStage, onFool, onMistake, onExa
 
   const hello: UiKey = skills.length === 0 ? 'path.empty' : alive ? 'path.hello.alive' : !next ? 'path.hello.done' : visited ? 'path.hello.back' : 'path.hello.first';
   const aliveBug = alive ? ruleById(progress.skills[alive.id]?.bugId ?? '') : undefined;
+  const { poked, onPoke } = usePoke();
   let index = 0;
 
   return (
     <>
       <section className="stage side">
-        <div className="bubble" key={hello + stage.id}>{t(hello)}</div>
-        <Erra pose={next ? 'wave' : 'think'} size={100} />
+        <div className="bubble" key={(poked ?? hello) + stage.id} aria-live="polite">{t(poked ?? hello)}</div>
+        <Erra pose={poked ? 'surprise' : next ? 'point' : 'think'} size={100} onPoke={onPoke} />
       </section>
 
       <main className="content with-tabs">
