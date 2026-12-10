@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { addDays, daysBetween, localDay, planExam, readExam, type Exam, type ExamPlan, type ExamReading } from '../engine/exam';
 import { contentLang, tx } from '../i18n/tr';
-import { t, type UiKey } from '../i18n/ui';
+import { t } from '../i18n/ui';
 import { stageById, type StageId } from '../packs/curriculum';
 import { familyById, ruleById } from '../packs/index';
 import { TOPICS, UNCOVERED } from '../packs/topics';

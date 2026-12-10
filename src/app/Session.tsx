@@ -58,6 +58,8 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   const [reveal, setReveal] = useState<Turn | null>(null);
   const [wrongGuesses, setWrongGuesses] = useState<string[]>([]);
   const [hop, setHop] = useState(0);
+  /** On the bug screen: the envelope first, then who did it. */
+  const [unmasked, setUnmasked] = useState(false);
   /** Where Erra's eyes go for a moment after a key is pressed. */
   const [look, setLook] = useState<[number, number] | null>(null);
   const lookTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -111,7 +113,10 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
     setValue('');
     setError(null);
     if (asked === 'retest' || (asked === 'call' && session.phase !== 'bug')) setReveal(turn);
-    if (asked === 'call' && session.phase === 'bug') setHop((n) => n + 1);
+    if (asked === 'call' && session.phase === 'bug') {
+      setUnmasked(false);
+      setHop((n) => n + 1);
+    }
     refresh();
   }
 
@@ -157,7 +162,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   } else if (phase === 'call') {
     [pose, line] = ['smug', custom ? 'erra.call.custom' : fool ? 'erra.call.fool' : 'erra.call'];
   } else if (phase === 'bug') {
-    [pose, line] = ['smug', custom ? 'erra.bug.custom' : 'erra.bug'];
+    [pose, line] = unmasked ? ['smug', custom ? 'erra.bug.custom' : 'erra.bug'] : ['cheer', 'erra.caught'];
   } else if (phase === 'teach') {
     [pose, line] = wrongGuesses.length ? ['oops', 'erra.teach.miss'] : ['wave', 'erra.teach'];
   } else if (phase === 'fix') {
@@ -193,7 +198,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
 
   // From the moment it is caught until it is patched, Erra wears the bug's colour, and loses
   // it, an arm and its nerve as the bug loses strength.
-  const wearing = !!bug && !custom && (phase === 'bug' || phase === 'teach' || phase === 'fix' || phase === 'retest' || phase === 'alive' || (!!reveal && reveal.phase === 'retest' && shape === 'x'));
+  const wearing = !!bug && !custom && ((phase === 'bug' && unmasked) || phase === 'teach' || phase === 'fix' || phase === 'retest' || phase === 'alive' || (!!reveal && reveal.phase === 'retest' && shape === 'x'));
   const fighting = phase === 'retest' || (!!reveal && reveal.phase === 'retest');
   const strength = fighting && shape === 'x' ? session.bugStrength / PATCH_STREAK : 1;
   const { poked, onPoke } = usePoke();
@@ -208,7 +213,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
       </header>
 
       {/* With a question on screen Erra steps aside, so the question, the keypad and the button fit. */}
-      <section className={`stage${question ? (sealing ? ' sealing' : ' side') : ''}`}>
+      <section className={`stage${question ? (sealing ? ' sealing' : ' side') : phase === 'bug' && !reveal ? ' side' : ''}`}>
         <div className="bubble" aria-live="polite" key={lineText}>{lineText}</div>
         <div className="erra-wrap">
           <Erra
@@ -223,7 +228,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
             lostArm={fighting && strength < 1 && shape === 'x'}
             sweat={fighting && strength <= 1 / PATCH_STREAK && strength > 0 && shape === 'x'}
             onPoke={onPoke}
-            size={question ? (sealing ? 92 : 96) : phase === 'bug' || done ? 190 : 170}
+            size={question ? (sealing ? 92 : 96) : phase === 'bug' ? 104 : done ? 170 : 150}
           />
           <Confetti burst={phase === 'patched' && !reveal ? hop : 0} />
         </div>
@@ -267,6 +272,8 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
             fool={fool}
             family={family}
             backLabel={backLabel}
+            unmasked={unmasked}
+            onUnmask={() => { setUnmasked(true); setHop((n) => n + 1); window.scrollTo(0, 0); }}
             onNext={() => { session.startTeaching(); refresh(); }}
             onRestart={onRestart}
             onExit={onExit}
@@ -471,7 +478,7 @@ export function QuestionCard(props: {
           <span className="instruction">{props.instruction ?? tx(family.instruction)}</span>
           {props.onSkip && <button type="button" className="q-skip" onClick={props.onSkip}>{t('q.skip')}</button>}
         </div>
-        <div className={`prompt${question.problem.prompt.length > 14 ? ' wordy' : ''}`}><Ltr>{question.problem.prompt}</Ltr></div>
+        <div key={question.problem.prompt} className={`prompt swap${question.problem.prompt.length > 14 ? ' wordy' : ''}`}><Ltr>{question.problem.prompt}</Ltr></div>
       </div>
       {family.answerKind === 'number' ? (
         <div>
@@ -505,7 +512,7 @@ export function QuestionCard(props: {
         </form>
       )}
       <div className="error" role="alert">{error}</div>
-      <button className="btn primary" onClick={props.onSubmit}>{props.submit ?? t('q.answer')}</button>
+      <button className={`btn primary${value.trim() ? ' ready' : ''}`} onClick={props.onSubmit}>{props.submit ?? t('q.answer')}</button>
       {props.note && <p className="tiny muted center">{props.note}</p>}
     </div>
   );
@@ -583,11 +590,14 @@ function Thinking({ family, examples, onDone }: { family: Family; examples: Synt
   );
 }
 
-function BugCard({ session, bug, custom, fool, family, backLabel, onNext, onRestart, onExit }: {
+function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUnmask, onNext, onRestart, onExit }: {
   session: SkillSession;
   bug: Rule;
   custom: boolean;
   fool: boolean;
+  /** First the opened envelope, then who did it. */
+  unmasked: boolean;
+  onUnmask: () => void;
   family: Family;
   backLabel: string;
   onNext: () => void;
@@ -598,8 +608,8 @@ function BugCard({ session, bug, custom, fool, family, backLabel, onNext, onRest
   const called = session.turns[session.turns.length - 1];
   const wrong = proof.filter((line) => !line.turn.isRight);
   const reproduced = wrong.filter((line) => line.reproduces).length;
-  return (
-    <>
+  if (!unmasked) {
+    return (
       <div className="card stack">
         <Envelope state="open" hash={called.seal.hash}><SealedAnswer turn={called} /></Envelope>
         <div className="versus">
@@ -613,8 +623,12 @@ function BugCard({ session, bug, custom, fool, family, backLabel, onNext, onRest
           </div>
         </div>
         <VerifySeal turn={called} />
+        <button className="btn primary" onClick={onUnmask}>{t('bug.who')}</button>
       </div>
-
+    );
+  }
+  return (
+    <>
       <div className="card stack">
         <div className="stack-s">
           <span className="eyebrow">{t(custom ? 'bug.unlisted' : 'bug.yours')}</span>
@@ -629,7 +643,9 @@ function BugCard({ session, bug, custom, fool, family, backLabel, onNext, onRest
           <div className="code" dir="ltr">{bug.code}</div>
           {custom && <p className="small">{t('bug.lastQuestion')} <strong><Ltr>{pretty(bug.working(called.problem))}</Ltr></strong></p>}
         </div>
-        <div className="stack-s">
+        {/* The proof is one tap away, with its result always in sight. */}
+        <details className="verify proof-fold">
+          <summary><strong>{t('bug.reproduces', reproduced, wrong.length)}</strong></summary>
           <span className="eyebrow">{t('bug.proof')}</span>
           <table className="proof">
             <thead><tr><th>{t('table.question')}</th><th>{t('table.you')}</th><th>{t('table.rule')}</th><th /></tr></thead>
@@ -644,14 +660,13 @@ function BugCard({ session, bug, custom, fool, family, backLabel, onNext, onRest
               ))}
             </tbody>
           </table>
-          <p className="small"><strong>{t('bug.reproduces', reproduced, wrong.length)}</strong></p>
           {!fool && (
             <details className="verify">
               <summary>{t('bug.rights')}</summary>
               <Review family={family} turns={proof.map((line) => line.turn)} />
             </details>
           )}
-        </div>
+        </details>
         {custom && <p className="note">{t('bug.searched', count(session.rulesTried))}</p>}
         {fool ? (
           <>

@@ -4,26 +4,28 @@ import type { Family, Problem } from '../engine/types';
 import { setContentLang, tx, type Lang } from '../i18n/tr';
 import { LANGS, deviceLang, langInfo, t, type UiKey } from '../i18n/ui';
 import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
-import { families, familyById, ruleById } from '../packs/index';
-import { BugFace, Erra, Mark } from './Erra';
+import { familyById } from '../packs/index';
+import { Erra, Mark } from './Erra';
 import { useNetCount } from './net';
+import { BugsScreen, aliveCount } from './Bugs';
 import { ExamScreen, examPlanOf } from './Exam';
 import { Gallery } from './Gallery';
 import { Mistake } from './Mistake';
 import { Onboarding } from './Onboarding';
-import { PathScreen } from './Path';
-import { Ltr, Session, pretty } from './Session';
+import { PathScreen, TodayScreen } from './Path';
+import { Ltr, Session } from './Session';
 import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings } from './storage';
 
-type Tab = 'path' | 'bugs' | 'fool';
+type Tab = 'today' | 'path' | 'bugs';
 /** Where a visit goes back to when it ends: home, or the exam it was part of. */
-type From = 'tabs' | 'exam';
+type From = 'tabs' | 'exam' | 'fool';
 type View =
   | { name: 'tabs' }
   | { name: 'settings' }
   | { name: 'intro' }
   | { name: 'mistake' }
   | { name: 'exam' }
+  | { name: 'fool' }
   | { name: 'session'; familyId: string; visit: number; fool: boolean; from?: From; brought?: { problem: Problem; raw: string } };
 
 const STAGE_IDS: StageId[] = ['primary', 'secondary', 'upper'];
@@ -32,7 +34,7 @@ const today = (): string => new Date().toISOString().slice(0, 10);
 
 export function App() {
   const [progress, setProgress] = useState<Progress>(() => loadProgress(deviceLang()));
-  const [tab, setTab] = useState<Tab>('path');
+  const [tab, setTab] = useState<Tab>('today');
   // On the morning of an exam the app opens on what will try to catch you.
   const [view, setView] = useState<View>(() => (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));
   const { settings } = progress;
@@ -62,7 +64,7 @@ export function App() {
       return next;
     });
   const setSettings = (patch: Partial<Settings>) => update((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
-  const openSkill = (familyId: string, fool = false) => setView({ name: 'session', familyId, visit: 0, fool });
+  const openSkill = (familyId: string) => setView({ name: 'session', familyId, visit: 0, fool: false });
 
   let screen: ReactNode;
   if (typeof location !== 'undefined' && location.hash === '#erra') {
@@ -75,7 +77,7 @@ export function App() {
         onDone={(bet) => {
           // Seeing the intro again keeps the first bet, unless this time there was one.
           update((p) => ({ ...p, onboarded: true, bet: bet ?? p.bet }));
-          setTab('path');
+          setTab('today');
           setView({ name: 'tabs' });
         }}
       />
@@ -90,7 +92,7 @@ export function App() {
         brought={view.brought}
         // The way out says where it leads: the path only when the visit started there.
         back={view.fool || view.from === 'exam' || view.brought ? t('nav.backShort') : undefined}
-        onExit={() => setView(view.from === 'exam' ? { name: 'exam' } : { name: 'tabs' })}
+        onExit={() => setView(view.from === 'exam' ? { name: 'exam' } : view.from === 'fool' ? { name: 'fool' } : { name: 'tabs' })}
         // Going again is a fresh visit: the mistake from class has already been looked at.
         onRestart={() => setView({ ...view, brought: undefined, visit: view.visit + 1 })}
         onResult={(status, bugId) => update((p) => ({ ...p, skills: { ...p.skills, [family.id]: { status, bugId, day: today() } } }))}
@@ -106,6 +108,8 @@ export function App() {
         onExit={() => setView({ name: 'tabs' })}
       />
     );
+  } else if (view.name === 'fool') {
+    screen = <FoolScreen onBack={() => setView({ name: 'tabs' })} onOpen={(familyId) => setView({ name: 'session', familyId, visit: 0, fool: true, from: 'fool' })} />;
   } else if (view.name === 'mistake') {
     screen = (
       <Mistake
@@ -136,84 +140,57 @@ export function App() {
           <div className="spacer" />
           <button className="icon-btn" onClick={() => setView({ name: 'settings' })} aria-label={t('nav.settings')}><Gear /></button>
         </header>
-        {tab === 'path' && <PathScreen progress={progress} onOpen={openSkill} onStage={(stage) => setSettings({ stage })} onFool={() => setTab('fool')} onMistake={() => setView({ name: 'mistake' })} onExam={() => setView({ name: 'exam' })} />}
-        {tab === 'bugs' && <BugsScreen progress={progress} onOpen={openSkill} onPath={() => setTab('path')} />}
-        {tab === 'fool' && <FoolScreen onOpen={(id) => openSkill(id, true)} />}
-        <nav className="tabbar" aria-label="Errata">
-          <TabButton active={tab === 'path'} label={t('nav.path')} onClick={() => setTab('path')}><PathIcon /></TabButton>
-          <TabButton active={tab === 'bugs'} label={t('nav.bugs')} onClick={() => setTab('bugs')}><BugIcon /></TabButton>
-          <TabButton active={tab === 'fool'} label={t('nav.fool')} onClick={() => setTab('fool')}><FoolIcon /></TabButton>
-        </nav>
+        {tab === 'today' && (
+          <TodayScreen
+            progress={progress}
+            onOpen={openSkill}
+            onStage={(stage) => setSettings({ stage })}
+            onFool={() => setView({ name: 'fool' })}
+            onMistake={() => setView({ name: 'mistake' })}
+            onExam={() => setView({ name: 'exam' })}
+            onPath={() => setTab('path')}
+          />
+        )}
+        {tab === 'path' && <PathScreen progress={progress} onOpen={openSkill} onStage={(stage) => setSettings({ stage })} />}
+        {tab === 'bugs' && <BugsScreen progress={progress} onOpen={openSkill} onToday={() => setTab('today')} onFool={() => setView({ name: 'fool' })} />}
       </>
     );
   }
 
-  return <div className={`app${settings.calm ? ' calm' : ''}`}>{screen}</div>;
-}
-
-// ---------- bugs ----------
-
-/** "10 dic": a day the way people say it. */
-const shortDay = (day: string, lang: string): string => {
-  const [y, m, d] = day.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
-};
-
-function BugsScreen({ progress, onOpen, onPath }: { progress: Progress; onOpen: (familyId: string) => void; onPath: () => void }) {
-  const { settings } = progress;
-  const bugs = Object.entries(progress.skills)
-    .filter(([, record]) => record.bugId)
-    .map(([familyId, record]) => ({ family: families.find((f) => f.id === familyId), record, rule: ruleById(record.bugId!) }))
-    .filter((entry) => entry.family && entry.rule);
-  const patched = bugs.filter((b) => b.record.status === 'patched').length;
-
+  const inTabs = progress.onboarded && view.name === 'tabs' && !(typeof location !== 'undefined' && location.hash === '#erra');
+  const alive = aliveCount(progress);
   return (
-    <main className="content with-tabs">
-      <div className="stack-s">
-        <h1 className="title">{t('bugs.title')}</h1>
-        <p className="muted">{t('bugs.summary', patched, bugs.length - patched)}</p>
-      </div>
-      {bugs.length === 0 ? (
-        <div className="card stack center">
-          <div className="center-row"><Erra pose="think" size={120} /></div>
-          <p className="subtitle">{t('bugs.none')}</p>
-          <p className="muted">{t('bugs.noneHint')}</p>
-          <button className="btn primary" onClick={onPath}>{t('bugs.pick')}</button>
-        </div>
-      ) : (
-        <div className="card">
-          {bugs.map(({ family, record, rule }) => (
-            <div className="bug-row" key={family!.id}>
-              <BugFace id={rule!.id} patched={record.status === 'patched'} size={48} />
-              <div className="stack-s grow">
-                <div>
-                  <div className="skill-title">{tx(rule!.name)}</div>
-                  <div className="tiny muted">{tx(family!.title)} · {t(record.status === 'patched' ? 'bugs.patched' : 'bugs.alive')} · {shortDay(record.day, settings.lang)}</div>
-                </div>
-                <div className="small">{tx(rule!.plain)}</div>
-                <div className="small muted"><Ltr>{pretty(rule!.code)}</Ltr></div>
-                {record.status !== 'patched' && <button className="pill-btn" onClick={() => onOpen(family!.id)}>{t('bugs.patch')}</button>}
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className={`app${settings.calm ? ' calm' : ''}`}>
+      {/* A new screen fades in; the bar below stays where it is. */}
+      <div className="screen" key={view.name === 'tabs' ? `tab-${tab}` : view.name === 'session' ? `session-${view.familyId}-${view.visit}` : view.name}>{screen}</div>
+      {inTabs && (
+        <nav className="tabbar" aria-label="Errata">
+          <TabButton active={tab === 'today'} label={t('nav.today')} onClick={() => setTab('today')}><TodayIcon /></TabButton>
+          <TabButton active={tab === 'path'} label={t('nav.path')} onClick={() => setTab('path')}><PathIcon /></TabButton>
+          <TabButton active={tab === 'bugs'} label={t('nav.bugs')} onClick={() => setTab('bugs')} badge={alive}><BugIcon /></TabButton>
+        </nav>
       )}
-    </main>
+    </div>
   );
 }
 
+
 // ---------- fool Erra ----------
 
-function FoolScreen({ onOpen }: { onOpen: (familyId: string) => void }) {
+function FoolScreen({ onOpen, onBack }: { onOpen: (familyId: string) => void; onBack: () => void }) {
   return (
     <>
-      <section className="stage">
+      <header className="top">
+        <button className="icon-btn" onClick={onBack} aria-label={t('nav.back')}>✕</button>
+        <div className="meter"><div className="subtitle">{t('nav.fool')}</div></div>
+      </header>
+      <section className="stage side">
         <div className="bubble">{t('fool.hello')}</div>
-        <Erra pose="smug" size={130} />
+        <Erra pose="smug" size={96} />
       </section>
-      <main className="content with-tabs">
+      <main className="content">
         <h1 className="subtitle">{t('fool.pick')}</h1>
-        <div className="stack">
+        <div className="stack list">
           {STAGES.flatMap((stage) => stageSkills(stage.id)).map((family) => <SkillRow key={family.id} family={family} onOpen={() => onOpen(family.id)} />)}
         </div>
       </main>
@@ -325,19 +302,20 @@ function NetCard() {
 
 // ---------- small pieces ----------
 
-function TabButton({ active, label, onClick, children }: { active: boolean; label: string; onClick: () => void; children: ReactNode }) {
+function TabButton({ active, label, onClick, badge = 0, children }: { active: boolean; label: string; onClick: () => void; badge?: number; children: ReactNode }) {
   return (
     <button className={`tabbar-btn${active ? ' on' : ''}`} onClick={onClick} aria-current={active ? 'page' : undefined}>
       {children}
+      {badge > 0 && <span className="tab-badge" aria-hidden="true">{badge}</span>}
       <span>{label}</span>
     </button>
   );
 }
 
 const iconProps = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
-const PathIcon = () => <svg {...iconProps}><circle cx="6" cy="19" r="2.2" /><circle cx="18" cy="12" r="2.2" /><circle cx="7" cy="5" r="2.2" /><path d="M8 18l8-5M16 11L9 6" /></svg>;
-const BugIcon = () => <svg {...iconProps}><rect x="4" y="4" width="16" height="16" rx="5" /><path d="M9 9l6 6M15 9l-6 6" /></svg>;
-const FoolIcon = () => <svg {...iconProps}><path d="M5 5h14v10H11l-4 4v-4H5z" /><path d="M10.2 8.6a1.9 1.9 0 1 1 2.6 1.8c-.5.3-.8.7-.8 1.2" /><path d="M12 13.6v.1" /></svg>;
+const TodayIcon = () => <svg {...iconProps}><rect x="3.5" y="6" width="17" height="12.5" rx="2.5" /><path d="M4.5 7.5l7.5 6 7.5-6" /></svg>;
+const PathIcon = () => <svg {...iconProps}><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 12.5h6M9 16h3.5" /></svg>;
+const BugIcon = () => <svg {...iconProps}><path d="M6 6l12 12M18 6L6 18" strokeWidth="4.2" /><path d="M9.6 9.2v.1M14.4 9.2v.1" stroke="var(--paper)" strokeWidth="1.8" /></svg>;
 const Gear = () => (
   <svg {...iconProps}>
     <circle cx="12" cy="12" r="3.2" />

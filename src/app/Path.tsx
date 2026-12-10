@@ -11,8 +11,9 @@ import { Erra } from './Erra';
 import type { Progress, SkillStatus } from './storage';
 import { usePoke } from './usePoke';
 
-// Home. Three things, top to bottom: what Erra says, the one thing to do today, and the stops
-// of your own stage on a notebook page. The other stages are one tap away, not on screen.
+// Two screens that look at the same things from different distances.
+// Today: what Erra says, the one thing to do, three doors (exam, a mistake from class, fool
+// Erra) and where you are. Path: every stop of your stage on a notebook page, a unit at a time.
 
 type Status = SkillStatus | 'new';
 
@@ -22,21 +23,11 @@ const STATUS_KEY: Record<Status, UiKey> = {
 /** Stickers are stuck by hand: none is quite straight. */
 const TILT = [-5, 3, -2, 5, -4, 2];
 
-interface Props {
-  progress: Progress;
-  onOpen: (familyId: string) => void;
-  onStage: (stage: StageId) => void;
-  onFool: () => void;
-  onMistake: () => void;
-  onExam: () => void;
-}
-
-export function PathScreen({ progress, onOpen, onStage, onFool, onMistake, onExam }: Props) {
-  const [picking, setPicking] = useState(false);
+/** Where the student is: their stage, what is still alive, and the next stop. */
+function whereOf(progress: Progress) {
   const stage = stageById(progress.settings.stage);
   const skills = stageSkills(stage.id);
   const statusOf = (family: Family): Status => progress.skills[family.id]?.status ?? 'new';
-
   const alive = skills.find((f) => statusOf(f) === 'alive');
   const visited = skills.filter((f) => statusOf(f) !== 'new').length;
   // The bug of the opening bet is the natural first stop for whoever fell for it.
@@ -45,17 +36,33 @@ export function PathScreen({ progress, onOpen, onStage, onFool, onMistake, onExa
   const plan = examPlanOf(progress);
   const forExam = plan && plan.daysLeft >= 0 ? skills.find((f) => f.id === plan.today[0]) : undefined;
   const next = forExam ?? alive ?? fromBet ?? skills.find((f) => statusOf(f) === 'new') ?? skills.find((f) => statusOf(f) === 'unsure') ?? null;
+  const unit = stage.units.find((u) => next && u.skills.includes(next.id)) ?? stage.units[0];
+  return { stage, skills, statusOf, alive, visited, fromBet, plan, next, unit };
+}
 
+// ---------- today ----------
+
+interface TodayProps {
+  progress: Progress;
+  onOpen: (familyId: string) => void;
+  onStage: (stage: StageId) => void;
+  onFool: () => void;
+  onMistake: () => void;
+  onExam: () => void;
+  onPath: () => void;
+}
+
+export function TodayScreen({ progress, onOpen, onStage, onFool, onMistake, onExam, onPath }: TodayProps) {
+  const { stage, skills, statusOf, alive, visited, fromBet, plan, next, unit } = whereOf(progress);
   const hello: UiKey = skills.length === 0 ? 'path.empty' : alive ? 'path.hello.alive' : !next ? 'path.hello.done' : visited ? 'path.hello.back' : 'path.hello.first';
   const aliveBug = alive ? ruleById(progress.skills[alive.id]?.bugId ?? '') : undefined;
   const { poked, onPoke } = usePoke();
-  let index = 0;
 
   return (
     <>
       <section className="stage side">
         <div className="bubble" key={(poked ?? hello) + stage.id} aria-live="polite">{t(poked ?? hello)}</div>
-        <Erra pose={poked ? 'surprise' : next ? 'point' : 'think'} size={100} onPoke={onPoke} />
+        <Erra pose={poked ? 'surprise' : next ? 'point' : 'think'} size={96} onPoke={onPoke} />
       </section>
 
       <main className="content with-tabs">
@@ -64,54 +71,92 @@ export function PathScreen({ progress, onOpen, onStage, onFool, onMistake, onExa
             <div className="today-text">
               <span className="eyebrow">{t('today.title')}</span>
               <h1 className="today-title">{next === alive ? t('today.patch', aliveBug ? tx(aliveBug.name) : tx(next.title)) : next === fromBet ? t('today.first') : tx(next.title)}</h1>
-              <p className="small">{next === alive || next === fromBet ? tx(next.title) : t('today.new')} · {t('today.minutes')}</p>
+              <p className="small">{next === alive || next === fromBet ? tx(next.title) : t('today.new')}</p>
             </div>
             <div className="today-envelope" aria-hidden="true"><Envelope state="sealed" size="s" animate={false} caption={false} /></div>
             <button className="btn primary" onClick={() => onOpen(next.id)}>{t(next === alive ? 'bugs.patch' : 'today.start')}</button>
           </section>
         )}
-        {!next && skills.length > 0 && <button className="btn primary" onClick={onFool}>{t('today.fool')}</button>}
         {skills.length === 0 && stage.id !== 'secondary' && <button className="btn primary" onClick={() => onStage('secondary')}>{t('path.emptyGo')}</button>}
 
         {skills.length > 0 && (
-          <button className={`bring${plan ? ' exam-on' : ''}`} onClick={onExam}>
-            <span className="bring-mark" aria-hidden="true">{plan ? (plan.daysLeft >= 0 ? plan.daysLeft : '✓') : '!'}</span>
-            <span className="grow">
-              <strong>{plan ? t('exam.strip', leftText(plan.daysLeft).toLowerCase()) : t('exam.cardTitle')}</strong>
-              <span className="small">{plan && progress.exam ? t('exam.progress', progress.exam.skills.filter((id) => progress.skills[id]).length, progress.exam.skills.length) : t('exam.cardText')}</span>
-            </span>
-            <span className="arrow" aria-hidden="true">›</span>
-          </button>
-        )}
-        {skills.length > 0 && (
-          <button className="bring" onClick={onMistake}>
-            <span className="bring-mark" aria-hidden="true">?</span>
-            <span className="grow">
-              <strong>{t('mistake.cardTitle')}</strong>
-              <span className="small">{t('mistake.cardText')}</span>
-            </span>
-            <span className="arrow" aria-hidden="true">›</span>
-          </button>
-        )}
-
-        <section className="sheet">
-          <header className="sheet-head">
-            <button className="pill-btn" onClick={() => setPicking(!picking)} aria-expanded={picking} aria-label={`${t('path.change')}: ${t(`stage.${stage.id}` as UiKey)}`}>
-              {t(`stage.${stage.id}` as UiKey)} <span aria-hidden="true">{picking ? '▴' : '▾'}</span>
+          <div className="tiles">
+            <button className={`tile${plan ? ' on' : ''}`} onClick={onExam}>
+              <span className="tile-mark" aria-hidden="true">{plan ? (plan.daysLeft >= 0 ? plan.daysLeft : '✓') : <CalendarIcon />}</span>
+              <span>{plan ? leftText(plan.daysLeft) : t('tile.exam')}</span>
             </button>
-            {skills.length > 0 && <span className="tiny muted">{t('path.count', visited, skills.length)}</span>}
-          </header>
-          {picking && (
-            <div className="tabs rise" role="group" aria-label={t('path.change')}>
-              {STAGES.map(({ id }) => (
-                <button key={id} className="tab" aria-pressed={stage.id === id} onClick={() => { onStage(id); setPicking(false); }}>{t(`stage.${id}` as UiKey)}</button>
-              ))}
-            </div>
-          )}
+            <button className="tile" onClick={onMistake}>
+              <span className="tile-mark" aria-hidden="true">?</span>
+              <span>{t('mistake.title')}</span>
+            </button>
+            <button className="tile" onClick={onFool}>
+              <span className="tile-mark" aria-hidden="true"><MaskIcon /></span>
+              <span>{t('nav.fool')}</span>
+            </button>
+          </div>
+        )}
 
-          {stage.units.map((unit) => (
-            <div key={unit.id} className="unit">
-              <h2 className="unit-title">{tx(unit.title)}</h2>
+        {unit && (
+          <button className="unit-card" onClick={onPath}>
+            <span className="grow">
+              <span className="eyebrow">{t('today.unit')}</span>
+              <strong>{tx(unit.title)}</strong>
+            </span>
+            <span className="unit-stickers" aria-hidden="true">
+              {unit.skills.slice(0, 5).map((id) => {
+                const status = statusOf(familyById(id));
+                return <span key={id} className={`sticker mini ${status}`}><Sticker status={status} /></span>;
+              })}
+            </span>
+            <span className="arrow" aria-hidden="true">›</span>
+            <span className="sr-only">{t('today.all', skills.length)}</span>
+          </button>
+        )}
+      </main>
+    </>
+  );
+}
+
+// ---------- the path ----------
+
+interface PathProps {
+  progress: Progress;
+  onOpen: (familyId: string) => void;
+  onStage: (stage: StageId) => void;
+}
+
+export function PathScreen({ progress, onOpen, onStage }: PathProps) {
+  const [picking, setPicking] = useState(false);
+  const { stage, skills, statusOf, visited, next, unit: current } = whereOf(progress);
+  let index = 0;
+
+  return (
+    <main className="content with-tabs">
+      <section className="sheet">
+        <header className="sheet-head">
+          <button className="pill-btn" onClick={() => setPicking(!picking)} aria-expanded={picking} aria-label={`${t('path.change')}: ${t(`stage.${stage.id}` as UiKey)}`}>
+            {t(`stage.${stage.id}` as UiKey)} <span aria-hidden="true">{picking ? '▴' : '▾'}</span>
+          </button>
+          {skills.length > 0 && <span className="tiny muted">{t('path.count', visited, skills.length)}</span>}
+        </header>
+        {picking && (
+          <div className="tabs rise" role="group" aria-label={t('path.change')}>
+            {STAGES.map(({ id }) => (
+              <button key={id} className="tab" aria-pressed={stage.id === id} onClick={() => { onStage(id); setPicking(false); }}>{t(`stage.${id}` as UiKey)}</button>
+            ))}
+          </div>
+        )}
+        {skills.length === 0 && <p className="note">{t('path.empty')}</p>}
+
+        {/* One unit open at a time by default: the one you are in. The rest are a tap away. */}
+        {stage.units.map((unit) => {
+          const done = unit.skills.filter((id) => statusOf(familyById(id)) !== 'new').length;
+          return (
+            <details key={unit.id} className="unit" open={unit === current}>
+              <summary className="unit-title">
+                <span>{tx(unit.title)}</span>
+                <span className="unit-count">{done}/{unit.skills.length}</span>
+              </summary>
               <ol className="trail">
                 {unit.skills.map((id) => {
                   const family = familyById(id);
@@ -132,15 +177,17 @@ export function PathScreen({ progress, onOpen, onStage, onFool, onMistake, onExa
                   );
                 })}
               </ol>
-            </div>
-          ))}
-        </section>
-
-        <p className="tiny muted center">{t('path.private')}</p>
-      </main>
-    </>
+            </details>
+          );
+        })}
+      </section>
+    </main>
   );
 }
+
+const tileIcon = { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+const CalendarIcon = () => <svg {...tileIcon}><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>;
+const MaskIcon = () => <svg {...tileIcon}><path d="M4 7c5-2 11-2 16 0 0 6-3 10-8 10S4 13 4 7z" /><path d="M9 11h.1M15 11h.1" /></svg>;
 
 /** What is stuck on each stop: a closed envelope until it is opened, then how it went. */
 function Sticker({ status }: { status: Status }) {

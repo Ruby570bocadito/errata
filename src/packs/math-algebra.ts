@@ -323,7 +323,7 @@ export const bothSidesEquations: Family = {
         return num(q(moved, a + c));
       },
       working: (p) => {
-        const { a, b, c, op1, flip1, right, moved } = bs(p);
+        const { a, b, c, flip1, right, moved } = bs(p);
         return tr`${xTerm(a)} + ${xTerm(c)} = ${xTerm(a + c)}, and ${neg(right)} ${flip1} ${b} = ${moved}, so ${xTerm(a + c)} = ${moved}, x = ${sh(q(moved, a + c))}`;
       },
       fix: 'A term that crosses the equals sign changes sign: + 2x on the right becomes − 2x on the left, so you subtract the x terms.',

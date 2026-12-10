@@ -79,3 +79,5 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 .bug-head { display: flex; align-items: center; gap: 10px; }
 /* The last card lets the tick have its moment first. */
 .card.late { animation-delay: 750ms; }
+details.proof-fold > summary { color: var(--ink); font-size: var(--t-14); }
+details.proof-fold[open] > summary { margin-bottom: 8px; }
