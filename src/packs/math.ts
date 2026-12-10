@@ -6,10 +6,13 @@ const num = (value: Q, show?: string): Out => ({ key: keyOf(value), show: show ?
 const n = (p: Problem, name: string): number => p.data[name] as number;
 const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
 const sup = (value: number): string => String(value).split('').map((c) => SUP[c] ?? c).join('');
+/** Minus sign for text shown to people. */
+const neg = (value: number): string => (value < 0 ? `−${-value}` : String(value));
 
 // ---------- Adding fractions with different denominators ----------
 
 const DENOMINATORS = [2, 3, 4, 5, 6, 8, 10, 12];
+const fr = (p: Problem) => ({ a: n(p, 'a'), b: n(p, 'b'), c: n(p, 'c'), d: n(p, 'd') });
 
 export const fractionAddition: Family = {
   id: 'frac-add',
@@ -26,6 +29,19 @@ export const fractionAddition: Family = {
     return { family: 'frac-add', tpl: 'unlike', prompt: `${a}/${b} + ${c}/${d}`, data: { a, b, c, d } };
   },
   correct: (p) => num(add(q(n(p, 'a'), n(p, 'b')), q(n(p, 'c'), n(p, 'd')))),
+  solve(p) {
+    const { a, b, c, d } = fr(p);
+    const common = lcm(b, d);
+    const [top1, top2] = [(a * common) / b, (c * common) / d];
+    const sum = q(top1 + top2, common);
+    const steps = [
+      `Same bottom for both: ${common}`,
+      `${a}/${b} = ${top1}/${common} and ${c}/${d} = ${top2}/${common}`,
+      `Add only the tops: ${top1} + ${top2} = ${top1 + top2}, so ${top1 + top2}/${common}`,
+    ];
+    if (showQ(sum) !== `${top1 + top2}/${common}`) steps.push(`Simplify: ${showQ(sum)}`);
+    return steps;
+  },
   rules: [
     {
       id: 'frac-add/tops-and-bottoms',
@@ -34,34 +50,46 @@ export const fractionAddition: Family = {
       code: '(a + c) / (b + d)',
       prevalence: 0.5,
       apply: (p) => {
-        const top = n(p, 'a') + n(p, 'c');
-        const bottom = n(p, 'b') + n(p, 'd');
-        return num(q(top, bottom), `${top}/${bottom}`);
+        const { a, b, c, d } = fr(p);
+        return num(q(a + c, b + d), `${a + c}/${b + d}`);
       },
+      working: (p) => {
+        const { a, b, c, d } = fr(p);
+        return `(${a} + ${c}) / (${b} + ${d}) = ${a + c}/${b + d}`;
+      },
+      fix: 'Fractions need the same bottom before you can add them. Give both the same bottom, then add only the tops.',
     },
     {
       id: 'frac-add/common-bottom-same-tops',
       name: 'Bottom fixer',
-      plain: 'You find the common denominator, but you add the old tops without converting them.',
+      plain: 'You find the common bottom, but you add the old tops without changing them.',
       code: '(a + c) / lcm(b, d)',
       prevalence: 0.2,
       apply: (p) => {
-        const top = n(p, 'a') + n(p, 'c');
-        const bottom = lcm(n(p, 'b'), n(p, 'd'));
-        return num(q(top, bottom), `${top}/${bottom}`);
+        const { a, b, c, d } = fr(p);
+        return num(q(a + c, lcm(b, d)), `${a + c}/${lcm(b, d)}`);
       },
+      working: (p) => {
+        const { a, b, c, d } = fr(p);
+        return `common bottom ${lcm(b, d)}, tops left as they were: (${a} + ${c}) / ${lcm(b, d)} = ${a + c}/${lcm(b, d)}`;
+      },
+      fix: 'When the bottom changes, the top has to change by the same amount. If the bottom is multiplied by 2, so is the top.',
     },
     {
       id: 'frac-add/multiply-bottoms-same-tops',
       name: 'Bottom multiplier',
-      plain: 'You multiply the bottoms, but you add the old tops without converting them.',
+      plain: 'You multiply the bottoms, but you add the old tops without changing them.',
       code: '(a + c) / (b * d)',
       prevalence: 0.2,
       apply: (p) => {
-        const top = n(p, 'a') + n(p, 'c');
-        const bottom = n(p, 'b') * n(p, 'd');
-        return num(q(top, bottom), `${top}/${bottom}`);
+        const { a, b, c, d } = fr(p);
+        return num(q(a + c, b * d), `${a + c}/${b * d}`);
       },
+      working: (p) => {
+        const { a, b, c, d } = fr(p);
+        return `(${a} + ${c}) / (${b} × ${d}) = ${a + c}/${b * d}`;
+      },
+      fix: 'Multiplying the bottoms is fine, but each top must be multiplied by the other fraction’s bottom too.',
     },
     {
       id: 'frac-add/bigger-bottom',
@@ -70,10 +98,14 @@ export const fractionAddition: Family = {
       code: '(a + c) / max(b, d)',
       prevalence: 0.1,
       apply: (p) => {
-        const top = n(p, 'a') + n(p, 'c');
-        const bottom = Math.max(n(p, 'b'), n(p, 'd'));
-        return num(q(top, bottom), `${top}/${bottom}`);
+        const { a, b, c, d } = fr(p);
+        return num(q(a + c, Math.max(b, d)), `${a + c}/${Math.max(b, d)}`);
       },
+      working: (p) => {
+        const { a, b, c, d } = fr(p);
+        return `(${a} + ${c}) over the bigger bottom = ${a + c}/${Math.max(b, d)}`;
+      },
+      fix: 'Both fractions have to be rewritten with the same bottom. You cannot keep one bottom and leave its top alone.',
     },
   ],
 };
@@ -81,6 +113,22 @@ export const fractionAddition: Family = {
 // ---------- Order of operations ----------
 
 type OrderTpl = 'add-mul' | 'sub-mul' | 'add-div' | 'sub-div' | 'mul-add-mul';
+const OPS: Record<Exclude<OrderTpl, 'mul-add-mul'>, [first: string, second: string]> = {
+  'add-mul': ['+', '×'], 'sub-mul': ['−', '×'], 'add-div': ['+', '÷'], 'sub-div': ['−', '÷'],
+};
+const calc = (x: number, op: string, y: number): number => (op === '+' ? x + y : op === '−' ? x - y : op === '×' ? x * y : x / y);
+
+function leftToRight(p: Problem): { out: Out; working: string } {
+  const [a, b, c, d] = [n(p, 'a'), n(p, 'b'), n(p, 'c'), n(p, 'd')];
+  if (p.tpl === 'mul-add-mul') {
+    const value = (a * b + c) * d;
+    return { out: num(q(value)), working: `${a} × ${b} = ${a * b}, then + ${c} = ${a * b + c}, then × ${d} = ${value}` };
+  }
+  const [op1, op2] = OPS[p.tpl as Exclude<OrderTpl, 'mul-add-mul'>];
+  const first = calc(a, op1, b);
+  const value = op2 === '×' ? q(first * c) : q(first, c);
+  return { out: num(value), working: `${a} ${op1} ${b} = ${neg(first)}, then ${op2} ${c} = ${showQ(value)}` };
+}
 
 export const orderOfOperations: Family = {
   id: 'order-ops',
@@ -115,13 +163,18 @@ export const orderOfOperations: Family = {
   },
   correct(p) {
     const [a, b, c, d] = [n(p, 'a'), n(p, 'b'), n(p, 'c'), n(p, 'd')];
-    switch (p.tpl as OrderTpl) {
-      case 'add-mul': return num(q(a + b * c));
-      case 'sub-mul': return num(q(a - b * c));
-      case 'add-div': return num(add(q(a), q(b, c)));
-      case 'sub-div': return num(add(q(a), q(-b, c)));
-      case 'mul-add-mul': return num(q(a * b + c * d));
+    if (p.tpl === 'mul-add-mul') return num(q(a * b + c * d));
+    const [op1, op2] = OPS[p.tpl as Exclude<OrderTpl, 'mul-add-mul'>];
+    return num(q(calc(a, op1, calc(b, op2, c))));
+  },
+  solve(p) {
+    const [a, b, c, d] = [n(p, 'a'), n(p, 'b'), n(p, 'c'), n(p, 'd')];
+    if (p.tpl === 'mul-add-mul') {
+      return [`× first, both of them: ${a} × ${b} = ${a * b} and ${c} × ${d} = ${c * d}`, `Then +: ${a * b} + ${c * d} = ${a * b + c * d}`];
     }
+    const [op1, op2] = OPS[p.tpl as Exclude<OrderTpl, 'mul-add-mul'>];
+    const inner = calc(b, op2, c);
+    return [`${op2} goes first: ${b} ${op2} ${c} = ${inner}`, `Then ${op1}: ${a} ${op1} ${inner} = ${calc(a, op1, inner)}`];
   },
   rules: [
     {
@@ -130,16 +183,9 @@ export const orderOfOperations: Family = {
       plain: 'You calculate from left to right, like reading, instead of doing × and ÷ first.',
       code: '((a op1 b) op2 c)',
       prevalence: 0.8,
-      apply(p) {
-        const [a, b, c, d] = [n(p, 'a'), n(p, 'b'), n(p, 'c'), n(p, 'd')];
-        switch (p.tpl as OrderTpl) {
-          case 'add-mul': return num(q((a + b) * c));
-          case 'sub-mul': return num(q((a - b) * c));
-          case 'add-div': return num(q(a + b, c));
-          case 'sub-div': return num(q(a - b, c));
-          case 'mul-add-mul': return num(q((a * b + c) * d));
-        }
-      },
+      apply: (p) => leftToRight(p).out,
+      working: (p) => leftToRight(p).working,
+      fix: '× and ÷ always go before + and −, wherever they are in the line.',
     },
     {
       id: 'order-ops/addition-first',
@@ -148,15 +194,15 @@ export const orderOfOperations: Family = {
       code: 'a * (b + c) * d',
       prevalence: 0.2,
       apply(p) {
-        const [a, b, c, d] = [n(p, 'a'), n(p, 'b'), n(p, 'c'), n(p, 'd')];
-        switch (p.tpl as OrderTpl) {
-          case 'add-mul': return num(q((a + b) * c));
-          case 'sub-mul': return num(q((a - b) * c));
-          case 'add-div': return num(q(a + b, c));
-          case 'sub-div': return num(q(a - b, c));
-          case 'mul-add-mul': return num(q(a * (b + c) * d));
-        }
+        if (p.tpl !== 'mul-add-mul') return leftToRight(p).out;
+        return num(q(n(p, 'a') * (n(p, 'b') + n(p, 'c')) * n(p, 'd')));
       },
+      working(p) {
+        if (p.tpl !== 'mul-add-mul') return leftToRight(p).working;
+        const [a, b, c, d] = [n(p, 'a'), n(p, 'b'), n(p, 'c'), n(p, 'd')];
+        return `${b} + ${c} = ${b + c} first, then ${a} × ${b + c} × ${d} = ${a * (b + c) * d}`;
+      },
+      fix: '+ and − wait until every × and ÷ is done.',
     },
   ],
 };
@@ -176,6 +222,12 @@ export const negativeSquares: Family = {
       : { family: 'neg-sq', tpl: 'paren', prompt: `(−${a})²`, data: { a } };
   },
   correct: (p) => num(q(p.tpl === 'neg' ? -(n(p, 'a') ** 2) : n(p, 'a') ** 2)),
+  solve(p) {
+    const a = n(p, 'a');
+    return p.tpl === 'neg'
+      ? [`No brackets: the square belongs only to the ${a}. ${a}² = ${a * a}`, `The minus is put in front afterwards: −${a * a}`]
+      : [`Brackets: the minus is squared too. (−${a}) × (−${a})`, `Minus times minus is plus: ${a * a}`];
+  },
   rules: [
     {
       id: 'neg-sq/minus-inside',
@@ -184,6 +236,8 @@ export const negativeSquares: Family = {
       code: '-a² → (-a)²',
       prevalence: 0.55,
       apply: (p) => (p.tpl === 'neg' ? num(q(n(p, 'a') ** 2)) : null),
+      working: (p) => `(−${n(p, 'a')}) × (−${n(p, 'a')}) = ${n(p, 'a') ** 2}`,
+      fix: 'Without brackets the square belongs only to the number. −3² means −(3²), which is −9.',
     },
     {
       id: 'neg-sq/always-negative',
@@ -192,6 +246,8 @@ export const negativeSquares: Family = {
       code: '(-a)² → -(a²)',
       prevalence: 0.25,
       apply: (p) => (p.tpl === 'paren' ? num(q(-(n(p, 'a') ** 2))) : null),
+      working: (p) => `${n(p, 'a')} × ${n(p, 'a')} = ${n(p, 'a') ** 2}, and the minus stays: −${n(p, 'a') ** 2}`,
+      fix: 'Brackets mean the minus is squared as well. (−3) × (−3) is positive: 9.',
     },
     {
       id: 'neg-sq/double',
@@ -200,6 +256,8 @@ export const negativeSquares: Family = {
       code: '-(a * 2)',
       prevalence: 0.2,
       apply: (p) => num(q(-2 * n(p, 'a'))),
+      working: (p) => `${n(p, 'a')} × 2 = ${2 * n(p, 'a')}, with the minus: −${2 * n(p, 'a')}`,
+      fix: 'Squaring means multiplying the number by itself, not by 2.',
     },
   ],
 };
@@ -223,6 +281,11 @@ export const basicPowers: Family = {
     return { family: 'pow-basic', tpl: 'pow', prompt: `${a}${sup(e)}`, data: { a, e } };
   },
   correct: (p) => num(q(n(p, 'a') ** n(p, 'e'))),
+  solve(p) {
+    const [a, e] = [n(p, 'a'), n(p, 'e')];
+    if (p.tpl === 'zero') return [`Each step down divides by ${a}: ${a}² = ${a * a}, ${a}¹ = ${a}`, `One more step: ${a}⁰ = ${a} ÷ ${a} = 1`];
+    return [`The exponent says how many times ${a} is multiplied by itself: ${Array(e).fill(a).join(' × ')}`, `= ${a ** e}`];
+  },
   rules: [
     {
       id: 'pow-basic/times-exponent',
@@ -231,6 +294,8 @@ export const basicPowers: Family = {
       code: 'a * e',
       prevalence: 0.5,
       apply: (p) => num(q(n(p, 'a') * n(p, 'e'))),
+      working: (p) => `${n(p, 'a')} × ${n(p, 'e')} = ${n(p, 'a') * n(p, 'e')}`,
+      fix: 'The exponent is not a factor. It says how many times to multiply the base by itself.',
     },
     {
       id: 'pow-basic/zero-is-zero',
@@ -239,6 +304,8 @@ export const basicPowers: Family = {
       code: 'a⁰ → 0',
       prevalence: 0.3,
       apply: (p) => (p.tpl === 'zero' ? num(q(0)) : null),
+      working: (p) => `power of 0, so ${n(p, 'a')}${sup(0)} = 0`,
+      fix: 'A power of 0 gives 1, not 0. Each step down divides by the base: 7² = 49, 7¹ = 7, 7⁰ = 1.',
     },
     {
       id: 'pow-basic/zero-is-base',
@@ -247,6 +314,8 @@ export const basicPowers: Family = {
       code: 'a⁰ → a',
       prevalence: 0.2,
       apply: (p) => (p.tpl === 'zero' ? num(q(n(p, 'a'))) : null),
+      working: (p) => `power of 0 changes nothing, so ${n(p, 'a')}${sup(0)} = ${n(p, 'a')}`,
+      fix: 'The number itself is the power of 1. One step lower, the power of 0, is the number divided by itself: 1.',
     },
   ],
 };
@@ -266,6 +335,7 @@ export const subtractNegative: Family = {
     return { family: 'int-sub-neg', tpl: 'sub-neg', prompt: `${a} − (−${b})`, data: { a, b } };
   },
   correct: (p) => num(q(n(p, 'a') + n(p, 'b'))),
+  solve: (p) => [`Taking away a negative is the same as adding: ${n(p, 'a')} − (−${n(p, 'b')}) = ${n(p, 'a')} + ${n(p, 'b')}`, `= ${n(p, 'a') + n(p, 'b')}`],
   rules: [
     {
       id: 'int-sub-neg/ignore-double-minus',
@@ -274,6 +344,8 @@ export const subtractNegative: Family = {
       code: 'a - b',
       prevalence: 0.7,
       apply: (p) => num(q(n(p, 'a') - n(p, 'b'))),
+      working: (p) => `${n(p, 'a')} − ${n(p, 'b')} = ${neg(n(p, 'a') - n(p, 'b'))}`,
+      fix: 'Two minus signs next to each other turn into a plus.',
     },
     {
       id: 'int-sub-neg/all-negative',
@@ -282,6 +354,8 @@ export const subtractNegative: Family = {
       code: '-(a + b)',
       prevalence: 0.3,
       apply: (p) => num(q(-(n(p, 'a') + n(p, 'b')))),
+      working: (p) => `${n(p, 'a')} + ${n(p, 'b')} = ${n(p, 'a') + n(p, 'b')}, two minus signs so −${n(p, 'a') + n(p, 'b')}`,
+      fix: 'The two minus signs cancel each other out. They do not make the result negative.',
     },
   ],
 };
@@ -301,6 +375,12 @@ export const multiplyNegatives: Family = {
       : { family: 'int-mult', tpl: 'neg-pos', prompt: `(−${a}) × ${b}`, data: { a, b } };
   },
   correct: (p) => num(q(p.tpl === 'neg-neg' ? n(p, 'a') * n(p, 'b') : -n(p, 'a') * n(p, 'b'))),
+  solve(p) {
+    const product = n(p, 'a') * n(p, 'b');
+    return p.tpl === 'neg-neg'
+      ? [`Multiply the numbers: ${n(p, 'a')} × ${n(p, 'b')} = ${product}`, `Two negatives: the signs cancel, so ${product}`]
+      : [`Multiply the numbers: ${n(p, 'a')} × ${n(p, 'b')} = ${product}`, `One negative: the result is negative, so −${product}`];
+  },
   rules: [
     {
       id: 'int-mult/negatives-stay-negative',
@@ -309,6 +389,8 @@ export const multiplyNegatives: Family = {
       code: '(-a) * (-b) → -(a * b)',
       prevalence: 0.75,
       apply: (p) => (p.tpl === 'neg-neg' ? num(q(-n(p, 'a') * n(p, 'b'))) : null),
+      working: (p) => `${n(p, 'a')} × ${n(p, 'b')} = ${n(p, 'a') * n(p, 'b')}, both negative so −${n(p, 'a') * n(p, 'b')}`,
+      fix: 'Negative times negative is positive: the two minus signs cancel each other out.',
     },
     {
       id: 'int-mult/sign-forgetter',
@@ -317,11 +399,15 @@ export const multiplyNegatives: Family = {
       code: '(-a) * b → a * b',
       prevalence: 0.25,
       apply: (p) => (p.tpl === 'neg-pos' ? num(q(n(p, 'a') * n(p, 'b'))) : null),
+      working: (p) => `${n(p, 'a')} × ${n(p, 'b')} = ${n(p, 'a') * n(p, 'b')}`,
+      fix: 'One negative factor makes the whole result negative.',
     },
   ],
 };
 
-// ---------- One-step-and-a-half linear equations ----------
+// ---------- Two-step linear equations ----------
+
+const eq = (p: Problem) => ({ a: n(p, 'a'), b: n(p, 'b'), c: n(p, 'c'), plus: p.tpl === 'plus' });
 
 export const linearEquations: Family = {
   id: 'linear-eq',
@@ -339,8 +425,16 @@ export const linearEquations: Family = {
     return { family: 'linear-eq', tpl: 'minus', prompt: `${a}x − ${b} = ${a * x - b}`, data: { a, b, c: a * x - b } };
   },
   correct: (p) => {
-    const [a, b, c] = [n(p, 'a'), n(p, 'b'), n(p, 'c')];
-    return num(q(p.tpl === 'plus' ? c - b : c + b, a));
+    const { a, b, c, plus } = eq(p);
+    return num(q(plus ? c - b : c + b, a));
+  },
+  solve(p) {
+    const { a, b, c, plus } = eq(p);
+    const moved = plus ? c - b : c + b;
+    return [
+      `Move the ${plus ? '+' : '−'} ${b} across; its sign flips: ${a}x = ${c} ${plus ? '−' : '+'} ${b} = ${moved}`,
+      `${a}x means ${a} times x, so divide by ${a}: x = ${moved} ÷ ${a} = ${showQ(q(moved, a))}`,
+    ];
   },
   rules: [
     {
@@ -350,9 +444,15 @@ export const linearEquations: Family = {
       code: '(c + b) / a',
       prevalence: 0.45,
       apply: (p) => {
-        const [a, b, c] = [n(p, 'a'), n(p, 'b'), n(p, 'c')];
-        return num(q(p.tpl === 'plus' ? c + b : c - b, a));
+        const { a, b, c, plus } = eq(p);
+        return num(q(plus ? c + b : c - b, a));
       },
+      working: (p) => {
+        const { a, b, c, plus } = eq(p);
+        const moved = plus ? c + b : c - b;
+        return `${a}x = ${c} ${plus ? '+' : '−'} ${b} = ${moved}, so x = ${moved} ÷ ${a} = ${showQ(q(moved, a))}`;
+      },
+      fix: 'When a number crosses the equals sign, its sign flips: + becomes −, and − becomes +.',
     },
     {
       id: 'linear-eq/subtract-coefficient',
@@ -361,20 +461,31 @@ export const linearEquations: Family = {
       code: '(c - b) - a',
       prevalence: 0.3,
       apply: (p) => {
-        const [a, b, c] = [n(p, 'a'), n(p, 'b'), n(p, 'c')];
-        return num(q((p.tpl === 'plus' ? c - b : c + b) - a));
+        const { a, b, c, plus } = eq(p);
+        return num(q((plus ? c - b : c + b) - a));
       },
+      working: (p) => {
+        const { a, b, c, plus } = eq(p);
+        const moved = plus ? c - b : c + b;
+        return `${a}x = ${moved}, so x = ${moved} − ${a} = ${neg(moved - a)}`;
+      },
+      fix: 'A number stuck to x is multiplying it. You undo a multiplication by dividing, not by subtracting.',
     },
     {
       id: 'linear-eq/divide-one-term',
       name: 'Half divider',
-      plain: 'You divide only one number by the coefficient, not the whole side.',
+      plain: 'You divide only one number by the number next to x, not the whole side.',
       code: 'c / a - b',
       prevalence: 0.25,
       apply: (p) => {
-        const [a, b, c] = [n(p, 'a'), n(p, 'b'), n(p, 'c')];
-        return num(p.tpl === 'plus' ? add(q(c, a), q(-b)) : add(q(c, a), q(b)));
+        const { a, b, c, plus } = eq(p);
+        return num(add(q(c, a), q(plus ? -b : b)));
       },
+      working: (p) => {
+        const { a, b, c, plus } = eq(p);
+        return `x = ${c} ÷ ${a} ${plus ? '−' : '+'} ${b} = ${showQ(add(q(c, a), q(plus ? -b : b)))}`;
+      },
+      fix: 'First move the loose number across. Only then divide, and divide everything on that side.',
     },
   ],
 };

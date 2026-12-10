@@ -3,7 +3,9 @@ import { int, pick, type Rng } from '../engine/rng';
 import type { Family, Out, Problem } from '../engine/types';
 
 const num = (value: Q): Out => ({ key: keyOf(value), show: showQ(value, true) });
+const dec = (value: Q): string => showQ(value, true);
 const n = (p: Problem, name: string): number => p.data[name] as number;
+const s = (p: Problem, name: string): string => p.data[name] as string;
 
 // ---------- Converting area units ----------
 // `linear` is how many small units fit in one big unit along a line (1 m = 100 cm → 100).
@@ -16,6 +18,7 @@ const AREA_PAIRS: Array<[from: string, to: string, linear: number]> = [
   ['km²', 'm²', 1000],
   ['dm²', 'mm²', 100],
 ];
+const plainUnit = (unit: string): string => unit.replace('²', '');
 
 export const areaUnits: Family = {
   id: 'area-units',
@@ -29,6 +32,13 @@ export const areaUnits: Family = {
     return { family: 'area-units', tpl: 'big-to-small', prompt: `${v} ${from} = ? ${to}`, data: { v, from, to, linear } };
   },
   correct: (p) => num(q(n(p, 'v') * n(p, 'linear') ** 2)),
+  solve(p) {
+    const [v, k] = [n(p, 'v'), n(p, 'linear')];
+    return [
+      `1 ${plainUnit(s(p, 'from'))} = ${k} ${plainUnit(s(p, 'to'))}, and an area has two sides: 1 ${s(p, 'from')} = ${k} × ${k} = ${k * k} ${s(p, 'to')}`,
+      `${v} × ${k * k} = ${v * k * k} ${s(p, 'to')}`,
+    ];
+  },
   rules: [
     {
       id: 'area-units/line-factor',
@@ -37,6 +47,8 @@ export const areaUnits: Family = {
       code: 'v * k',
       prevalence: 0.55,
       apply: (p) => num(q(n(p, 'v') * n(p, 'linear'))),
+      working: (p) => `${n(p, 'v')} × ${n(p, 'linear')} = ${n(p, 'v') * n(p, 'linear')}`,
+      fix: 'An area has two dimensions, so the length factor counts twice: once for each side.',
     },
     {
       id: 'area-units/double-factor',
@@ -45,6 +57,8 @@ export const areaUnits: Family = {
       code: 'v * (k * 2)',
       prevalence: 0.15,
       apply: (p) => num(q(n(p, 'v') * n(p, 'linear') * 2)),
+      working: (p) => `${n(p, 'v')} × (${n(p, 'linear')} × 2) = ${n(p, 'v') * n(p, 'linear') * 2}`,
+      fix: 'Squared means the factor times itself, not the factor times 2.',
     },
     {
       id: 'area-units/divide-instead',
@@ -53,6 +67,8 @@ export const areaUnits: Family = {
       code: 'v / k²',
       prevalence: 0.2,
       apply: (p) => num(q(n(p, 'v'), n(p, 'linear') ** 2)),
+      working: (p) => `${n(p, 'v')} ÷ ${n(p, 'linear') ** 2} = ${dec(q(n(p, 'v'), n(p, 'linear') ** 2))}`,
+      fix: 'Smaller units fit more times in the same space, so the number has to get bigger: multiply.',
     },
     {
       id: 'area-units/divide-line-factor',
@@ -61,6 +77,8 @@ export const areaUnits: Family = {
       code: 'v / k',
       prevalence: 0.1,
       apply: (p) => num(q(n(p, 'v'), n(p, 'linear'))),
+      working: (p) => `${n(p, 'v')} ÷ ${n(p, 'linear')} = ${dec(q(n(p, 'v'), n(p, 'linear')))}`,
+      fix: 'Going to a smaller unit you multiply, and for an area you multiply by the length factor twice.',
     },
   ],
 };
@@ -78,6 +96,11 @@ export const speedUnits: Family = {
     return { family: 'speed-units', tpl: 'kmh-to-ms', prompt: `${v} km/h = ? m/s`, data: { v } };
   },
   correct: (p) => num(q(n(p, 'v') * 5, 18)),
+  solve: (p) => [
+    '1 km = 1000 m and 1 h = 3600 s',
+    `${n(p, 'v')} × 1000 ÷ 3600, which is the same as ${n(p, 'v')} ÷ 3.6`,
+    `= ${dec(q(n(p, 'v') * 5, 18))} m/s`,
+  ],
   rules: [
     {
       id: 'speed-units/multiply-3-6',
@@ -86,6 +109,8 @@ export const speedUnits: Family = {
       code: 'v * 3.6',
       prevalence: 0.45,
       apply: (p) => num(q(n(p, 'v') * 18, 5)),
+      working: (p) => `${n(p, 'v')} × 3.6 = ${dec(q(n(p, 'v') * 18, 5))}`,
+      fix: 'A metre per second is faster than a kilometre per hour, so the number in m/s is smaller: divide by 3.6.',
     },
     {
       id: 'speed-units/only-metres',
@@ -94,6 +119,8 @@ export const speedUnits: Family = {
       code: 'v * 1000',
       prevalence: 0.2,
       apply: (p) => num(q(n(p, 'v') * 1000)),
+      working: (p) => `${n(p, 'v')} × 1000 = ${n(p, 'v') * 1000}`,
+      fix: 'Both units change. Kilometres become metres (× 1000) and hours become seconds (÷ 3600).',
     },
     {
       id: 'speed-units/hour-is-60',
@@ -102,6 +129,8 @@ export const speedUnits: Family = {
       code: 'v * 1000 / 60',
       prevalence: 0.25,
       apply: (p) => num(q(n(p, 'v') * 1000, 60)),
+      working: (p) => `${n(p, 'v')} × 1000 ÷ 60 = ${dec(q(n(p, 'v') * 1000, 60))}`,
+      fix: 'An hour is 60 minutes of 60 seconds each: 3600 seconds, not 60.',
     },
     {
       id: 'speed-units/only-time',
@@ -110,6 +139,8 @@ export const speedUnits: Family = {
       code: 'v / 60',
       prevalence: 0.1,
       apply: (p) => num(q(n(p, 'v'), 60)),
+      working: (p) => `${n(p, 'v')} ÷ 60 = ${dec(q(n(p, 'v'), 60))}`,
+      fix: 'Both units change. Kilometres become metres (× 1000) and hours become seconds (÷ 3600).',
     },
   ],
 };

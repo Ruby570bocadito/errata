@@ -137,6 +137,19 @@ describe('every family, on 300 generated problems', () => {
           if (out && out.key !== right.key) neverWrong.delete(rule.id);
         }
       }
+      // The worked solution ends on the right answer, and every bug can show its working.
+      const check = makeRng(7);
+      for (let i = 0; i < 100; i++) {
+        const p = family.generate(check);
+        const steps = family.solve(p);
+        expect(steps.length).toBeGreaterThan(0);
+        expect(steps.join(' ').replace(/−/g, '-')).toContain(family.correct(p).show);
+        for (const rule of family.rules) {
+          const out = rule.apply(p);
+          if (out) expect(rule.working(p).replace(/−/g, '-')).toContain(out.show);
+        }
+      }
+      for (const rule of family.rules) expect(rule.fix.length).toBeGreaterThan(20);
       // A rule that never produces a wrong answer would not be a bug at all.
       expect([...neverWrong]).toEqual([]);
       const ids = family.rules.map((r) => r.id);

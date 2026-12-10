@@ -39,6 +39,7 @@ export const irregularPast: Family = {
     return { family: 'eng-irregular-past', tpl: 'irregular', prompt: `${base} →`, data: { base, past } };
   },
   correct: (p) => word(s(p, 'past')),
+  solve: (p) => [`“${s(p, 'base')}” is irregular: it has its own past form and takes no -ed`, `${s(p, 'base')} → ${s(p, 'past')}`],
   rules: [
     {
       id: 'eng-irregular-past/add-ed',
@@ -47,6 +48,8 @@ export const irregularPast: Family = {
       code: 'verb + "ed"',
       prevalence: 0.65,
       apply: (p) => word(regularPast(s(p, 'base'))),
+      working: (p) => `${s(p, 'base')} + ed = ${regularPast(s(p, 'base'))}`,
+      fix: 'Irregular verbs do not take -ed. Each one has its own past form, and it has to be learned.',
     },
     {
       id: 'eng-irregular-past/no-change',
@@ -55,6 +58,8 @@ export const irregularPast: Family = {
       code: 'verb',
       prevalence: 0.2,
       apply: (p) => word(s(p, 'base')),
+      working: (p) => `${s(p, 'base')} stays ${s(p, 'base')}`,
+      fix: 'The past simple needs the past form of the verb, even when the sentence already says “yesterday”.',
     },
     {
       id: 'eng-irregular-past/double-past',
@@ -63,6 +68,8 @@ export const irregularPast: Family = {
       code: 'past + "ed"',
       prevalence: 0.15,
       apply: (p) => word(regularPast(s(p, 'past'))),
+      working: (p) => `${s(p, 'past')} + ed = ${regularPast(s(p, 'past'))}`,
+      fix: 'The irregular form is already the past. It needs nothing added.',
     },
   ],
 };
@@ -84,6 +91,12 @@ export const consonantDoubling: Family = {
     return { family: 'eng-doubling', tpl: doubles ? 'double' : 'single', prompt: `${base} →`, data: { base } };
   },
   correct: (p) => word(p.tpl === 'double' ? regularPast(s(p, 'base')) : `${s(p, 'base')}ed`),
+  solve(p) {
+    const base = s(p, 'base');
+    return p.tpl === 'double'
+      ? [`“${base}” is short and ends in one vowel + one consonant: the last letter doubles`, `${base} → ${regularPast(base)}`]
+      : [`“${base}” has two syllables and the stress is on the first: no doubling`, `${base} → ${base}ed`];
+  },
   rules: [
     {
       id: 'eng-doubling/never-double',
@@ -92,6 +105,8 @@ export const consonantDoubling: Family = {
       code: 'verb + "ed"',
       prevalence: 0.75,
       apply: (p) => (p.tpl === 'double' ? word(`${s(p, 'base')}ed`) : null),
+      working: (p) => `${s(p, 'base')} + ed = ${s(p, 'base')}ed`,
+      fix: 'Short verbs that end in one vowel + one consonant double that consonant before -ed.',
     },
     {
       id: 'eng-doubling/always-double',
@@ -100,6 +115,8 @@ export const consonantDoubling: Family = {
       code: 'verb + lastLetter + "ed"',
       prevalence: 0.25,
       apply: (p) => (p.tpl === 'single' ? word(`${s(p, 'base')}${s(p, 'base').at(-1)}ed`) : null),
+      working: (p) => `${s(p, 'base')} + ${s(p, 'base').at(-1)} + ed = ${s(p, 'base')}${s(p, 'base').at(-1)}ed`,
+      fix: 'The consonant only doubles when the last syllable carries the stress. In “open” it does not.',
     },
   ],
 };
@@ -121,6 +138,12 @@ export const yEndings: Family = {
     return { family: 'eng-y-past', tpl: consonant ? 'consonant-y' : 'vowel-y', prompt: `${base} →`, data: { base } };
   },
   correct: (p) => word(regularPast(s(p, 'base'))),
+  solve(p) {
+    const base = s(p, 'base');
+    return p.tpl === 'consonant-y'
+      ? [`A consonant comes before the y: the y turns into i, then -ed`, `${base} → ${regularPast(base)}`]
+      : [`A vowel comes before the y: the y stays, just add -ed`, `${base} → ${regularPast(base)}`];
+  },
   rules: [
     {
       id: 'eng-y-past/keep-y',
@@ -129,6 +152,8 @@ export const yEndings: Family = {
       code: 'verb + "ed"',
       prevalence: 0.7,
       apply: (p) => (p.tpl === 'consonant-y' ? word(`${s(p, 'base')}ed`) : null),
+      working: (p) => `${s(p, 'base')} + ed = ${s(p, 'base')}ed`,
+      fix: 'After a consonant, the y turns into i before -ed: study → studied.',
     },
     {
       id: 'eng-y-past/always-ied',
@@ -137,6 +162,8 @@ export const yEndings: Family = {
       code: 'verb.slice(0, -1) + "ied"',
       prevalence: 0.3,
       apply: (p) => (p.tpl === 'vowel-y' ? word(`${s(p, 'base').slice(0, -1)}ied`) : null),
+      working: (p) => `${s(p, 'base').slice(0, -1)} + ied = ${s(p, 'base').slice(0, -1)}ied`,
+      fix: 'After a vowel the y stays as it is: play → played.',
     },
   ],
 };
