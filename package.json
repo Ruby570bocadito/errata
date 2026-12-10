@@ -17,7 +17,10 @@
     "typecheck": "tsc --noEmit",
     "bench:unlisted": "tsx tools/bench-unlisted.ts",
     "i18n:extract": "tsx tools/extract-content.ts",
-    "quality:report": "tsx tools/quality-report.ts"
+    "quality:report": "tsx tools/quality-report.ts",
+    "size": "tsx tools/check-size.ts",
+    "secrets": "tsx tools/check-secrets.ts",
+    "icons": "tsx tools/make-icons.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

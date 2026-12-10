@@ -217,6 +217,13 @@ const en = {
   'think.title': 'Working out your rule',
   'think.tried': 'rules tried',
   'think.text': 'Each candidate is run on your {0} answers. Only a rule that reproduces every one of them survives. No AI, no network: a plain search on this device.',
+  'net.title': 'Requests to other servers since you opened Errata',
+  'net.own': 'Files of the app itself, loaded from this site: {0}',
+  'net.why': 'Counted by your browser, not by us. On the published site the browser also blocks any connection to another server.',
+  'seal.copy': 'Copy',
+  'seal.copied': 'Copied',
+  'seal.outside': 'Check it yourself, outside the app. This is the exact text that was sealed:',
+  'seal.command': 'On a computer (macOS, Linux, or Git Bash on Windows) this command gives its fingerprint. It has to match the one above.',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -411,6 +418,13 @@ const es: Record<UiKey, string> = {
   'think.title': 'Sacando tu regla',
   'think.tried': 'reglas probadas',
   'think.text': 'Cada candidata se ejecuta con tus {0} respuestas. Solo sobrevive la regla que las reproduce todas. Sin IA y sin red: una búsqueda normal en este dispositivo.',
+  'net.title': 'Peticiones a otros servidores desde que abriste Errata',
+  'net.own': 'Archivos de la propia app, cargados desde este sitio: {0}',
+  'net.why': 'Lo cuenta tu navegador, no nosotros. En la web publicada, además, el navegador bloquea cualquier conexión a otro servidor.',
+  'seal.copy': 'Copiar',
+  'seal.copied': 'Copiado',
+  'seal.outside': 'Compruébalo tú, fuera de la app. Este es el texto exacto que se selló:',
+  'seal.command': 'En un ordenador (macOS, Linux o Git Bash en Windows), este comando da su huella. Tiene que coincidir con la de arriba.',
 };
 
 const ui: Partial<Record<Lang, Record<UiKey, string>>> = { en, es };

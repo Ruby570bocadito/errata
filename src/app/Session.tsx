@@ -5,6 +5,7 @@ import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } fr
 import type { Family, Problem, Rule } from '../engine/types';
 import { tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
+import { CopyButton, sealCommand } from './Copy';
 import { Envelope } from './Envelope';
 import { Confetti, Erra, type ErraPose } from './Erra';
 import type { SkillStatus } from './storage';
@@ -337,13 +338,18 @@ function SealedAnswer({ turn }: { turn: Question }) {
 
 function VerifySeal({ turn }: { turn: Turn }) {
   const valid = verifySeal(turn.seal, turn.problem, turn.sealed);
+  const command = sealCommand(turn.seal.text);
   return (
     <details className="verify">
       <summary>{t('seal.why')}</summary>
       <p>{t('seal.explain')}</p>
-      <code dir="ltr">{pretty(turn.seal.text)}</code>
       <code dir="ltr">{turn.seal.hash}</code>
       <p className={valid ? 'tick' : ''}><strong>{t(valid ? 'seal.ok' : 'seal.bad')}</strong></p>
+      <p>{t('seal.outside')}</p>
+      <code dir="ltr">{turn.seal.text}</code>
+      <p>{t('seal.command')}</p>
+      <code dir="ltr">{command}</code>
+      <CopyButton text={command} />
     </details>
   );
 }

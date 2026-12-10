@@ -6,6 +6,7 @@ import { LANGS, deviceLang, langInfo, t, type UiKey } from '../i18n/ui';
 import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
 import { families, familyById, ruleById } from '../packs/index';
 import { Erra, Mark } from './Erra';
+import { useNetCount } from './net';
 import { Onboarding } from './Onboarding';
 import { PathScreen } from './Path';
 import { Ltr, Session, pretty } from './Session';
@@ -239,6 +240,8 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
           </div>
         </div>
 
+        <NetCard />
+
         <div className="card stack">
           <details className="verify"><summary>{t('settings.seal')}</summary><p>{t('settings.sealText')}</p></details>
           <details className="verify"><summary>{t('settings.privacy')}</summary><p>{t('settings.privacyText')}</p></details>
@@ -254,6 +257,21 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
         )}
       </main>
     </>
+  );
+}
+
+/** "Nothing leaves your device", as a number the browser counts. */
+function NetCard() {
+  const net = useNetCount();
+  return (
+    <div className="card net">
+      <div className={`net-count${net.other ? ' bad' : ''}`} aria-hidden="true">{net.other}</div>
+      <div className="stack-s">
+        <p className="field-label">{t('net.title')}: <span className="sr-only">{net.other}</span></p>
+        <p className="small muted">{t('net.own', net.own)}</p>
+        <p className="tiny muted">{t('net.why')}</p>
+      </div>
+    </div>
   );
 }
 

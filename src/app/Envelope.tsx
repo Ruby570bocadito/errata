@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { t } from '../i18n/ui';
+import { CopyButton } from './Copy';
 
 // The sealed prediction, as an object: an envelope closed with a wax seal. The seal carries the
 // first characters of the prediction's fingerprint (its SHA-256 hash), so the proof that Erra
@@ -95,6 +96,7 @@ export function Envelope({ state, hash, children, size = 'm', animate = true, ca
         <div className="env-hash">
           <span>{t('seal.fingerprint')}</span>
           <code dir="ltr">{hash}</code>
+          <CopyButton text={hash} />
         </div>
       )}
     </div>

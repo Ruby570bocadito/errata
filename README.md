@@ -28,8 +28,9 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
   question, runs each one on the answers already given and keeps the simplest that reproduces
   all of them. Then it has to pass a sealed prediction, like any other bug. "Fool Erra" in the
   app is this: invent a wrong rule and watch it being written as code.
-- `src/packs`: 34 bugs as executable rules, in 12 micro-skills of maths, science units and English.
-  Each bug can show its working, and each skill its right procedure.
+- `src/packs`: 82 bugs as executable rules, in 26 micro-skills of maths, science and English for
+  ages 12–15. Each bug can show its working, and each skill its right procedure.
+- `src/quality`: the gates every skill has to pass before it ships (see "How content is checked").
 - `tools/benchmark.ts`: simulated students with slips. Results are saved in `benchmarks/`.
 - `gate/`: a 16-question test page used to try the engine with volunteers. It stores nothing
   personal: an optional age band and what was typed, on the volunteer's own device.
@@ -39,18 +40,53 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
 ```
 npm install
 npm run dev       # the app, on http://localhost:5173
-npm test          # engine, session and rule tests
+npm test          # engine, session, rules, content gates and the second answer key
+npm run quality:report   # per skill: how often each bug applies, fails and differs from the others
 npm run bench     # simulated students
 npm run bench:unlisted   # rules that are not in the library
 npm run build
 ```
 
+## How content is checked
+
+A wrong "right answer" is the worst thing a learning tool can show, and the content here is
+written with AI agents. So no skill ships on its author's word:
+
+1. **Seven automatic checks on 1,000 generated exercises per skill** (`src/quality/invariants.test.ts`):
+   the exercises are sound, the worked solution ends at the right answer, each bug's working
+   ends at that bug's answer, each bug is really wrong, every pair of bugs can be told apart,
+   and the metadata is complete. The checks are themselves tested with skills broken on purpose.
+2. **A second answer key written apart** (`src/quality/oracle.ts`). Its author saw only what a
+   student sees (`quality/samples.json`: title, instruction and a few exercises, no answers) and
+   never this project's solutions. The two keys are compared on 1,000 exercises per skill.
+
+Today: 26 skills, 82 bugs, 26,000 exercises, 95 pairs of bugs, 0 issues, 0 disagreements
+(`benchmarks/content-quality.json`). Getting there took two rounds: the keys disagreed on
+"far" (further and farther are both right, so the word was removed) and on "red" (the second key
+was wrong, and its author fixed it).
+
+A bug whose source in the teaching literature we have not verified is marked `plausible` in the code.
+
 ## First numbers (simulated students, December 10, 2026)
 
-With 10% noise, after three answers the engine had sealed the exact wrong answer 84.5% of the
-time; always betting on the most common bug gets 66.5%. With 20% noise the engine is no better
-than that baseline (56.9% against 57.8%). These students follow rules from our own library, so
-this is an upper bound. Numbers with real people will be added here, whatever they are.
+26 skills, 1,500 simulated students per skill who follow one bug and slip now and then.
+After three answers, how often had the engine sealed the exact wrong answer that came next?
+
+| Slips | Errata | Always betting on the most common bug |
+|---|---|---|
+| 5% | 93.3% | 56.6% |
+| 10% | 83.6% | 54.7% |
+| 20% | 54.7% | 48.5% |
+
+- In three skills where one bug accounts for almost every mistake (multiplying negatives and two
+  English spelling skills), the simple baseline is a little better than the engine at 10% slips.
+- When a student's bug is left out of the library, the engine says "unsure" 62% of the time; when
+  it does seal, it is right 67% of the time.
+- A bug is announced to 1.1% of students who know the skill (10% slips).
+
+These students follow rules from our own library, so this is an upper bound. Numbers with real
+people will be added here, whatever they are. Results: `benchmarks/simulated-2026-12-10.json`
+(the first run, with 12 skills, is kept beside it).
 
 ## Rules that are not in the library (December 10, 2026)
 
@@ -65,6 +101,27 @@ worked out only if it then answers six unseen questions exactly like the invente
   the same as a formula the search can write, and it found it.
 
 The search uses at most four numbers from the question and one kind of exercise at a time.
+
+## Privacy and security
+
+Errata has no server, no accounts and no analytics. That is enforced and shown, not just said:
+
+- **The browser blocks any other server.** The site is served with a Content-Security-Policy whose
+  `default-src` is `'none'` and whose `connect-src` is `'self'` (`vercel.json`; `npm run preview`
+  serves the build with the same headers). No inline script, no third-party code, no CDN: the font
+  is in the repository.
+- **A counter in Settings** shows the requests made to other servers since the app was opened, as
+  counted by the browser's own Resource Timing list. It reads 0.
+- **The seal can be checked outside the app.** The fingerprint (SHA-256) of each prediction can be
+  copied before answering. Afterwards the app shows the exact sealed text and a one-line command
+  (`printf '%s' '…' | sha256sum`) that gives the same fingerprint on any computer. A test runs
+  that command in a real shell.
+- **It works with no connection** once opened: a small service worker keeps the app's own files.
+  Progress stays on the device; what is typed is never stored.
+- **Threat model in one line:** the only thing Errata reads from outside is what the student
+  types, and it is parsed as a number or a word, never run or sent.
+- Every push runs types, tests, a search for keys and tokens, `npm audit`, the build and a size
+  budget (first visit 164 KB compressed, budget 230 KB): `.github/workflows/ci.yml`.
 
 ## How AI was used
 
