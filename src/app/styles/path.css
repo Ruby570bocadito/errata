@@ -50,3 +50,16 @@
 .box { width: 52px; min-height: 48px; padding: 2px; text-align: center; font: 800 var(--t-22)/1.1 var(--font); color: var(--ink); background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r-s); }
 .box::placeholder { color: #C9C2B4; }
 .box.raised { width: 34px; min-height: 34px; font-size: var(--t-16); align-self: flex-start; }
+
+/* ---------- exam ---------- */
+.bring.exam-on { border-style: solid; background: var(--sun-soft); }
+.bring.exam-on .bring-mark { background: var(--sun); }
+.bring + .bring { margin-top: -4px; }
+.date, .paste { width: 100%; padding: 10px 12px; font: 700 var(--t-16)/1.4 var(--font); color: var(--ink); background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r-s); }
+.date { min-height: 50px; }
+.paste { resize: vertical; min-height: 104px; }
+.paste::placeholder { color: #8E877A; font-weight: 400; }
+.exam-head { display: flex; flex-direction: column; gap: 8px; background: var(--sun); }
+.exam-head .eyebrow { color: var(--ink); opacity: .75; }
+.watch { display: flex; gap: 12px; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); }
+.watch:first-of-type { border-top: 0; padding-top: 0; }

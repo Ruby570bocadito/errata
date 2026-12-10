@@ -7,6 +7,7 @@ import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
 import { families, familyById, ruleById } from '../packs/index';
 import { BugFace, Erra, Mark } from './Erra';
 import { useNetCount } from './net';
+import { ExamScreen, examPlanOf } from './Exam';
 import { Mistake } from './Mistake';
 import { Onboarding } from './Onboarding';
 import { PathScreen } from './Path';
@@ -14,12 +15,15 @@ import { Ltr, Session, pretty } from './Session';
 import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings } from './storage';
 
 type Tab = 'path' | 'bugs' | 'fool';
+/** Where a visit goes back to when it ends: home, or the exam it was part of. */
+type From = 'tabs' | 'exam';
 type View =
   | { name: 'tabs' }
   | { name: 'settings' }
   | { name: 'intro' }
   | { name: 'mistake' }
-  | { name: 'session'; familyId: string; visit: number; fool: boolean; brought?: { problem: Problem; raw: string } };
+  | { name: 'exam' }
+  | { name: 'session'; familyId: string; visit: number; fool: boolean; from?: From; brought?: { problem: Problem; raw: string } };
 
 const STAGE_IDS: StageId[] = ['primary', 'secondary', 'upper'];
 const TEXT_SCALE = { 1: 1, 2: 1.15, 3: 1.3 } as const;
@@ -28,7 +32,8 @@ const today = (): string => new Date().toISOString().slice(0, 10);
 export function App() {
   const [progress, setProgress] = useState<Progress>(() => loadProgress(deviceLang()));
   const [tab, setTab] = useState<Tab>('path');
-  const [view, setView] = useState<View>({ name: 'tabs' });
+  // On the morning of an exam the app opens on what will try to catch you.
+  const [view, setView] = useState<View>(() => (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));
   const { settings } = progress;
 
   // Set before anything is drawn, so every phrase of this render comes out in the right language.
@@ -75,10 +80,20 @@ export function App() {
         family={family}
         fool={view.fool}
         brought={view.brought}
-        onExit={() => setView({ name: 'tabs' })}
+        onExit={() => setView(view.from === 'exam' ? { name: 'exam' } : { name: 'tabs' })}
         // Going again is a fresh visit: the mistake from class has already been looked at.
         onRestart={() => setView({ ...view, brought: undefined, visit: view.visit + 1 })}
         onResult={(status, bugId) => update((p) => ({ ...p, skills: { ...p.skills, [family.id]: { status, bugId, day: today() } } }))}
+      />
+    );
+  } else if (view.name === 'exam') {
+    screen = (
+      <ExamScreen
+        progress={progress}
+        onSave={(exam) => update((p) => ({ ...p, exam }))}
+        onOpen={(familyId) => setView({ name: 'session', familyId, visit: 0, fool: false, from: 'exam' })}
+        onMistake={() => setView({ name: 'mistake' })}
+        onExit={() => setView({ name: 'tabs' })}
       />
     );
   } else if (view.name === 'mistake') {
@@ -111,7 +126,7 @@ export function App() {
           <div className="spacer" />
           <button className="icon-btn" onClick={() => setView({ name: 'settings' })} aria-label={t('nav.settings')}><Gear /></button>
         </header>
-        {tab === 'path' && <PathScreen progress={progress} onOpen={openSkill} onStage={(stage) => setSettings({ stage })} onFool={() => setTab('fool')} onMistake={() => setView({ name: 'mistake' })} />}
+        {tab === 'path' && <PathScreen progress={progress} onOpen={openSkill} onStage={(stage) => setSettings({ stage })} onFool={() => setTab('fool')} onMistake={() => setView({ name: 'mistake' })} onExam={() => setView({ name: 'exam' })} />}
         {tab === 'bugs' && <BugsScreen progress={progress} onOpen={openSkill} onPath={() => setTab('path')} />}
         {tab === 'fool' && <FoolScreen onOpen={(id) => openSkill(id, true)} />}
         <nav className="tabbar" aria-label="Errata">

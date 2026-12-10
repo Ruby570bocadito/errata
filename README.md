@@ -34,6 +34,15 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
   safe. One mistake gives suspects, never a verdict; the visit then starts from that mistake and
   has to pass a sealed prediction like any other. Exercises typed at random are compared with the
   second answer key in every shape of every skill (`src/quality/entry.test.ts`).
+- `src/engine/exam.ts` and `src/packs/topics.ts`: exam mode. The student pastes what the teacher
+  said is on the exam (a chat message, a syllabus, a sheet of exercises). Word lists and exercise
+  patterns, on the device and with no AI, say which skills are in it and show the piece of text
+  that gave each one away; a list of topics Errata does not have lets it say "these I can't help
+  with yet" instead of keeping quiet. Then a short plan (a few stops a day, or twenty minutes the
+  night before) and, on the day, the bugs to watch. The pasted text is never stored.
+  On 15 exam texts written for the purpose, 5 of them never used to adjust the reader, it finds
+  every expected skill and no other (`src/quality/exam.test.ts`). They are our own texts, not
+  real students' messages: that test is still to come.
 - `src/packs`: 82 bugs as executable rules, in 26 micro-skills of maths, science and English for
   ages 12–15. Each bug can show its working, and each skill its right procedure.
 - `src/quality`: the gates every skill has to pass before it ships (see "How content is checked").

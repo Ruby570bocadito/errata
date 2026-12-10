@@ -42,10 +42,13 @@ describe('what is stored on the device', () => {
   });
 
   it('reads its own format back and starts clean from anything else', () => {
-    const stored = { v: 2, onboarded: true, bet: 'fell', settings: { lang: 'en', stage: 'secondary', calm: false, textSize: 1 }, skills: {} };
+    const stored = { v: 2, onboarded: true, bet: 'fell', settings: { lang: 'en', stage: 'secondary', calm: false, textSize: 1 }, skills: {}, exam: { date: '2026-12-18', skills: ['frac-add'], uncovered: ['Probability'] } };
     expect(migrate(stored, 'en')).toEqual(stored);
     expect(migrate(null, 'es').onboarded).toBe(false);
     expect(migrate({ v: 99 }, 'es').settings.lang).toBe('es');
     expect(migrate('nonsense', 'en').skills).toEqual({});
+    // What came before exams existed has none, and a broken one is dropped.
+    expect(migrate({ v: 2, onboarded: true }, 'en').exam).toBe(null);
+    expect(migrate({ v: 2, exam: { date: 'friday', skills: [] } }, 'en').exam).toBe(null);
   });
 });

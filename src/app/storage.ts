@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/tr';
+import type { Exam } from '../engine/exam';
 import type { StageId } from '../packs/curriculum';
 
 // What Errata remembers, and where: only on this device, with no account.
@@ -34,20 +35,23 @@ export interface Progress {
   bet: BetOutcome | null;
   settings: Settings;
   skills: Record<string, SkillRecord>;
+  /** The exam being prepared, if there is one: its day and what is on it, never the pasted text. */
+  exam: Exam | null;
 }
 
 // The key keeps its first name so that nobody loses their progress when the format grows.
 const KEY = 'errata-progress-v1';
 
 export function emptyProgress(lang: Lang): Progress {
-  return { v: 2, onboarded: false, bet: null, settings: { lang, stage: 'secondary', calm: false, textSize: 1 }, skills: {} };
+  return { v: 2, onboarded: false, bet: null, settings: { lang, stage: 'secondary', calm: false, textSize: 1 }, skills: {}, exam: null };
 }
 
 /** Reads what is stored, whatever version wrote it. Exported for the tests. */
 export function migrate(stored: unknown, lang: Lang): Progress {
   const fresh = emptyProgress(lang);
   if (!stored || typeof stored !== 'object') return fresh;
-  const parsed = stored as { v?: number; onboarded?: boolean; bet?: BetOutcome | null; settings?: Partial<Settings>; skills?: Record<string, SkillRecord> };
+  const parsed = stored as { v?: number; onboarded?: boolean; bet?: BetOutcome | null; settings?: Partial<Settings>; skills?: Record<string, SkillRecord>; exam?: Exam | null };
+  const exam = parsed.exam && /^\d{4}-\d{2}-\d{2}$/.test(parsed.exam.date ?? '') && Array.isArray(parsed.exam.skills) ? parsed.exam : null;
   if (parsed.v !== 1 && parsed.v !== 2) return fresh;
   return {
     v: 2,
@@ -56,6 +60,7 @@ export function migrate(stored: unknown, lang: Lang): Progress {
     bet: parsed.v === 2 ? parsed.bet ?? null : null,
     settings: { ...fresh.settings, ...parsed.settings },
     skills: parsed.skills ?? {},
+    exam: exam ? { date: exam.date, skills: exam.skills, uncovered: Array.isArray(exam.uncovered) ? exam.uncovered : [] } : null,
   };
 }
 

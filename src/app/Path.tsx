@@ -6,6 +6,7 @@ import { STAGES, stageById, stageSkills, type StageId } from '../packs/curriculu
 import { familyById, ruleById } from '../packs/index';
 import { betFamily } from './bet';
 import { Envelope } from './Envelope';
+import { examPlanOf, leftText } from './Exam';
 import { Erra } from './Erra';
 import type { Progress, SkillStatus } from './storage';
 
@@ -26,9 +27,10 @@ interface Props {
   onStage: (stage: StageId) => void;
   onFool: () => void;
   onMistake: () => void;
+  onExam: () => void;
 }
 
-export function PathScreen({ progress, onOpen, onStage, onFool, onMistake }: Props) {
+export function PathScreen({ progress, onOpen, onStage, onFool, onMistake, onExam }: Props) {
   const [picking, setPicking] = useState(false);
   const stage = stageById(progress.settings.stage);
   const skills = stageSkills(stage.id);
@@ -38,7 +40,10 @@ export function PathScreen({ progress, onOpen, onStage, onFool, onMistake }: Pro
   const visited = skills.filter((f) => statusOf(f) !== 'new').length;
   // The bug of the opening bet is the natural first stop for whoever fell for it.
   const fromBet = progress.bet === 'fell' && visited === 0 ? skills.find((f) => f.id === betFamily().id) : undefined;
-  const next = alive ?? fromBet ?? skills.find((f) => statusOf(f) === 'new') ?? skills.find((f) => statusOf(f) === 'unsure') ?? null;
+  // With an exam coming, today's stop is the exam's.
+  const plan = examPlanOf(progress);
+  const forExam = plan && plan.daysLeft >= 0 ? skills.find((f) => f.id === plan.today[0]) : undefined;
+  const next = forExam ?? alive ?? fromBet ?? skills.find((f) => statusOf(f) === 'new') ?? skills.find((f) => statusOf(f) === 'unsure') ?? null;
 
   const hello: UiKey = skills.length === 0 ? 'path.empty' : alive ? 'path.hello.alive' : !next ? 'path.hello.done' : visited ? 'path.hello.back' : 'path.hello.first';
   const aliveBug = alive ? ruleById(progress.skills[alive.id]?.bugId ?? '') : undefined;
@@ -56,16 +61,26 @@ export function PathScreen({ progress, onOpen, onStage, onFool, onMistake }: Pro
           <section className="today rise" aria-label={t('today.title')}>
             <div className="today-text">
               <span className="eyebrow">{t('today.title')}</span>
-              <h1 className="today-title">{alive ? t('today.patch', aliveBug ? tx(aliveBug.name) : tx(alive.title)) : next === fromBet ? t('today.first') : tx(next.title)}</h1>
-              <p className="small">{alive ? tx(alive.title) : next === fromBet ? tx(next.title) : t('today.new')} · {t('today.minutes')}</p>
+              <h1 className="today-title">{next === alive ? t('today.patch', aliveBug ? tx(aliveBug.name) : tx(next.title)) : next === fromBet ? t('today.first') : tx(next.title)}</h1>
+              <p className="small">{next === alive || next === fromBet ? tx(next.title) : t('today.new')} · {t('today.minutes')}</p>
             </div>
             <div className="today-envelope" aria-hidden="true"><Envelope state="sealed" size="s" animate={false} caption={false} /></div>
-            <button className="btn primary" onClick={() => onOpen(next.id)}>{t(alive ? 'bugs.patch' : 'today.start')}</button>
+            <button className="btn primary" onClick={() => onOpen(next.id)}>{t(next === alive ? 'bugs.patch' : 'today.start')}</button>
           </section>
         )}
         {!next && skills.length > 0 && <button className="btn primary" onClick={onFool}>{t('today.fool')}</button>}
         {skills.length === 0 && stage.id !== 'secondary' && <button className="btn primary" onClick={() => onStage('secondary')}>{t('path.emptyGo')}</button>}
 
+        {skills.length > 0 && (
+          <button className={`bring${plan ? ' exam-on' : ''}`} onClick={onExam}>
+            <span className="bring-mark" aria-hidden="true">{plan ? (plan.daysLeft >= 0 ? plan.daysLeft : '✓') : '!'}</span>
+            <span className="grow">
+              <strong>{plan ? t('exam.strip', leftText(plan.daysLeft).toLowerCase()) : t('exam.cardTitle')}</strong>
+              <span className="small">{plan && progress.exam ? t('exam.progress', progress.exam.skills.filter((id) => progress.skills[id]).length, progress.exam.skills.length) : t('exam.cardText')}</span>
+            </span>
+            <span className="arrow" aria-hidden="true">›</span>
+          </button>
+        )}
         {skills.length > 0 && (
           <button className="bring" onClick={onMistake}>
             <span className="bring-mark" aria-hidden="true">?</span>
