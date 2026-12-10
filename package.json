@@ -16,7 +16,8 @@
     "gate:report": "tsx tools/gate-report.ts",
     "typecheck": "tsc --noEmit",
     "bench:unlisted": "tsx tools/bench-unlisted.ts",
-    "i18n:extract": "tsx tools/extract-content.ts"
+    "i18n:extract": "tsx tools/extract-content.ts",
+    "quality:report": "tsx tools/quality-report.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

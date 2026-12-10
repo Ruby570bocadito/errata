@@ -1,0 +1,262 @@
+[
+  {
+    "id": "frac-add",
+    "title": "Adding fractions",
+    "instruction": "Add the fractions.",
+    "answerKind": "number",
+    "prompts": [
+      "3/10 + 1/2",
+      "2/4 + 1/6",
+      "8/12 + 2/10",
+      "2/6 + 2/10",
+      "3/6 + 1/2",
+      "2/4 + 4/8",
+      "1/2 + 2/3",
+      "6/8 + 3/4",
+      "3/5 + 7/10",
+      "3/4 + 2/3",
+      "1/10 + 9/12",
+      "2/6 + 2/12",
+      "7/12 + 1/2",
+      "5/6 + 1/4"
+    ]
+  },
+  {
+    "id": "order-ops",
+    "title": "Order of operations",
+    "instruction": "Work out the result.",
+    "answerKind": "number",
+    "prompts": [
+      "15 − 5 ÷ 5",
+      "18 − 3 × 4",
+      "9 + 6 × 5",
+      "6 + 5 × 5",
+      "9 − 2 × 4",
+      "8 + 20 ÷ 4",
+      "10 − 4 × 2",
+      "4 × 4 + 3 × 4",
+      "21 − 12 ÷ 3",
+      "15 − 3 ÷ 3",
+      "20 + 10 ÷ 5",
+      "20 − 16 ÷ 4",
+      "9 + 6 × 6",
+      "6 + 5 × 4"
+    ]
+  },
+  {
+    "id": "neg-sq",
+    "title": "Squares and minus signs",
+    "instruction": "Work out the result.",
+    "answerKind": "number",
+    "prompts": [
+      "(−8)²",
+      "−2²",
+      "−4²",
+      "(−6)²",
+      "(−3)²",
+      "−3²",
+      "−6²",
+      "−5²",
+      "(−4)²",
+      "−8²",
+      "−7²",
+      "(−7)²",
+      "(−5)²",
+      "−9²"
+    ]
+  },
+  {
+    "id": "pow-basic",
+    "title": "Powers",
+    "instruction": "Work out the result.",
+    "answerKind": "number",
+    "prompts": [
+      "5²",
+      "4⁰",
+      "4³",
+      "9⁰",
+      "4²",
+      "4⁴",
+      "2³",
+      "5⁰",
+      "3³",
+      "8⁰",
+      "2⁴",
+      "5⁴",
+      "5³",
+      "2⁰"
+    ]
+  },
+  {
+    "id": "int-sub-neg",
+    "title": "Subtracting a negative number",
+    "instruction": "Work out the result.",
+    "answerKind": "number",
+    "prompts": [
+      "7 − (−8)",
+      "2 − (−3)",
+      "4 − (−5)",
+      "6 − (−7)",
+      "2 − (−8)",
+      "8 − (−7)",
+      "2 − (−5)",
+      "4 − (−2)",
+      "6 − (−1)",
+      "5 − (−6)",
+      "3 − (−6)",
+      "1 − (−2)",
+      "8 − (−5)",
+      "6 − (−3)"
+    ]
+  },
+  {
+    "id": "int-mult",
+    "title": "Multiplying negative numbers",
+    "instruction": "Work out the result.",
+    "answerKind": "number",
+    "prompts": [
+      "(−8) × (−8)",
+      "(−4) × (−4)",
+      "(−6) × (−6)",
+      "(−9) × 8",
+      "(−3) × 6",
+      "(−8) × (−4)",
+      "(−6) × (−2)",
+      "(−6) × 4",
+      "(−4) × (−6)",
+      "(−3) × (−8)",
+      "(−7) × 4",
+      "(−7) × 5",
+      "(−7) × (−7)",
+      "(−3) × (−9)"
+    ]
+  },
+  {
+    "id": "linear-eq",
+    "title": "Solving equations",
+    "instruction": "Find x.",
+    "answerKind": "number",
+    "prompts": [
+      "5x + 2 = 42",
+      "3x − 7 = 5",
+      "2x − 11 = 7",
+      "2x − 8 = 4",
+      "3x + 8 = 17",
+      "4x − 4 = 20",
+      "3x + 1 = 19",
+      "6x + 8 = 44",
+      "5x − 6 = 29",
+      "5x + 4 = 39",
+      "6x − 10 = 26",
+      "2x − 7 = 9",
+      "3x + 11 = 20",
+      "6x − 7 = 5"
+    ]
+  },
+  {
+    "id": "area-units",
+    "title": "Converting area units",
+    "instruction": "Convert the area.",
+    "answerKind": "number",
+    "prompts": [
+      "8 km² = ? m²",
+      "4 m² = ? cm²",
+      "4 m² = ? dm²",
+      "6 dm² = ? cm²",
+      "9 cm² = ? mm²",
+      "7 dm² = ? mm²",
+      "6 cm² = ? mm²",
+      "8 dm² = ? cm²",
+      "3 m² = ? dm²",
+      "2 dm² = ? cm²",
+      "6 m² = ? dm²",
+      "7 cm² = ? mm²",
+      "3 m² = ? cm²",
+      "6 km² = ? m²"
+    ]
+  },
+  {
+    "id": "speed-units",
+    "title": "Converting speed",
+    "instruction": "Convert the speed.",
+    "answerKind": "number",
+    "prompts": [
+      "144 km/h = ? m/s",
+      "36 km/h = ? m/s",
+      "54 km/h = ? m/s",
+      "72 km/h = ? m/s",
+      "108 km/h = ? m/s",
+      "126 km/h = ? m/s",
+      "162 km/h = ? m/s",
+      "18 km/h = ? m/s",
+      "90 km/h = ? m/s",
+      "180 km/h = ? m/s"
+    ]
+  },
+  {
+    "id": "eng-irregular-past",
+    "title": "Irregular verbs",
+    "instruction": "Write the past simple.",
+    "answerKind": "text",
+    "prompts": [
+      "tell →",
+      "sell →",
+      "bring →",
+      "give →",
+      "feel →",
+      "fall →",
+      "throw →",
+      "sing →",
+      "eat →",
+      "meet →",
+      "win →",
+      "spend →",
+      "drink →",
+      "drive →"
+    ]
+  },
+  {
+    "id": "eng-doubling",
+    "title": "Spelling: double consonants",
+    "instruction": "Write the past simple.",
+    "answerKind": "text",
+    "prompts": [
+      "answer →",
+      "shop →",
+      "hug →",
+      "jog →",
+      "trip →",
+      "clap →",
+      "rub →",
+      "drop →",
+      "stop →",
+      "nod →",
+      "happen →",
+      "skip →",
+      "offer →",
+      "open →"
+    ]
+  },
+  {
+    "id": "eng-y-past",
+    "title": "Spelling: verbs ending in -y",
+    "instruction": "Write the past simple.",
+    "answerKind": "text",
+    "prompts": [
+      "obey →",
+      "try →",
+      "cry →",
+      "copy →",
+      "reply →",
+      "worry →",
+      "marry →",
+      "carry →",
+      "study →",
+      "pray →",
+      "enjoy →",
+      "destroy →",
+      "tidy →",
+      "play →"
+    ]
+  }
+]
