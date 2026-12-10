@@ -5,6 +5,7 @@ import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } fr
 import type { Family, Problem, Rule } from '../engine/types';
 import { tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
+import { Envelope } from './Envelope';
 import { Confetti, Erra, type ErraPose } from './Erra';
 import type { SkillStatus } from './storage';
 
@@ -87,20 +88,7 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
     else setError('q.empty');
   };
 
-  // Typing on a real keyboard works too.
-  useEffect(() => {
-    if (!question || family.answerKind !== 'number') return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (/^[0-9]$/.test(event.key) || ['/', '.', ',', '-', ' '].includes(event.key)) setValue((v) => (v + event.key).slice(0, 14));
-      else if (event.key === 'Backspace') setValue((v) => v.slice(0, -1));
-      else if (event.key === 'Enter') submitRef.current();
-      else return;
-      event.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [question, family.answerKind]);
+  useNumberKeys(!!question && family.answerKind === 'number', setValue, () => submitRef.current());
 
   // ---------- what Erra looks like and says ----------
 
@@ -296,6 +284,27 @@ export function Session({ family, fool = false, onExit, onResult, onRestart }: P
   );
 }
 
+/** Typing on a real keyboard works too, while a number question is on screen. */
+export function useNumberKeys(active: boolean, setValue: (change: (value: string) => string) => void, onEnter: () => void): void {
+  const enter = useRef(onEnter);
+  enter.current = onEnter;
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (/^[0-9]$/.test(event.key) || ['/', '.', ',', '-', ' '].includes(event.key)) setValue((v) => (v + event.key).slice(0, 14));
+      else if (event.key === 'Backspace') setValue((v) => v.slice(0, -1));
+      else if (event.key === 'Enter') enter.current();
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // setValue is a state setter: it never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
+}
+
 function Meter({ label, total, on, bug = false }: { label: string; total: number; on: number; bug?: boolean }) {
   return (
     <div className="meter">
@@ -315,22 +324,14 @@ function Steps({ family, problem }: { family: Family; problem: Problem }) {
   );
 }
 
-function Lock() {
+/** What was inside the envelope, in the words of the letter. */
+function SealedAnswer({ turn }: { turn: Question }) {
+  const text = pretty(turn.sealed.show);
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <rect x="2.5" y="7" width="11" height="7.5" rx="2" fill="#1E1B22" />
-      <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#1E1B22" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function SealChip({ question, open = false }: { question: Question; open?: boolean }) {
-  return (
-    <div className={`seal${open ? ' open' : ''}`}>
-      <Lock />
-      <span>{t(open ? 'seal.opened' : 'seal.sealed')}</span>
-      <code dir="ltr">#{question.seal.hash.slice(0, 8)}</code>
-    </div>
+    <>
+      <span className="env-cap">{t(turn.phase === 'retest' ? 'reveal.bugSaid' : 'reveal.sealed')}</span>
+      <strong className={`env-answer${text.length > 6 ? ' long' : ''}`}><Ltr>{text}</Ltr></strong>
+    </>
   );
 }
 
@@ -347,7 +348,7 @@ function VerifySeal({ turn }: { turn: Turn }) {
   );
 }
 
-function QuestionCard(props: {
+export function QuestionCard(props: {
   family: Family;
   question: Question;
   value: string;
@@ -355,6 +356,9 @@ function QuestionCard(props: {
   onChange: (value: string) => void;
   onSubmit: () => void;
   onSkip: () => void;
+  /** A line under the envelope, for the bet of the first visit. */
+  note?: string;
+  envelope?: 's' | 'm';
 }) {
   const { family, question, value, error } = props;
   const sealedOpenly = question.phase === 'call' || question.phase === 'retest';
@@ -370,7 +374,8 @@ function QuestionCard(props: {
         <span className="instruction">{tx(family.instruction)}</span>
         <div className={`prompt${question.problem.prompt.length > 14 ? ' wordy' : ''}`}><Ltr>{question.problem.prompt}</Ltr></div>
       </div>
-      {sealedOpenly && <SealChip question={question} />}
+      {sealedOpenly && <Envelope state="sealed" hash={question.seal.hash} size={props.envelope ?? 's'} />}
+      {props.note && <p className="small muted center">{props.note}</p>}
       {family.answerKind === 'number' ? (
         <div>
           <div className={`answer-box${value ? '' : ' empty'}`} aria-live="polite">{value ? <Ltr>{pretty(value)}</Ltr> : t('q.yourAnswer')}</div>
@@ -410,11 +415,11 @@ function QuestionCard(props: {
 }
 
 /** After an answer that had a visible seal: what was sealed against what was written. */
-function Reveal({ turn, family, onNext }: { turn: Turn; family: Family; onNext: () => void }) {
+export function Reveal({ turn, family, onNext, next }: { turn: Turn; family: Family; onNext: () => void; next?: string }) {
   const skipped = turn.raw === '';
   return (
     <div className="card stack">
-      <SealChip question={turn} open />
+      <Envelope state="open" hash={turn.seal.hash}><SealedAnswer turn={turn} /></Envelope>
       <div className="versus">
         <div className={turn.matched ? 'hit' : ''}>
           <div className="eyebrow">{t(turn.phase === 'retest' ? 'reveal.bugSaid' : 'reveal.sealed')}</div>
@@ -428,7 +433,7 @@ function Reveal({ turn, family, onNext }: { turn: Turn; family: Family; onNext: 
       <p className="subtitle center">{turn.isRight ? t('reveal.right') : t('reveal.rightWas', pretty(turn.right.show))}</p>
       {!turn.isRight && <Steps family={family} problem={turn.problem} />}
       <VerifySeal turn={turn} />
-      <button className="btn primary" onClick={onNext}>{t('q.next')}</button>
+      <button className="btn primary" onClick={onNext}>{next ?? t('q.next')}</button>
     </div>
   );
 }
@@ -497,7 +502,7 @@ function BugCard({ session, bug, custom, fool, onNext, onRestart, onExit }: {
   return (
     <>
       <div className="card stack">
-        <SealChip question={called} open />
+        <Envelope state="open" hash={called.seal.hash}><SealedAnswer turn={called} /></Envelope>
         <div className="versus">
           <div className="hit">
             <div className="eyebrow">{t('reveal.sealed')}</div>

@@ -70,7 +70,7 @@ describe('Spanish', () => {
   it('has every line of the app', () => {
     setContentLang('es');
     expect(t('nav.path')).toBe('Camino');
-    expect(t('path.continue', 'Sumar fracciones')).toBe('Seguir: Sumar fracciones');
+    expect(t('today.patch', 'Suma-todo')).toBe('Parchea a Suma-todo');
     expect(LANGS.map((l) => l.id)).toContain('es');
   });
 });

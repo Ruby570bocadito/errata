@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { verifySeal } from '../engine/session';
+import { betFamily, betOutcome, betProblem, betQuestion, betTurn } from './bet';
+import { migrate } from './storage';
+
+const play = (raw: string) => betTurn(betQuestion('a1b2c3d4'), raw);
+
+describe('the bet of the first visit', () => {
+  it('is always the same question, with the same sealed slip', () => {
+    const question = betQuestion('a1b2c3d4');
+    expect(question.problem.prompt).toBe('1 m² = ? cm²');
+    expect(question.sealed.show).toBe('100');
+    expect(betFamily().correct(betProblem()).show).toBe('10000');
+    expect(verifySeal(question.seal, question.problem, question.sealed)).toBe(true);
+    // The question is one the skill itself could have asked: its worked solution reaches the answer.
+    expect(betFamily().solve(betProblem()).at(-1)).toContain('10000');
+  });
+
+  it('ends well for the student who falls for it', () => {
+    const turn = play('100');
+    expect(betOutcome(turn)).toBe('fell');
+    expect(turn.isRight).toBe(false);
+  });
+
+  it('ends well for the student who gets it right, however they write ten thousand', () => {
+    for (const raw of ['10000', '10 000', '10.000', '10,000']) expect(betOutcome(play(raw)), raw).toBe('right');
+  });
+
+  it('ends well for anything else, including no answer', () => {
+    for (const raw of ['1000', '0.01', '200', '']) expect(betOutcome(play(raw)), raw).toBe('other');
+  });
+});
+
+describe('what is stored on the device', () => {
+  it('keeps the progress of the first version and shows the new start once', () => {
+    const old = { v: 1, onboarded: true, settings: { lang: 'es', stage: 'upper', calm: true, textSize: 2 }, skills: { 'frac-add': { status: 'patched', bugId: 'frac-add/tops-and-bottoms', day: '2026-12-10' } } };
+    const now = migrate(old, 'en');
+    expect(now.v).toBe(2);
+    expect(now.onboarded).toBe(false);
+    expect(now.settings).toEqual(old.settings);
+    expect(now.skills).toEqual(old.skills);
+  });
+
+  it('reads its own format back and starts clean from anything else', () => {
+    const stored = { v: 2, onboarded: true, bet: 'fell', settings: { lang: 'en', stage: 'secondary', calm: false, textSize: 1 }, skills: {} };
+    expect(migrate(stored, 'en')).toEqual(stored);
+    expect(migrate(null, 'es').onboarded).toBe(false);
+    expect(migrate({ v: 99 }, 'es').settings.lang).toBe('es');
+    expect(migrate('nonsense', 'en').skills).toEqual({});
+  });
+});

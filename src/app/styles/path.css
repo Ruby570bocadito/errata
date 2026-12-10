@@ -1,0 +1,38 @@
+/* ---------- home: today, and your stage on a notebook page ---------- */
+.today { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 12px 8px; align-items: center; padding: 16px; background: var(--sun); border: 2px solid var(--ink); border-radius: var(--r-l); box-shadow: 0 5px 0 var(--ink); }
+.today-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.today .eyebrow { color: var(--ink); opacity: .7; }
+.today-title { font-size: var(--t-22); font-weight: 800; line-height: 1.12; letter-spacing: -.2px; }
+.today-envelope { transform: rotate(6deg); }
+.today .btn { grid-column: 1 / -1; }
+
+.sheet { position: relative; display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding: 14px 12px 16px; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-l); box-shadow: 0 5px 0 var(--ink); }
+/* The holes of a ring binder along the top edge. */
+.sheet::before { content: ""; position: absolute; top: -9px; inset-inline: 28px; height: 16px; background: radial-gradient(circle at 8px 8px, var(--cream) 5px, var(--ink) 5.5px, var(--ink) 7px, transparent 7.5px) 0 0 / 34px 16px repeat-x; pointer-events: none; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0 4px; }
+.sheet .tabs { margin: 4px 0 8px; }
+
+.unit { display: flex; flex-direction: column; }
+.unit-title { margin: 14px 0 2px; padding: 0 4px 4px; font-size: var(--t-12); font-weight: 800; text-transform: uppercase; letter-spacing: .9px; color: var(--muted); border-bottom: 2px solid var(--red-soft); }
+.trail { position: relative; list-style: none; margin: 0; padding: 0; }
+/* The pencil line that joins the stops. */
+.trail::before { content: ""; position: absolute; top: 20px; bottom: 20px; inset-inline-start: 29px; border-inline-start: 3px dashed #C9C2B4; }
+.trail li { border-bottom: 1px solid var(--line); }
+.trail li:last-child { border-bottom: 0; }
+.stop { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 4px; background: none; border: 0; border-radius: var(--r-s); text-align: start; cursor: pointer; }
+.stop:active .sticker { transform: rotate(var(--tilt, 0deg)) scale(.92); }
+.sticker { flex: none; width: 52px; height: 52px; display: grid; place-items: center; background: var(--sun-soft); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); transform: rotate(var(--tilt, 0deg)); transition: transform 100ms var(--ease); }
+.sticker svg { width: 34px; height: 34px; }
+.sticker.alive { background: var(--red); }
+.sticker.patched { background: var(--green); border-color: var(--green-ink); box-shadow: 0 3px 0 var(--green-ink); }
+.sticker.clean { background: var(--green-soft); }
+.sticker.unsure { background: var(--cream-deep); }
+.sticker-char { font-size: var(--t-28); font-weight: 800; line-height: 1; }
+.stop.current .sticker { outline: 4px solid var(--sun); outline-offset: 2px; }
+.stop-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.stop-label { font-weight: 800; font-size: var(--t-16); line-height: 1.2; }
+.stop-status { font-size: var(--t-12); font-weight: 800; color: var(--muted); }
+.stop-status.alive { color: #B3261E; }
+.stop-status.patched, .stop-status.clean { color: var(--green-ink); }
+.stop .arrow { font-size: var(--t-22); font-weight: 800; color: #B9B1A3; }
+[dir="rtl"] .stop .arrow, [dir="rtl"] .choice .arrow { transform: scaleX(-1); }

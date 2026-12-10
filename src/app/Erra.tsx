@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 // can have its own pose.
 
 export type ErraShape = 'x' | 'check';
-export type ErraPose = 'idle' | 'wave' | 'think' | 'smug' | 'cheer' | 'oops';
+/** `draw`: Erra draws itself, stroke by stroke. `point`: it points at what is below it. */
+export type ErraPose = 'idle' | 'wave' | 'think' | 'smug' | 'cheer' | 'oops' | 'draw' | 'surprise' | 'point';
 
 // Each stroke keeps its direction between the two shapes, so the change reads as one movement.
 const X = { a: [70, 50, 170, 150], b: [170, 50, 70, 150], left: [104, 84], right: [136, 84], rgb: [232, 55, 44] };
@@ -103,7 +104,7 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, label = 
       <g className="jump">
         <g className="bob">
           <g className="tilt">
-            <g stroke="#1E1B22" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" fill="none">
+            <g className="legs" stroke="#1E1B22" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" fill="none">
               <path d="M104 120V208H88" />
               <path d="M136 120V208H152" />
             </g>
@@ -116,8 +117,8 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, label = 
               <circle cx="200" cy="102" r="7.5" fill="#1E1B22" />
             </g>
             <g ref={body} stroke="#E8372C" strokeWidth="34" strokeLinecap="round">
-              <line ref={strokeA} x1="70" y1="50" x2="170" y2="150" />
-              <line ref={strokeB} x1="170" y1="50" x2="70" y2="150" />
+              <line className="stroke-a" ref={strokeA} pathLength={1} x1="70" y1="50" x2="170" y2="150" />
+              <line className="stroke-b" ref={strokeB} pathLength={1} x1="170" y1="50" x2="70" y2="150" />
             </g>
             <g className="eyes">
               <g ref={eyeLeft} transform="translate(104 84)">

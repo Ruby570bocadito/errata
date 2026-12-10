@@ -1,0 +1,86 @@
+/* ---------- Erra ---------- */
+.erra { display: block; -webkit-tap-highlight-color: transparent; }
+.erra g { transform-box: view-box; }
+.erra .bob  { transform-origin: 120px 214px; animation: breathe 1.7s ease-in-out infinite; }
+.erra .tilt { transform-origin: 120px 214px; transition: transform var(--base) var(--ease); }
+.erra .jump { transform-origin: 120px 214px; }
+.erra .arm-l { transform-origin: 92px 110px; transition: transform 300ms cubic-bezier(.3, 1.6, .5, 1); animation: sway-l 1.7s ease-in-out infinite; }
+.erra .arm-r { transform-origin: 148px 108px; transition: transform 300ms cubic-bezier(.3, 1.6, .5, 1); animation: sway-r 1.7s ease-in-out infinite; }
+.erra .eyes { transition: transform var(--base) var(--ease); }
+.erra .dot  { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+.erra .arc  { opacity: 0; fill: none; stroke: var(--ink); stroke-width: 3.6; stroke-linecap: round; }
+.erra.is-check .dot { opacity: 0; }
+.erra.is-check .arc { opacity: 1; }
+.erra .shadow { transform-box: fill-box; transform-origin: center; animation: shadow 1.7s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(.975, 1.035); } }
+@keyframes shadow  { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.94); } }
+@keyframes sway-l  { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(5deg); } }
+@keyframes sway-r  { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-5deg); } }
+@keyframes blink   { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes wave    { from { transform: rotate(-18deg); } to { transform: rotate(-52deg); } }
+@keyframes wiggle  { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes shake   { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes hop {
+  0% { transform: translateY(0) scale(1.1, .88); }
+  38% { transform: translateY(-52px) scale(.94, 1.08); }
+  72% { transform: translateY(0) scale(1.12, .86); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.erra.pose-wave  .arm-r { animation: wave 320ms ease-in-out infinite alternate; }
+.erra.pose-smug  .tilt  { animation: wiggle 420ms ease-in-out 3; }
+.erra.pose-smug  .arm-l { animation: none; transform: rotate(-38deg); }
+.erra.pose-smug  .arm-r { animation: none; transform: rotate(38deg); }
+.erra.pose-think .tilt  { transform: rotate(-6deg); }
+.erra.pose-think .eyes  { transform: translate(-4px, -4px); }
+.erra.pose-think .arm-l { animation: none; transform: rotate(-30deg); }
+.erra.pose-think .arm-r { animation: none; transform: rotate(-26deg); }
+.erra.pose-cheer .arm-l { animation: none; transform: rotate(52deg); }
+.erra.pose-cheer .arm-r { animation: none; transform: rotate(-52deg); }
+.erra.is-check.pose-cheer .arm-r { transform: rotate(-16deg); }
+.erra.pose-oops  .tilt  { animation: shake 360ms ease-in-out 1; }
+.erra.pose-oops  .eyes  { transform: translate(0, 3px); }
+.erra.pose-oops  .arm-l { animation: none; transform: rotate(-44deg); }
+.erra.pose-oops  .arm-r { animation: none; transform: rotate(44deg); }
+.erra.pose-surprise .dot   { animation: none; transform: scale(1.45); }
+.erra.pose-surprise .tilt  { animation: startle 420ms var(--ease) 1; }
+.erra.pose-surprise .arm-l { animation: none; transform: rotate(34deg); }
+.erra.pose-surprise .arm-r { animation: none; transform: rotate(-34deg); }
+.erra.pose-point .eyes  { transform: translate(3px, 5px); }
+.erra.pose-point .arm-l { animation: none; transform: rotate(-58deg); }
+.erra.pose-point .arm-r { animation: point 900ms ease-in-out infinite alternate; }
+@keyframes startle { 0% { transform: translateY(0); } 35% { transform: translateY(-16px) scale(.97, 1.05); } 100% { transform: translateY(0); } }
+@keyframes point   { from { transform: rotate(52deg); } to { transform: rotate(62deg); } }
+
+/* Erra draws itself: one stroke, the other, then legs, arms and eyes. */
+.erra.pose-draw .stroke-a { stroke-dasharray: 1; animation: draw-stroke 420ms 120ms ease-in-out backwards; }
+.erra.pose-draw .stroke-b { stroke-dasharray: 1; animation: draw-stroke 420ms 480ms ease-in-out backwards; }
+.erra.pose-draw .legs  { animation: appear 220ms 880ms ease-out backwards; }
+.erra.pose-draw .arm-l { animation: appear 220ms 980ms ease-out backwards, sway-l 1.7s 1.2s ease-in-out infinite; }
+.erra.pose-draw .arm-r { animation: appear 220ms 980ms ease-out backwards, wave 320ms 1.2s ease-in-out infinite alternate; }
+.erra.pose-draw .eyes  { animation: appear 160ms 1120ms ease-out backwards; }
+.erra.pose-draw .shadow { animation: appear 300ms 880ms ease-out backwards; }
+.erra.pose-draw .bob   { animation: none; }
+@keyframes draw-stroke { from { stroke-dashoffset: 1; opacity: 0; } 12% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes appear { from { opacity: 0; } }
+
+.erra.hopping .jump { animation: hop 750ms cubic-bezier(.3, .7, .4, 1); }
+
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.confetti i { position: absolute; left: 50%; top: 55%; width: 9px; height: 14px; border-radius: 3px; animation: confetti 1250ms cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes confetti {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  40% { transform: translate(calc(var(--dx) * .6), var(--dy)) rotate(calc(var(--r) * .5)); opacity: 1; }
+  100% { transform: translate(var(--dx), 150px) rotate(var(--r)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .erra .bob, .erra .arm-l, .erra .arm-r, .erra .shadow, .erra .dot, .bubble { animation: none !important; }
+  .erra.hopping .jump, .erra.pose-smug .tilt, .erra.pose-oops .tilt, .erra.pose-surprise .tilt { animation: none !important; }
+  .erra.pose-draw .stroke-a, .erra.pose-draw .stroke-b, .erra.pose-draw .legs, .erra.pose-draw .eyes { animation: none !important; }
+  .confetti { display: none; }
+}
+
+/* Calm mode (a setting): the same as above, chosen by the student. */
+.calm .erra .bob, .calm .erra .arm-l, .calm .erra .arm-r, .calm .erra .shadow, .calm .erra .dot, .calm .bubble { animation: none !important; }
+ .calm .erra.hopping .jump, .calm .erra.pose-smug .tilt, .calm .erra.pose-oops .tilt, .calm .erra.pose-surprise .tilt { animation: none !important; }
+ .calm .erra.pose-draw .stroke-a, .calm .erra.pose-draw .stroke-b, .calm .erra.pose-draw .legs, .calm .erra.pose-draw .eyes { animation: none !important; }
+ .calm .confetti { display: none; }

@@ -23,36 +23,49 @@ export interface Settings {
   textSize: 1 | 2 | 3;
 }
 
+/** How the bet of the first visit went: the student wrote what Erra had sealed, the right answer, or something else. */
+export type BetOutcome = 'fell' | 'right' | 'other';
+
 export interface Progress {
-  v: 1;
+  v: 2;
   /** The first-time screens were completed. */
   onboarded: boolean;
+  /** The result of the opening bet, so the path can start from it. */
+  bet: BetOutcome | null;
   settings: Settings;
   skills: Record<string, SkillRecord>;
 }
 
+// The key keeps its first name so that nobody loses their progress when the format grows.
 const KEY = 'errata-progress-v1';
 
 export function emptyProgress(lang: Lang): Progress {
-  return { v: 1, onboarded: false, settings: { lang, stage: 'secondary', calm: false, textSize: 1 }, skills: {} };
+  return { v: 2, onboarded: false, bet: null, settings: { lang, stage: 'secondary', calm: false, textSize: 1 }, skills: {} };
+}
+
+/** Reads what is stored, whatever version wrote it. Exported for the tests. */
+export function migrate(stored: unknown, lang: Lang): Progress {
+  const fresh = emptyProgress(lang);
+  if (!stored || typeof stored !== 'object') return fresh;
+  const parsed = stored as { v?: number; onboarded?: boolean; bet?: BetOutcome | null; settings?: Partial<Settings>; skills?: Record<string, SkillRecord> };
+  if (parsed.v !== 1 && parsed.v !== 2) return fresh;
+  return {
+    v: 2,
+    // Version 1 had a different start: its users keep everything and meet the new one once.
+    onboarded: parsed.v === 2 ? parsed.onboarded ?? false : false,
+    bet: parsed.v === 2 ? parsed.bet ?? null : null,
+    settings: { ...fresh.settings, ...parsed.settings },
+    skills: parsed.skills ?? {},
+  };
 }
 
 export function loadProgress(lang: Lang): Progress {
-  const fresh = emptyProgress(lang);
   try {
-    const parsed = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Progress> | null;
-    if (!parsed || parsed.v !== 1) return fresh;
-    return {
-      v: 1,
-      onboarded: parsed.onboarded ?? false,
-      settings: { ...fresh.settings, ...parsed.settings },
-      skills: parsed.skills ?? {},
-    };
+    return migrate(JSON.parse(localStorage.getItem(KEY) ?? 'null'), lang);
   } catch {
-    return fresh;
+    return emptyProgress(lang);
   }
 }
-
 export function saveProgress(progress: Progress): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(progress));

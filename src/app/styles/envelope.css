@@ -1,0 +1,53 @@
+/* ---------- the envelope and its wax seal ----------
+   Only transform and opacity move. Each state is fully described without animation, so calm
+   mode and "reduce motion" simply show the end of each movement. */
+.env-wrap { --w: 210px; display: flex; flex-direction: column; align-items: center; gap: 8px; align-self: center; max-width: 100%; }
+.env-wrap.env-s { --w: 148px; }
+.env-wrap.env-l { --w: 236px; }
+.env-wrap.is-open { padding-top: calc(var(--w) * .43); }
+.env { position: relative; flex: none; width: var(--w); height: calc(var(--w) * .64); perspective: 700px; }
+.env-back { position: absolute; inset: 0; background: #FFD79C; border: 2px solid var(--ink); border-radius: 10px; }
+.env-letter { position: absolute; z-index: 2; left: 7%; right: 7%; top: 8%; height: 84%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: calc(var(--w) * .045) 6px 0; background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; text-align: center; overflow: hidden; }
+.env-front { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.env-flap { position: absolute; z-index: 4; left: 0; right: 0; top: 0; height: 60%; transform-origin: 50% 0; }
+.env-flap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.env-seal { position: absolute; z-index: 5; left: 50%; top: 58%; width: 28%; aspect-ratio: 1; display: grid; place-items: center; padding: 0; background: none; border: 0; border-radius: 50%; transform: translate(-50%, -50%); -webkit-tap-highlight-color: transparent; }
+button.env-seal { cursor: pointer; }
+.env-seal svg { grid-area: 1 / 1; width: 100%; height: 100%; overflow: visible; }
+.env-mark { grid-area: 1 / 1; font: 800 calc(var(--w) * .062)/1 var(--mono); letter-spacing: .3px; color: #6E0F0A; text-shadow: 0 1px 0 rgba(255, 160, 150, .55); }
+
+.is-open .env-letter { transform: translateY(-60%); }
+.is-open .env-flap { z-index: 1; transform: rotateX(180deg); }
+.is-open .env-seal { opacity: 0; pointer-events: none; transform: translate(-50%, 70%) rotate(26deg); }
+
+.env-cap { font-size: calc(var(--w) * .058); font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; line-height: 1.1; }
+.env-answer { font-size: calc(var(--w) * .15); font-weight: 800; line-height: 1; overflow-wrap: anywhere; }
+.env-answer.long { font-size: calc(var(--w) * .095); }
+
+.env-caption { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: var(--t-14); }
+.env-caption code { font: 700 var(--t-12) var(--mono); color: var(--muted); }
+.env-hash { width: 100%; padding: 8px 10px; background: var(--sun-soft); border: 2px dashed var(--ink); border-radius: var(--r-s); font-size: var(--t-12); font-weight: 700; }
+.env-hash code { display: block; margin-top: 4px; font: 700 var(--t-12) var(--mono); word-break: break-all; }
+
+/* Closing: the letter goes in, the flap folds down, the seal is stamped. */
+.fresh.is-sealed .env-letter { animation: env-letter-in 300ms var(--ease) backwards; }
+.fresh.is-sealed .env-flap { animation: env-flap-close 380ms 240ms var(--ease) backwards; }
+.fresh.is-sealed .env-seal { animation: env-stamp 300ms 620ms cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.fresh.is-sealed .env { animation: env-thud 260ms 840ms ease-out; }
+@keyframes env-letter-in { from { transform: translateY(-60%); } }
+@keyframes env-flap-close { from { z-index: 1; transform: rotateX(180deg); } 50% { z-index: 1; } 51% { z-index: 4; } }
+@keyframes env-stamp { from { opacity: 0; transform: translate(-50%, -50%) scale(2.3); } 55% { opacity: 1; } }
+@keyframes env-thud { 35% { transform: translateY(4px) scale(1.02, .97); } }
+
+/* Opening: the seal breaks off, the flap lifts, the letter comes out. */
+.fresh.is-open .env-seal { animation: env-seal-off 340ms 220ms ease-in backwards; }
+.fresh.is-open .env-flap { animation: env-flap-open 400ms 440ms var(--ease) backwards; }
+.fresh.is-open .env-letter { animation: env-letter-out 420ms 760ms cubic-bezier(.3, 1.35, .5, 1) backwards; }
+@keyframes env-seal-off { from { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes env-flap-open { from { z-index: 4; transform: rotateX(0deg); } 50% { z-index: 4; } 51% { z-index: 1; } }
+@keyframes env-letter-out { from { transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .env-wrap .env, .env-wrap .env-letter, .env-wrap .env-flap, .env-wrap .env-seal { animation: none !important; }
+}
+.calm .env-wrap .env, .calm .env-wrap .env-letter, .calm .env-wrap .env-flap, .calm .env-wrap .env-seal { animation: none !important; }

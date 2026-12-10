@@ -3,14 +3,16 @@ import { makeRng } from '../engine/rng';
 import type { Family } from '../engine/types';
 import { setContentLang, tx, type Lang } from '../i18n/tr';
 import { LANGS, deviceLang, langInfo, t, type UiKey } from '../i18n/ui';
-import { STAGES, stageById, stageSkills, type StageId } from '../packs/curriculum';
+import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
 import { families, familyById, ruleById } from '../packs/index';
 import { Erra, Mark } from './Erra';
+import { Onboarding } from './Onboarding';
+import { PathScreen } from './Path';
 import { Ltr, Session, pretty } from './Session';
-import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings, type SkillStatus } from './storage';
+import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings } from './storage';
 
 type Tab = 'path' | 'bugs' | 'fool';
-type View = { name: 'tabs' } | { name: 'settings' } | { name: 'session'; familyId: string; visit: number; fool: boolean };
+type View = { name: 'tabs' } | { name: 'settings' } | { name: 'intro' } | { name: 'session'; familyId: string; visit: number; fool: boolean };
 
 const STAGE_IDS: StageId[] = ['primary', 'secondary', 'upper'];
 const TEXT_SCALE = { 1: 1, 2: 1.15, 3: 1.3 } as const;
@@ -45,8 +47,19 @@ export function App() {
   const openSkill = (familyId: string, fool = false) => setView({ name: 'session', familyId, visit: 0, fool });
 
   let screen: ReactNode;
-  if (!progress.onboarded) {
-    screen = <FirstTime settings={settings} onSettings={setSettings} onDone={() => update((p) => ({ ...p, onboarded: true }))} />;
+  if (!progress.onboarded || view.name === 'intro') {
+    screen = (
+      <Onboarding
+        settings={settings}
+        onSettings={setSettings}
+        onDone={(bet) => {
+          // Seeing the intro again keeps the first bet, unless this time there was one.
+          update((p) => ({ ...p, onboarded: true, bet: bet ?? p.bet }));
+          setTab('path');
+          setView({ name: 'tabs' });
+        }}
+      />
+    );
   } else if (view.name === 'session') {
     const family = familyById(view.familyId);
     screen = (
@@ -66,9 +79,10 @@ export function App() {
         hasProgress={Object.keys(progress.skills).length > 0}
         onSettings={setSettings}
         onBack={() => setView({ name: 'tabs' })}
+        onIntro={() => setView({ name: 'intro' })}
         onErase={() => {
           clearProgress();
-          update((p) => ({ ...emptyProgress(p.settings.lang), onboarded: true, settings: p.settings }));
+          update((p) => ({ ...emptyProgress(p.settings.lang), onboarded: true, bet: p.bet, settings: p.settings }));
         }}
       />
     );
@@ -80,7 +94,7 @@ export function App() {
           <div className="spacer" />
           <button className="icon-btn" onClick={() => setView({ name: 'settings' })} aria-label={t('nav.settings')}><Gear /></button>
         </header>
-        {tab === 'path' && <PathScreen progress={progress} onOpen={openSkill} onStage={(stage) => setSettings({ stage })} />}
+        {tab === 'path' && <PathScreen progress={progress} onOpen={openSkill} onStage={(stage) => setSettings({ stage })} onFool={() => setTab('fool')} />}
         {tab === 'bugs' && <BugsScreen progress={progress} onOpen={openSkill} onPath={() => setTab('path')} />}
         {tab === 'fool' && <FoolScreen onOpen={(id) => openSkill(id, true)} />}
         <nav className="tabbar" aria-label="Errata">
@@ -93,141 +107,6 @@ export function App() {
   }
 
   return <div className={`app${settings.calm ? ' calm' : ''}`}>{screen}</div>;
-}
-
-// ---------- first time ----------
-
-function FirstTime({ settings, onSettings, onDone }: { settings: Settings; onSettings: (patch: Partial<Settings>) => void; onDone: () => void }) {
-  const [step, setStep] = useState(0);
-  return (
-    <>
-      <header className="top">
-        <div className="brand"><Mark />errata</div>
-        <div className="spacer" />
-        <div className="dots first-dots" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
-      </header>
-
-      {step === 0 && (
-        <main className="content">
-          <section className="stage"><Erra pose="wave" size={150} /></section>
-          <h1 className="title center">{t('first.language')}</h1>
-          <div className="stack">
-            {LANGS.map((lang) => (
-              <button key={lang.id} className={`choice${settings.lang === lang.id ? ' on' : ''}`} onClick={() => onSettings({ lang: lang.id })} aria-pressed={settings.lang === lang.id}>
-                <span className="choice-title" lang={lang.id}>{lang.name}</span>
-                {lang.beta && <span className="chip">beta</span>}
-              </button>
-            ))}
-          </div>
-          <button className="btn primary" onClick={() => setStep(1)}>{t('first.next')}</button>
-        </main>
-      )}
-
-      {step === 1 && (
-        <main className="content">
-          <section className="stage"><Erra pose="think" size={150} /></section>
-          <h1 className="title center">{t('first.stage')}</h1>
-          <div className="stack">
-            {STAGE_IDS.map((id) => (
-              <button key={id} className={`choice${settings.stage === id ? ' on' : ''}`} onClick={() => onSettings({ stage: id })} aria-pressed={settings.stage === id}>
-                <span className="choice-title">{t(`stage.${id}` as UiKey)}</span>
-                <span className="small muted">{t(`stage.${id}.ages` as UiKey)}</span>
-              </button>
-            ))}
-          </div>
-          <p className="small muted center">{t('first.stageHint')}</p>
-          <button className="btn primary" onClick={() => setStep(2)}>{t('first.next')}</button>
-        </main>
-      )}
-
-      {step === 2 && (
-        <main className="content">
-          <section className="stage">
-            <div className="bubble">{t('first.hello')}</div>
-            <Erra pose="smug" size={170} />
-          </section>
-          <div className="card stack">
-            <ol className="steps">
-              <li>{t('first.deal1')}</li>
-              <li>{t('first.deal2')}</li>
-              <li>{t('first.deal3')}</li>
-            </ol>
-            <p className="note">{t('first.calm')}</p>
-            <button className="btn primary" onClick={onDone}>{t('first.start')}</button>
-          </div>
-        </main>
-      )}
-    </>
-  );
-}
-
-// ---------- the path ----------
-
-const STATUS_KEY: Record<SkillStatus | 'new', UiKey> = {
-  new: 'status.new', alive: 'status.alive', patched: 'status.patched', clean: 'status.clean', unsure: 'status.unsure',
-};
-/** How far each stop sits from the centre line, so the path winds. */
-const SWAY = [0, 52, 76, 52, 0, -52, -76, -52];
-
-function PathScreen({ progress, onOpen, onStage }: { progress: Progress; onOpen: (familyId: string) => void; onStage: (stage: StageId) => void }) {
-  const stage = stageById(progress.settings.stage);
-  const skills = stageSkills(stage.id);
-  const statusOf = (family: Family): SkillStatus | 'new' => progress.skills[family.id]?.status ?? 'new';
-  const alive = skills.find((f) => statusOf(f) === 'alive');
-  const next = alive ?? skills.find((f) => statusOf(f) === 'new') ?? skills.find((f) => statusOf(f) === 'unsure') ?? null;
-  const visited = skills.some((f) => statusOf(f) !== 'new');
-
-  const hello: UiKey = skills.length === 0 ? 'path.empty' : alive ? 'path.hello.alive' : !next ? 'path.hello.done' : visited ? 'path.hello.back' : 'path.hello.first';
-  let index = 0;
-
-  return (
-    <>
-      <section className="stage">
-        <div className="bubble" key={hello + stage.id}>{t(hello)}</div>
-        <Erra pose={alive ? 'smug' : next ? 'wave' : 'think'} size={130} />
-      </section>
-
-      <main className="content with-tabs">
-        {next && <button className="btn primary" onClick={() => onOpen(next.id)}>{t(visited ? 'path.continue' : 'path.start', tx(next.title))}</button>}
-
-        <div className="tabs" role="tablist" aria-label={t('settings.stage')}>
-          {STAGE_IDS.map((id) => (
-            <button key={id} role="tab" className="tab" aria-selected={stage.id === id} onClick={() => onStage(id)}>{t(`stage.${id}` as UiKey)}</button>
-          ))}
-        </div>
-
-        {skills.length === 0 && stage.id !== 'secondary' && (
-          <button className="btn" onClick={() => onStage('secondary')}>{t('path.emptyGo')}</button>
-        )}
-
-        {stage.units.map((unit) => (
-          <section key={unit.id} className="unit">
-            <h2 className="unit-title">{tx(unit.title)}</h2>
-            <div className="trail">
-              {unit.skills.map((id) => {
-                const family = familyById(id);
-                const status = statusOf(family);
-                const sway = SWAY[index++ % SWAY.length];
-                const here = next?.id === id;
-                return (
-                  <div key={id} className="stop" style={{ ['--sway' as string]: `${sway}px` }}>
-                    {here && <span className={`here ${sway > 0 ? 'before' : 'after'}`} aria-hidden="true"><Erra pose="idle" size={58} /></span>}
-                    <button className={`node ${status}${here ? ' current' : ''}`} onClick={() => onOpen(id)} aria-label={`${tx(family.title)}: ${t(STATUS_KEY[status])}`}>
-                      {status === 'alive' ? '×' : status === 'patched' || status === 'clean' ? '✓' : status === 'unsure' ? '?' : index}
-                    </button>
-                    <span className="stop-label">{tx(family.title)}</span>
-                    {status !== 'new' && <span className={`chip ${status === 'alive' ? 'bug' : status === 'unsure' ? '' : 'ok'}`}>{t(STATUS_KEY[status])}</span>}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-
-        <p className="tiny muted center">{t('path.private')}</p>
-      </main>
-    </>
-  );
 }
 
 // ---------- bugs ----------
@@ -310,11 +189,12 @@ function SkillRow({ family, onOpen }: { family: Family; onOpen: () => void }) {
 
 // ---------- settings ----------
 
-function SettingsScreen({ settings, hasProgress, onSettings, onBack, onErase }: {
+function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, onErase }: {
   settings: Settings;
   hasProgress: boolean;
   onSettings: (patch: Partial<Settings>) => void;
   onBack: () => void;
+  onIntro: () => void;
   onErase: () => void;
 }) {
   const [armed, setArmed] = useState(false);
@@ -364,6 +244,8 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onErase }: 
           <details className="verify"><summary>{t('settings.privacy')}</summary><p>{t('settings.privacyText')}</p></details>
           <details className="verify"><summary>{t('settings.about')}</summary><p>{t('settings.aboutText')}</p></details>
         </div>
+
+        <button className="btn" onClick={onIntro}>{t('intro.again')}</button>
 
         {hasProgress && (
           <button className="link" onClick={() => (armed ? (onErase(), setArmed(false)) : setArmed(true))}>
