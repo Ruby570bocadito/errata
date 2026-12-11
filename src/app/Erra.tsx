@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { families } from '../packs/index';
+import { play } from './sound';
 
 // Erra, the mascot: a red × that turns into a green ✓ when a bug is patched.
 // It is drawn and animated in code so it looks the same everywhere and every app state
@@ -82,6 +83,7 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, look = n
   // Erra can be poked: it hops, and the fifth poke in a row makes it spin.
   const poke = () => {
     onPoke?.();
+    play('poke');
     if (prefersReducedMotion()) return;
     const now = performance.now();
     taps.current = [...taps.current.filter((time) => now - time < 2500), now];

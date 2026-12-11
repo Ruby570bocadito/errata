@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { t } from '../i18n/ui';
 import { CopyButton } from './Copy';
+import { play } from './sound';
 
 // The sealed prediction, as an object: an envelope closed with a wax seal. The seal carries the
 // first characters of the prediction's fingerprint (its SHA-256 hash), so the proof that Erra
@@ -51,6 +52,11 @@ export function Envelope({ state, hash, children, size = 'm', animate = true, ca
       if (touched && typeof navigator.vibrate === 'function') navigator.vibrate(12);
     }, 700);
     return () => clearTimeout(timer);
+  }, [sealed, animate, hash]);
+
+  // And heard: the wax going down, the flap coming up.
+  useEffect(() => {
+    if (animate && hash) play(sealed ? 'stamp' : 'open', sealed ? 700 : 220);
   }, [sealed, animate, hash]);
 
   const classes = ['env-wrap', `env-${size}`, sealed ? 'is-sealed' : 'is-open', animate ? 'fresh' : ''].filter(Boolean).join(' ');

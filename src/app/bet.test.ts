@@ -37,12 +37,13 @@ describe('what is stored on the device', () => {
     const now = migrate(old, 'en');
     expect(now.v).toBe(2);
     expect(now.onboarded).toBe(false);
-    expect(now.settings).toEqual(old.settings);
+    // What it had is kept; what did not exist then gets its default.
+    expect(now.settings).toEqual({ ...old.settings, sound: true, easy: false });
     expect(now.skills).toEqual(old.skills);
   });
 
   it('reads its own format back and starts clean from anything else', () => {
-    const stored = { v: 2, onboarded: true, bet: 'fell', settings: { lang: 'en', stage: 'secondary', calm: false, textSize: 1 }, skills: {}, exam: { date: '2026-12-18', skills: ['frac-add'], uncovered: ['Probability'] } };
+    const stored = { v: 2, onboarded: true, bet: 'fell', settings: { lang: 'en', stage: 'secondary', calm: false, textSize: 1, sound: false, easy: true }, skills: {}, exam: { date: '2026-12-18', skills: ['frac-add'], uncovered: ['Probability'] } };
     expect(migrate(stored, 'en')).toEqual(stored);
     expect(migrate(null, 'es').onboarded).toBe(false);
     expect(migrate({ v: 99 }, 'es').settings.lang).toBe('es');
@@ -60,7 +61,7 @@ describe('what is stored on the device', () => {
     const read = migrate(damaged, 'es');
     expect(read.onboarded).toBe(false);
     expect(read.bet).toBe(null);
-    expect(read.settings).toEqual({ lang: 'es', stage: 'secondary', calm: false, textSize: 1 });
+    expect(read.settings).toEqual({ lang: 'es', stage: 'secondary', calm: false, textSize: 1, sound: true, easy: false });
     expect(read.skills).toEqual({ 'frac-add': { status: 'alive', bugId: null, day: '1970-01-01' } });
     expect(read.exam).toEqual({ date: '2026-12-15', skills: ['frac-add'], uncovered: [] });
     for (const junk of [[], 'text', 12, { v: 2, skills: [], settings: 'x', exam: [] }]) expect(() => migrate(junk, 'en')).not.toThrow();

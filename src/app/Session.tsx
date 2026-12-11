@@ -5,18 +5,19 @@ import { readMistake } from '../engine/entry';
 import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } from '../engine/synth';
 import type { Family, Problem, Rule } from '../engine/types';
 import { contentLang, tx } from '../i18n/tr';
-import { t, type UiKey } from '../i18n/ui';
+import { langInfo, t, type UiKey } from '../i18n/ui';
 import { CopyButton, sealCommand, systemHere, SYSTEMS, type System } from './Copy';
 import { randomSalt } from './salt';
 import { demoSeed } from './demo';
-import { Bubble, focusMain } from './Say';
+import { Bubble, Listen, focusMain } from './Say';
+import { play } from './sound';
 import { Envelope } from './Envelope';
 import { BugFace, Confetti, Erra, bugColor, type ErraFace, type ErraPose } from './Erra';
 import { usePoke } from './usePoke';
 import type { SkillStatus } from './storage';
 
 /** Spanish writes 3,6 and English 3.6. What is stored, sealed and parsed always uses the point. */
-const decimals = (text: string): string => (contentLang() === 'es' ? text.replace(/(\d)\.(?=\d)/g, '$1,') : text);
+const decimals = (text: string): string => (langInfo(contentLang()).comma ? text.replace(/(\d)\.(?=\d)/g, '$1,') : text);
 
 /** Typographic minus and the language's decimal mark, for anything shown to people. */
 export const pretty = (text: string): string => decimals(text.replace(/-(?=\d)/g, '−'));
@@ -75,6 +76,9 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   // An opened envelope takes the reading position itself (see Reveal).
   const stepKey = `${phase}|${question?.problem.prompt ?? ''}|${unmasked}`;
   const envelopeOpen = !!reveal || (phase === 'bug' && !unmasked);
+  useEffect(() => {
+    if (phase === 'patched' && !reveal) play('patched', 150);
+  }, [phase, reveal]);
   useEffect(() => {
     if (!envelopeOpen) focusMain();
   }, [stepKey, envelopeOpen]);
@@ -502,6 +506,7 @@ export function QuestionCard(props: {
   const { family, question, value, error } = props;
   const press = (key: string) => {
     props.onKey?.(key);
+    play('key');
     if (key === '⌫') props.onChange(value.slice(0, -1));
     else if (key === 'C') props.onChange('');
     else props.onChange((value + (key === '−' ? '-' : key)).slice(0, 14));
@@ -512,6 +517,7 @@ export function QuestionCard(props: {
       <div className="stack-s">
         <div className="q-head">
           <span className="instruction">{props.instruction ?? tx(family.instruction)}</span>
+          <Listen text={`${props.instruction ?? tx(family.instruction)}${family.answerKind === 'text' ? ` ${question.problem.prompt}` : ''}`} />
           {props.onSkip && <button type="button" className="q-skip" onClick={props.onSkip}>{t('q.skip')}</button>}
         </div>
         <div key={question.problem.prompt} className={`prompt swap${question.problem.prompt.length > 14 ? ' wordy' : ''}`}><Ltr>{question.problem.prompt}</Ltr></div>
@@ -525,7 +531,7 @@ export function QuestionCard(props: {
                 {key}
               </button>
             ))}
-            <button type="button" className="key soft" onClick={() => press('.')} aria-label={t('key.point')}>{contentLang() === 'es' ? ',' : '.'}</button>
+            <button type="button" className="key soft" onClick={() => press('.')} aria-label={t('key.point')}>{langInfo(contentLang()).comma ? ',' : '.'}</button>
             <button type="button" className="key wide" onClick={() => press('0')}>0</button>
             <button type="button" className="key soft" onClick={() => press('C')} aria-label={t('key.clear')}>C</button>
           </div>
@@ -569,7 +575,10 @@ function OpenedCard({ turn, children }: { turn: Turn; children: ReactNode }) {
   const card = useRef<HTMLDivElement>(null);
   useEffect(() => {
     card.current?.focus({ preventScroll: true });
-  }, []);
+    // Once the flap is up: caught, or right.
+    if (turn.isRight) play('right', 450);
+    else if (turn.matched) play('caught', 450);
+  }, [turn]);
   const heard = `${t(turn.phase === 'retest' ? 'reveal.bugSaid' : 'reveal.sealed')}: ${pretty(turn.sealed.show)}. ${t('reveal.you')}: ${turn.raw === '' ? '?' : pretty(turn.raw)}.`;
   return <div className="card stack" ref={card} tabIndex={-1} role="group" aria-label={heard}>{children}</div>;
 }
@@ -692,7 +701,7 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
             <BugFace id={bug.id} size={54} />
             <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
           </div>
-          {!custom && <p className="subtitle">{tx(bug.plain)}</p>}
+          {!custom && <p className="subtitle">{tx(bug.plain)} <Listen text={tx(bug.plain)} /></p>}
         </div>
         <div className="stack-s">
           <span className="eyebrow">{t(custom ? 'bug.wroteCode' : 'bug.asCode')}</span>

@@ -16,6 +16,7 @@
     "gate:report": "tsx tools/gate-report.ts",
     "typecheck": "tsc --noEmit",
     "bench:unlisted": "tsx tools/bench-unlisted.ts",
+    "i18n:check": "tsx tools/check-lang.ts",
     "i18n:extract": "tsx tools/extract-content.ts",
     "quality:report": "tsx tools/quality-report.ts",
     "size": "tsx tools/check-size.ts",

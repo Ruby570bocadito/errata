@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { contentLang } from '../i18n/tr';
+import { t } from '../i18n/ui';
+import { speak, useCanSpeak } from './speak';
 
 // What a screen reader needs and the eye gets for free: to hear what Erra says, and to be taken
 // to the new screen when the screen changes.
@@ -20,7 +23,30 @@ export function Bubble({ text }: { text: string }) {
   useEffect(() => {
     say(text);
   }, [text]);
-  return <div className="bubble" key={text}>{text}</div>;
+  return (
+    <div className="bubble" key={text}>
+      <span className="bubble-text">{text}</span>
+      <Listen text={text} />
+    </div>
+  );
+}
+
+/**
+ * A small button that reads a text aloud with the device's own voice. It only appears when the
+ * device has a voice of its own for the language in use.
+ */
+export function Listen({ text }: { text: string }) {
+  const lang = contentLang();
+  const can = useCanSpeak(lang);
+  if (!can) return null;
+  return (
+    <button type="button" className="listen" aria-label={t('listen')} onClick={(event) => { event.stopPropagation(); speak(text, lang); }}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" />
+        <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+      </svg>
+    </button>
+  );
 }
 
 /**

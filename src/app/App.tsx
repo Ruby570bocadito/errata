@@ -16,6 +16,7 @@ import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
 import { DEMO, demoLang } from './demo';
 import { knownOnly } from './known';
+import { setSound } from './sound';
 import { Bubble, focusMain } from './Say';
 import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings } from './storage';
 
@@ -44,6 +45,7 @@ export function App() {
 
   // Set before anything is drawn, so every phrase of this render comes out in the right language.
   setContentLang(settings.lang);
+  setSound(settings.sound);
   const info = langInfo(settings.lang);
 
   useEffect(() => {
@@ -51,8 +53,9 @@ export function App() {
     root.lang = settings.lang;
     root.dir = info.dir;
     root.dataset.calm = settings.calm ? '1' : '0';
+    root.dataset.easy = settings.easy ? '1' : '0';
     root.style.setProperty('--scale', String(TEXT_SCALE[settings.textSize]));
-  }, [settings.lang, settings.calm, settings.textSize, info.dir]);
+  }, [settings.lang, settings.calm, settings.easy, settings.textSize, info.dir]);
 
   // A language chosen later is fetched then; the screen is drawn again once it is there.
   const [, setFetched] = useState(0);
@@ -271,15 +274,17 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
               ))}
             </div>
           </div>
-          <div className="field row">
-            <span>
-              <span className="field-label">{t('settings.calm')}</span>
-              <span className="small muted">{t('settings.calmHint')}</span>
-            </span>
-            <button className="switch" role="switch" aria-checked={settings.calm} aria-label={t('settings.calm')} onClick={() => onSettings({ calm: !settings.calm })}>
-              <i />
-            </button>
-          </div>
+          {(['calm', 'sound', 'easy'] as const).map((name) => (
+            <div className="field row" key={name}>
+              <span>
+                <span className="field-label">{t(`settings.${name}`)}</span>
+                <span className="small muted">{t(`settings.${name}Hint`)}</span>
+              </span>
+              <button className="switch" role="switch" aria-checked={settings[name]} aria-label={t(`settings.${name}`)} onClick={() => onSettings({ [name]: !settings[name] })}>
+                <i />
+              </button>
+            </div>
+          ))}
         </div>
 
         <NetCard />

@@ -3,11 +3,9 @@ import { makeRng } from '../engine/rng';
 import { STAGES, unplacedSkills } from '../packs/curriculum';
 import { families } from '../packs/index';
 import keys from './content.keys.json';
-import es from './content.es.json';
 import { recordPhrases, setContentLang, stopRecording, tr, tx } from './tr';
-import { LANGS, loadLang, t } from './ui';
-
-const placeholders = (text: string): string[] => (text.match(/\{\d+\}/g) ?? []).sort();
+import { checkWords } from './check';
+import { LANGS, loadLang, t, uiEnglish } from './ui';
 
 // A language's content is fetched when it is first needed.
 beforeAll(() => loadLang('es'));
@@ -39,42 +37,66 @@ describe('translating content', () => {
   });
 });
 
-describe('Spanish', () => {
-  const catalog = es as Record<string, string>;
-  it('covers every content phrase the app can show', () => {
-    const live = recordPhrases();
-    for (const stage of STAGES) for (const unit of stage.units) tx(unit.title);
-    for (const family of families) {
-      tx(family.title);
-      tx(family.instruction);
-      const rng = makeRng(7);
-      const problems = Array.from({ length: 80 }, () => family.generate(rng));
-      for (const p of problems) family.solve(p);
-      for (const rule of family.rules) {
-        tx(rule.name);
-        tx(rule.plain);
-        tx(rule.fix);
-        for (const p of problems) if (rule.apply(p)) rule.working(p);
-      }
+/** Every phrase the content can show, found by running all of it. */
+function livePhrases(): string[] {
+  const live = recordPhrases();
+  for (const stage of STAGES) for (const unit of stage.units) tx(unit.title);
+  for (const family of families) {
+    tx(family.title);
+    tx(family.instruction);
+    const rng = makeRng(7);
+    const problems = Array.from({ length: 80 }, () => family.generate(rng));
+    for (const p of problems) family.solve(p);
+    for (const rule of family.rules) {
+      tx(rule.name);
+      tx(rule.plain);
+      tx(rule.fix);
+      for (const p of problems) if (rule.apply(p)) rule.working(p);
     }
-    stopRecording();
-    const missing = [...live].filter((phrase) => !catalog[phrase]);
-    expect(missing).toEqual([]);
-    // The list translators work from is up to date (npm run i18n:extract).
-    expect([...live].filter((phrase) => !(keys as string[]).includes(phrase))).toEqual([]);
-  });
+  }
+  stopRecording();
+  return [...live];
+}
 
-  it('keeps every value slot of the original', () => {
-    for (const [english, spanish] of Object.entries(catalog)) {
-      expect(placeholders(spanish), english).toEqual(placeholders(english));
-    }
+describe('the list translators work from', () => {
+  it('is up to date (npm run i18n:extract)', () => {
+    expect(livePhrases().filter((phrase) => !(keys as string[]).includes(phrase))).toEqual([]);
   });
+});
+
+// Every language the app offers, held to the same standard: nothing missing, nothing extra, and
+// every {0}, {1}… of the English still there.
+const appFiles = import.meta.glob<{ default: Record<string, string> }>('./ui.*.json', { eager: true });
+const contentFiles = import.meta.glob<{ default: Record<string, string> }>('./content.*.json', { eager: true });
+
+describe.each(LANGS.filter((lang) => lang.id !== 'en'))('$name', ({ id }) => {
+  const app = appFiles[`./ui.${id}.json`]?.default;
+  const content = contentFiles[`./content.${id}.json`]?.default;
 
   it('has every line of the app', () => {
+    expect(app, `ui.${id}.json`).toBeDefined();
+    expect(checkWords(uiEnglish(), app)).toEqual({ missing: [], unknown: [], slots: [], empty: [] });
+  });
+
+  it('covers every content phrase the app can show', () => {
+    expect(content, `content.${id}.json`).toBeDefined();
+    const report = checkWords(Object.fromEntries(livePhrases().map((phrase) => [phrase, phrase])), content);
+    expect({ missing: report.missing, slots: report.slots, empty: report.empty }).toEqual({ missing: [], slots: [], empty: [] });
+  });
+
+  it('is what the app shows once it is loaded', async () => {
+    await loadLang(id);
+    setContentLang(id);
+    expect(t('nav.settings')).toBe(app['nav.settings']);
+    expect(tx('Adding fractions')).toBe(content['Adding fractions']);
+  });
+});
+
+describe('Spanish', () => {
+  it('reads as it should', () => {
     setContentLang('es');
     expect(t('nav.path')).toBe('Camino');
     expect(t('today.patch', 'Suma-todo')).toBe('Parchea a Suma-todo');
-    expect(LANGS.map((l) => l.id)).toContain('es');
   });
 });
 

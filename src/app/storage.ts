@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/tr';
+import { LANGS } from '../i18n/ui';
 import type { Exam } from '../engine/exam';
 import type { StageId } from '../packs/curriculum';
 
@@ -22,6 +23,10 @@ export interface Settings {
   calm: boolean;
   /** 1 normal, 2 large, 3 larger. */
   textSize: 1 | 2 | 3;
+  /** Short sounds for the seal, the envelope and a patched bug. */
+  sound: boolean;
+  /** More space between letters and lines, and a plainer typeface. */
+  easy: boolean;
 }
 
 /** How the bet of the first visit went: the student wrote what Erra had sealed, the right answer, or something else. */
@@ -43,13 +48,12 @@ export interface Progress {
 const KEY = 'errata-progress-v1';
 
 export function emptyProgress(lang: Lang): Progress {
-  return { v: 2, onboarded: false, bet: null, settings: { lang, stage: 'secondary', calm: false, textSize: 1 }, skills: {}, exam: null };
+  return { v: 2, onboarded: false, bet: null, settings: { lang, stage: 'secondary', calm: false, textSize: 1, sound: true, easy: false }, skills: {}, exam: null };
 }
 
 const STATUSES: SkillStatus[] = ['patched', 'alive', 'clean', 'unsure'];
 const BETS: BetOutcome[] = ['fell', 'right', 'other'];
 const STAGES: StageId[] = ['primary', 'secondary', 'upper'];
-const LANGS: Lang[] = ['en', 'es'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []);
@@ -66,10 +70,12 @@ export function migrate(stored: unknown, lang: Lang): Progress {
 
   const given = isObject(stored.settings) ? stored.settings : {};
   const settings: Settings = {
-    lang: LANGS.includes(given.lang as Lang) ? (given.lang as Lang) : fresh.settings.lang,
+    lang: LANGS.some((known) => known.id === given.lang) ? (given.lang as Lang) : fresh.settings.lang,
     stage: STAGES.includes(given.stage as StageId) ? (given.stage as StageId) : fresh.settings.stage,
     calm: given.calm === true,
     textSize: given.textSize === 2 || given.textSize === 3 ? given.textSize : 1,
+    sound: given.sound !== false,
+    easy: given.easy === true,
   };
 
   const skills: Record<string, SkillRecord> = {};

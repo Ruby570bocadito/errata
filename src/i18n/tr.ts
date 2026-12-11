@@ -9,7 +9,7 @@
 //
 // This file depends on nothing, so the engine and the content can use it without pulling in the app.
 
-export type Lang = 'en' | 'es' | 'ar' | 'fr' | 'it';
+export type Lang = 'en' | 'es' | 'fr' | 'pt' | 'ar';
 type Catalog = Record<string, string>;
 
 const catalogs: Partial<Record<Lang, Catalog>> = {};
