@@ -60,7 +60,9 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 /* The line stays in front of the letter while it drops into the envelope. */
 .stage.sealing .bubble { flex-basis: 100%; z-index: 7; }
 .stage.sealing .env-wrap { align-self: flex-end; margin-bottom: 8px; }
-.stage.sealing .env-hash { position: absolute; z-index: 6; top: 100%; left: 16px; right: 16px; width: auto; }
+/* The fingerprint opens in the flow, below the envelope: it pushes the question down instead of covering it. */
+.stage.sealing .env-wrap:has(.env-hash) { flex-basis: 100%; }
+.stage.sealing .env-hash { position: static; width: 100%; }
 
 /* ---------- a question always fits the screen ----------
    Found on a real phone: the first screen, the bet, did not fit, and the keypad was cut. A phone
@@ -87,7 +89,7 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 
 /* Screens that are for reading (the opened envelope, your bug, the fix) can be longer than the
    screen. Their main button stays in reach at the bottom while the rest scrolls behind it. */
-main .card > .btn.primary:last-child, main .card > .btn.go:last-child { position: sticky; bottom: 12px; z-index: 4; }
+main .card > .btn.primary:last-child, main .card > .btn.go:last-child, main .card > .btn.stick { position: sticky; bottom: 12px; z-index: 4; }
 
 /* Leaving in the middle of a visit: a sheet that says what leaving means. */
 .sheet-back { position: fixed; inset: 0; z-index: 20; display: grid; align-items: end; justify-items: center; padding: 16px; background: rgba(30, 27, 34, .45); }
@@ -119,3 +121,7 @@ main .card > .btn.primary:last-child, main .card > .btn.go:last-child { position
 /* One mark for each question so far, each the same size: the row grows, it does not stretch. */
 .dots.count { justify-content: flex-start; }
 .dots.count i { flex: 0 0 34px; }
+
+/* An answer typed by hand can be anything: a table cell breaks it rather than the page. */
+.proof td, .proof th { overflow-wrap: anywhere; word-break: break-word; }
+.proof { table-layout: fixed; }

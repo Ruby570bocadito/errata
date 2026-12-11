@@ -18,8 +18,8 @@
       "named a bug %": 0,
       "the right one %": 0,
       "a wrong one %": 0,
-      "\"no bug\" %": 76.8,
-      "\"not sure\" %": 23.2,
+      "\"no bug\" %": 76.7,
+      "\"not sure\" %": 23.3,
       "questions": 4.7
     },
     {
@@ -27,8 +27,8 @@
       "named a bug %": 0,
       "the right one %": 0,
       "a wrong one %": 0,
-      "\"no bug\" %": 97.6,
-      "\"not sure\" %": 2.4,
+      "\"no bug\" %": 97.5,
+      "\"not sure\" %": 2.5,
       "questions": 5
     },
     {
@@ -55,16 +55,16 @@
       "the right one %": 54.5,
       "a wrong one %": 0.8,
       "\"no bug\" %": 22.1,
-      "\"not sure\" %": 22.6,
+      "\"not sure\" %": 22.5,
       "questions": 4.9
     },
     {
       "student": "two bugs at once",
       "named a bug %": 64.5,
-      "the right one %": 64,
+      "the right one %": 63.9,
       "a wrong one %": 0.6,
-      "\"no bug\" %": 1.9,
-      "\"not sure\" %": 33.5,
+      "\"no bug\" %": 2,
+      "\"not sure\" %": 33.6,
       "questions": 5.1
     }
   ],
@@ -77,6 +77,6 @@
     "pow-basic": 30,
     "density": 10,
     "eng-plural": 38,
-    "mole-calc": 10
+    "mole-calc": 11
   }
 }

@@ -107,7 +107,16 @@ npm run quality:report   # per skill: how often each bug applies, fails and diff
 npm run bench     # simulated students
 npm run bench:unlisted   # rules that are not in the library
 npm run build
+npx tsx tools/sweep.ts http://localhost:4173/   # every bug, played in a real Chrome (needs npm run preview)
 ```
+
+`tools/sweep.ts` plays 392 whole visits in headless Chrome: every one of the 140 bugs in Spanish,
+a right-answer visit and a skipped visit for each skill, and the first bug of each skill in the
+other four languages. The same visit runs in Node beside it, so every question, sealed answer
+and bug name on the screen is checked against the engine. On December 11 it found one visit
+where Chrome and Node chose a different question after a near tie; the engine now breaks near
+ties the same way everywhere, and the sweep passed 392 of 392
+(`benchmarks/sweep-2026-12-11.json`).
 
 ## Map of the code
 
@@ -181,9 +190,9 @@ After three answers, how often had the engine sealed the exact wrong answer that
 
 | Answers that do not follow the bug | Errata | Always betting on the most common bug |
 |---|---|---|
-| 1 in 10 | 93.1% | 53.6% |
-| 2 in 10 | 83.2% | 51.9% |
-| 4 in 10 | 54.4% | 46.1% |
+| 1 in 10 | 93.1% | 53.8% |
+| 2 in 10 | 83.3% | 51.9% |
+| 4 in 10 | 54.4% | 46.2% |
 
 Two things to keep in mind when reading this table. The engine's own settings assume about the
 middle row's amount of noise, and they were set by hand, not fitted to people: with more noise
@@ -213,12 +222,12 @@ The table above looks at one prediction. This one plays the whole visit (`npm ru
 | Student | Erra names their bug | Names another | Says "no bug" | Says "not sure" |
 |---|---|---|---|---|
 | Knows it, slips 15% of the time | never | never | 94.9% | 5.1% |
-| Knows it, slips 30% of the time | never | never | 76.8% | 23.2% |
-| Knows it, one slip that looks like a bug | never | never | 97.6% | 2.4% |
+| Knows it, slips 30% of the time | never | never | 76.7% | 23.3% |
+| Knows it, one slip that looks like a bug | never | never | 97.5% | 2.5% |
 | Follows a bug every time | 100% | 0% | 0% | 0% |
 | Follows it 3 times in 4 | 89.1% | 0.5% | 3.5% | 6.9% |
-| Follows it half the time | 54.5% | 0.8% | 22.1% | 22.6% |
-| Has two bugs at once | 64.0% (one of them) | 0.6% | 1.9% | 33.5% |
+| Follows it half the time | 54.5% | 0.8% | 22.1% | 22.5% |
+| Has two bugs at once | 63.9% (one of them) | 0.6% | 2.0% | 33.6% |
 
 - In 25,200 visits by students with no bug, Erra never named one.
 - When it names another bug, the visits we looked at were all of one kind: the student happened

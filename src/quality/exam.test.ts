@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, daysBetween, localDay, planExam, readExam, type SkillState } from '../engine/exam';
+import { addDays, daysBetween, examDayIn, localDay, planExam, readExam, type SkillState } from '../engine/exam';
 import { families } from '../packs/index';
 import { TOPICS, UNCOVERED } from '../packs/topics';
 import { stageSkills } from '../packs/curriculum';
-import { DEV_TEXTS, HELD_OUT_TEXTS, PRIMARY_HELD_OUT, PRIMARY_TEXTS, REPORTED_TEXTS, UPPER_HELD_OUT, UPPER_TEXTS, type ExamText } from './exam-texts';
+import { DEV_TEXTS, HELD_OUT_TEXTS, PRIMARY_HELD_OUT, PRIMARY_TEXTS, REPORTED_TEXTS, TESTER_TEXTS, UPPER_HELD_OUT, UPPER_TEXTS, type ExamText } from './exam-texts';
 
 // The gate of the exam mode: of the skills it says are on the exam, at least 7 in 10 must be
 // (precision), and of those that are, it must find at least 85 in 100 (coverage).
@@ -47,7 +47,7 @@ describe('reading what is on an exam', () => {
   });
 
   it('passes the gate on the texts it was written with', () => {
-    const result = measure([...DEV_TEXTS, ...PRIMARY_TEXTS, ...UPPER_TEXTS, ...REPORTED_TEXTS]);
+    const result = measure([...DEV_TEXTS, ...PRIMARY_TEXTS, ...UPPER_TEXTS, ...REPORTED_TEXTS, ...TESTER_TEXTS]);
     console.log(`texts used while writing: precision ${(result.precision * 100).toFixed(0)}%, coverage ${(result.coverage * 100).toFixed(0)}%, uncovered topics recognised ${(result.topics * 100).toFixed(0)}%\n  ${result.notes.join('\n  ')}`);
     expect(result.precision).toBeGreaterThanOrEqual(PRECISION);
     expect(result.coverage).toBeGreaterThanOrEqual(COVERAGE);
@@ -129,3 +129,22 @@ describe('a chat message, the way it is really written', () => {
     expect(reading.uncovered).toEqual([]);
   });
 });
+
+describe('the day of the exam, when the text says it', () => {
+  // Friday 11 December 2026.
+  const today = '2026-12-11';
+  it('reads tomorrow, the day after, today and weekdays', () => {
+    expect(examDayIn('el examen es mañana', today)).toBe('2026-12-12');
+    expect(examDayIn('Test tomorrow: fractions', today)).toBe('2026-12-12');
+    expect(examDayIn('pasado mañana entra todo', today)).toBe('2026-12-13');
+    expect(examDayIn('Test on Friday', today)).toBe('2026-12-18');
+    expect(examDayIn('el miércoles examen de mates', today)).toBe('2026-12-16');
+    expect(examDayIn('hoy a última hora', today)).toBe(today);
+  });
+  it('says nothing when no day, or more than one, is named', () => {
+    expect(examDayIn('fracciones y potencias', today)).toBe(null);
+    expect(examDayIn('el lunes fracciones y el jueves potencias', today)).toBe(null);
+    expect(examDayIn('repasa por la mañana', today)).toBe(null);
+  });
+});
+

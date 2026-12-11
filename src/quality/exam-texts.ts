@@ -149,6 +149,22 @@ export const REPORTED_TEXTS: ExamText[] = [
   },
 ];
 
+/** Written by a tester who tried to break the reader (December 11), and the reader then fixed. */
+export const TESTER_TEXTS: ExamText[] = [
+  {
+    name: 'a class chat spelt by ear',
+    text: 'profe dijo q entra lo de las fraciones, ecuasiones d primer grado y potensias, tmb los negativos y el %',
+    skills: ['frac-add', 'frac-sub', 'frac-mult', 'frac-div', 'linear-eq', 'eq-brackets', 'eq-both-sides', 'pow-basic', 'pow-product', 'neg-sq', 'int-sub-neg', 'int-mult', 'percent-change'],
+    uncovered: [],
+  },
+  {
+    name: 'a topic named as in, then ruled out',
+    text: 'Entra fracciones, potencias y ecuaciones, pero no entran las potencias.',
+    skills: ['frac-add', 'frac-sub', 'frac-mult', 'frac-div', 'linear-eq', 'eq-brackets', 'eq-both-sides'],
+    uncovered: [],
+  },
+];
+
 export const PRIMARY_HELD_OUT: ExamText[] = [
   {
     name: 'primary, a message between classmates',

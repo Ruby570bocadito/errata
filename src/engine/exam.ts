@@ -57,6 +57,28 @@ export function sumsOf(text: string): string {
 
 const NEGATION = /\b(?:no entran?|no caen?|no van?|no hay que estudiar|excepto|salvo|menos (?:lo de|el|la|los|las)|sin (?:el|la|los|las)|except|apart from|but not|not including|without|is not on|are not on)\b/g;
 
+/**
+ * A name as a pattern that forgives how people spell in a chat: "fraciones" and "frasiones" for
+ * "fracciones", "potensias" for "potencias", "ecuasiones" for "ecuaciones", "vien" for "bien".
+ * Built on the plain form, so that one character of the pattern still stands for one of the text.
+ */
+function spoken(term: string): string {
+  let out = '';
+  for (let i = 0; i < term.length; i++) {
+    const ch = term[i];
+    const next = term[i + 1] ?? '';
+    if (ch === 'c' && next === 'c') {
+      // "cc" is often written with one c, or as "cs".
+      out += 'c?[csz]';
+      i++;
+    } else if ((ch === 'c' && (next === 'e' || next === 'i')) || ch === 's' || ch === 'z') out += '[csz]';
+    else if (ch === 'b' || ch === 'v') out += '[bv]';
+    else if (ch === 'h' && i === 0) out += 'h?';
+    else out += ch.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  }
+  return out;
+}
+
 interface Hit {
   start: number;
   end: number;
@@ -82,8 +104,8 @@ export function readExam(text: string, topics: Record<string, Topic>, uncoveredT
   const taken = new Uint8Array(wordText.length);
   const hits: Hit[] = [];
   for (const { term, targets } of names) {
-    // In a chat "de" is often just "d" ("cambios d unidades").
-    const escaped = term.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&').replace(/ de /g, ' de? ');
+    // In a chat "de" is often just "d" ("cambios d unidades"), and spelling is by ear.
+    const escaped = spoken(term).replace(/ de /g, ' de? ');
     for (const match of wordText.matchAll(new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'g'))) {
       const start = match.index;
       const end = start + match[0].length;
@@ -134,12 +156,17 @@ export function readExam(text: string, topics: Record<string, Topic>, uncoveredT
     skills.set(id, found);
   };
   const uncovered = new Map<number, string>();
+  // A topic ruled out anywhere is out, even if the same text names it as in: "entran fracciones
+  // y potencias, pero no entran las potencias" means no powers.
+  const excluded = new Set(hits.filter(ruledOut).map((hit) => hit.target));
   for (const hit of hits) {
-    if (ruledOut(hit)) continue;
+    if (excluded.has(hit.target)) continue;
     if (hit.target.startsWith('#')) {
       const index = Number(hit.target.slice(1));
       if (!uncovered.has(index)) uncovered.set(index, snippet(hit.start, hit.end));
-    } else note(hit.target, 1, snippet(hit.start, hit.end));
+      // What gave a topic away is the name itself, as written: a longer stretch of the text
+      // mixed topics together ("potencias y ecuaciones" shown as the reason for equations).
+    } else note(hit.target, 1, text.slice(hit.start, hit.end).replace(/\s+/g, ' ').trim());
   }
 
   // Exercises: what the skill's own questions look like, wherever they appear.
@@ -203,6 +230,28 @@ export function daysBetween(from: string, to: string): number {
 export function addDays(day: string, days: number): string {
   const [y, m, d] = day.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+const WEEKDAYS: Array<[RegExp, number]> = [
+  [/\b(?:domingo|sunday)\b/, 0], [/\b(?:lunes|monday)\b/, 1], [/\b(?:martes|tuesday)\b/, 2], [/\b(?:miercoles|wednesday)\b/, 3],
+  [/\b(?:jueves|thursday)\b/, 4], [/\b(?:viernes|friday)\b/, 5], [/\b(?:sabado|saturday)\b/, 6],
+];
+
+/**
+ * The day of the exam, when the text says it: "mañana", "pasado mañana", "el viernes", "on
+ * Friday", "hoy". A weekday is the next one to come (today's own name means next week's).
+ * Null when the text names no day, or more than one.
+ */
+export function examDayIn(text: string, today: string): string | null {
+  const words = plain(text);
+  const found = new Set<string>();
+  if (/\bpasado manana\b/.test(words)) found.add(addDays(today, 2));
+  else if (/\b(?:manana|tomorrow)\b/.test(words) && !/\bpor la manana\b|\bde la manana\b/.test(words)) found.add(addDays(today, 1));
+  if (/\b(?:hoy|today)\b/.test(words)) found.add(today);
+  const [y, m, d] = today.split('-').map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  for (const [name, day] of WEEKDAYS) if (name.test(words)) found.add(addDays(today, ((day - weekday + 7) % 7) || 7));
+  return found.size === 1 ? [...found][0] : null;
 }
 
 /** A visit takes a few minutes: the night before, this many fit in about twenty. */

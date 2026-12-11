@@ -57,6 +57,11 @@ describe('the code a student gives their teacher', () => {
     expect(caught / tried).toBeGreaterThan(0.97);
   });
 
+  it('says how many codes were repeated', () => {
+    const a = encodeClassCode([randomStop()], 9);
+    expect(findClassCodes(`${a} ${a} ${a}`).repeated).toBe(2);
+  });
+
   it('finds the codes in a class chat pasted whole, once each', () => {
     const a = encodeClassCode([randomStop()], 1);
     const b = encodeClassCode([randomStop(), randomStop()], 2);
@@ -92,8 +97,11 @@ describe('the link of a class check', () => {
     expect(readCheckLink('#clase=frac-add.neg-sq')).toEqual(['frac-add', 'neg-sq']);
     expect(readCheckLink('#class=frac-add')).toEqual(['frac-add']);
     expect(readCheckLink('#clase=frac-add.no-such-skill')).toEqual(['frac-add']);
-    expect(readCheckLink('#clase=a.b.c.d')).toBe(null);
-    expect(readCheckLink('#clase=frac-add.neg-sq.pow-basic.int-mult')).toBe(null);
+    // A link with nothing usable is still a class link: the student is told it does not work.
+    expect(readCheckLink('#clase=a.b.c.d')).toEqual([]);
+    expect(readCheckLink('#clase=')).toEqual([]);
+    // More than three: the first three.
+    expect(readCheckLink('#clase=frac-add.neg-sq.pow-basic.int-mult')).toEqual(['frac-add', 'neg-sq', 'pow-basic']);
     expect(readCheckLink('#demo')).toBe(null);
   });
 });

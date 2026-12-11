@@ -91,6 +91,17 @@ export function App() {
     };
   }, [settings.lang]);
 
+  // A class link can arrive while the app is already open (a phone that keeps the app in a tab,
+  // or an installed app that receives the link): it opens the check there and then.
+  useEffect(() => {
+    const onHash = () => {
+      const linked = linkedView();
+      if (linked) setView(linked);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
   // Every screen opens at its top, whatever the one before was scrolled to.
   const opened = useRef(false);
   useEffect(() => {
@@ -107,7 +118,23 @@ export function App() {
       if (!DEMO) saveProgress(next);
       return next;
     });
-  const setSettings = (patch: Partial<Settings>) => update((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
+  const [langFailed, setLangFailed] = useState(false);
+  const setSettings = (patch: Partial<Settings>) => {
+    // A language is switched on only once its words are here. Offline, the first time, they
+    // cannot be fetched: the app stays in the language it was in and says why.
+    if (patch.lang && patch.lang !== settings.lang) {
+      const wanted = patch.lang;
+      loadLang(wanted).then(
+        () => {
+          setLangFailed(false);
+          update((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
+        },
+        () => setLangFailed(true),
+      );
+      return;
+    }
+    update((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
+  };
   const openSkill = (familyId: string) => setView({ name: 'session', familyId, visit: 0, fool: false });
 
   let screen: ReactNode;
@@ -190,6 +217,7 @@ export function App() {
         onBack={() => setView({ name: 'tabs' })}
         onIntro={() => setView({ name: 'intro' })}
         onTeacher={() => setView({ name: 'teacher' })}
+        langFailed={langFailed}
         onErase={() => {
           if (!DEMO) clearProgress();
           update((p) => ({ ...emptyProgress(p.settings.lang), onboarded: true, bet: p.bet, settings: p.settings }));
@@ -285,13 +313,14 @@ function SkillRow({ family, onOpen }: { family: Family; onOpen: () => void }) {
 
 // ---------- settings ----------
 
-function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, onTeacher, onErase }: {
+function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, onTeacher, onErase, langFailed }: {
   settings: Settings;
   hasProgress: boolean;
   onSettings: (patch: Partial<Settings>) => void;
   onBack: () => void;
   onIntro: () => void;
   onTeacher: () => void;
+  langFailed: boolean;
   onErase: () => void;
 }) {
   const [armed, setArmed] = useState(false);
@@ -310,6 +339,7 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
               {LANGS.map((lang) => <option key={lang.id} value={lang.id}>{lang.name}{lang.beta ? ' (beta)' : ''}</option>)}
             </select>
           </label>
+          {langFailed && <p className="error" role="alert">{t('lang.offline')}</p>}
           <label className="field">
             <span className="field-label">{t('settings.stage')}</span>
             <select value={settings.stage} onChange={(event) => onSettings({ stage: event.target.value as StageId })}>

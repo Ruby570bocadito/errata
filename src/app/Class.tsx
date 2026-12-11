@@ -69,6 +69,21 @@ export function ClassCheck({ skills, onResult, onDone }: {
     else record(index, 'not asked');
   };
 
+  if (skills.length === 0) {
+    // A class link that names nothing usable: say so, and let the student into the app.
+    return (
+      <>
+        <section className="stage side">
+          <Bubble text={t('class.invalid')} />
+          <Erra pose="oops" size={96} />
+        </section>
+        <main className="content">
+          <button className="btn primary" onClick={onDone}>{t('class.code.done')}</button>
+        </main>
+      </>
+    );
+  }
+
   if (step.name === 'visit') {
     const id = skills[step.index];
     return (
@@ -77,6 +92,7 @@ export function ClassCheck({ skills, onResult, onDone }: {
         family={familyById(id)}
         back={t(step.index === last ? 'class.toCode' : 'class.next')}
         moveOnFromBug
+        leaving={{ text: t('class.leave.text'), button: t(step.index === last ? 'class.toCode' : 'class.leave.button') }}
         onSummary={(summary) => (summaries.current[step.index] = summary)}
         onExit={() => afterVisit(step.index)}
         onResult={(status, bugId) => onResult(id, status, bugId)}
@@ -150,7 +166,7 @@ export function ClassCheck({ skills, onResult, onDone }: {
             <div className="stack-s">
               <span className="eyebrow">{t('class.code.says')}</span>
               <ul className="class-says">
-                {done.map((stop) => <li key={stop.skill}><strong>{tx(familyById(stop.skill).title)}</strong>: {outcomeText(stop)}</li>)}
+                {done.map((stop) => <li key={stop.skill}>{t('class.says.line', tx(familyById(stop.skill).title), outcomeText(stop))}</li>)}
               </ul>
             </div>
             <p className="note">{t('class.code.private')}</p>
@@ -187,8 +203,10 @@ function outcomeText(stop: StopResult): string {
   const rule = stop.bugId ? ruleById(stop.bugId) : undefined;
   const name = rule ? tx(rule.name) : '';
   const sealed = stop.sealed === 0 ? '' : ` ${t(stop.matched ? 'class.says.hit' : 'class.says.miss', stop.sealed)}`;
-  if (stop.outcome === 'bug') return t('class.says.bug', name) + sealed;
-  if (stop.outcome === 'patched') return t('class.says.patched', name) + sealed;
+  // The answer to "is this how you did it?" travels in the code, so it is said here too.
+  const said = stop.recognised === 'yes' ? ` ${t('class.says.saidYes')}` : stop.recognised === 'no' ? ` ${t('class.says.saidNo')}` : stop.recognised === 'not sure' ? ` ${t('class.says.saidUnsure')}` : '';
+  if (stop.outcome === 'bug') return t('class.says.bug', name) + sealed + said;
+  if (stop.outcome === 'patched') return t('class.says.patched', name) + sealed + said;
   if (stop.outcome === 'clean') return t('class.says.clean');
   if (stop.outcome === 'own') return t('class.says.own') + sealed;
   if (stop.outcome === 'unsure') return t('class.says.unsure') + sealed;
@@ -235,7 +253,7 @@ export function ClassRoom({ stage: startStage, onExit }: { stage: StageId; onExi
               </div>
             </div>
           ))}
-          <p className="tiny muted">{t('room.pickHint')}</p>
+          <p className="tiny muted">{t('room.picked', chosen.length)} · {t('room.pickHint')}</p>
         </div>
 
         {link && (
@@ -266,7 +284,7 @@ export function ClassRoom({ stage: startStage, onExit }: { stage: StageId; onExi
 
 /** What a class's codes add up to. */
 function Results({ found }: { found: ReturnType<typeof findClassCodes> }) {
-  const { codes, unreadable } = found;
+  const { codes, unreadable, repeated } = found;
   if (codes.length === 0) return <p className="subtitle">{unreadable ? t('room.noneValid', unreadable) : t('room.none')}</p>;
 
   const stops = codes.flatMap((code) => code.stops);
@@ -279,7 +297,11 @@ function Results({ found }: { found: ReturnType<typeof findClassCodes> }) {
 
   return (
     <div className="stack">
-      <p className="subtitle">{t('room.read', codes.length)}{unreadable ? ` ${t('room.unreadable', unreadable)}` : ''}</p>
+      <p className="subtitle">
+        {t('room.read', codes.length)}
+        {unreadable ? ` ${t('room.unreadable', unreadable)}` : ''}
+        {repeated ? ` ${t('room.repeated', repeated)}` : ''}
+      </p>
       <div className="room-record">
         <strong>{t('room.record', sealed, matched)}</strong>
         {asked.length > 0 && <span>{t('room.recognised', yes, asked.length)}</span>}
@@ -288,27 +310,37 @@ function Results({ found }: { found: ReturnType<typeof findClassCodes> }) {
       {skills.map((skill) => {
         const here = stops.filter((stop) => stop.skill === skill);
         const finished = here.filter((stop) => stop.outcome !== 'unfinished');
-        const bugs = new Map<string, number>();
-        for (const stop of here) if (stop.bugId) bugs.set(stop.bugId, (bugs.get(stop.bugId) ?? 0) + 1);
-        const ranked = [...bugs].sort((a, b) => b[1] - a[1]);
+        // Each bug: how many students Erra found it in, and how many of them patched it there and then.
+        const bugs = new Map<string, { found: number; patched: number }>();
+        for (const stop of here) {
+          if (!stop.bugId) continue;
+          const row = bugs.get(stop.bugId) ?? { found: 0, patched: 0 };
+          row.found++;
+          if (stop.outcome === 'patched') row.patched++;
+          bugs.set(stop.bugId, row);
+        }
+        const ranked = [...bugs].sort((a, b) => b[1].found - a[1].found);
         const clean = here.filter((stop) => stop.outcome === 'clean').length;
         const unclear = here.filter((stop) => stop.outcome === 'unsure' || stop.outcome === 'own').length;
-        const top = ranked[0] ? ruleById(ranked[0][0]) : undefined;
+        const unfinished = here.filter((stop) => stop.outcome === 'unfinished').length;
+        // What to explain again is what is still alive: a bug patched during the check is not.
+        const alive = ranked.filter(([, row]) => row.found > row.patched).sort((a, b) => b[1].found - b[1].patched - (a[1].found - a[1].patched));
+        const top = alive[0] ? ruleById(alive[0][0]) : undefined;
         return (
           <div key={skill} className="room-skill stack-s">
             <h3 className="subtitle">{tx(familyById(skill).title)} <span className="tiny muted">{t('room.did', finished.length)}</span></h3>
-            {ranked.map(([bugId, count]) => {
+            {ranked.map(([bugId, row]) => {
               const rule = ruleById(bugId);
               return (
                 <div key={bugId} className="room-row">
-                  <BugFace id={bugId} size={28} />
-                  <span className="room-name">{rule ? tx(rule.name) : bugId}</span>
-                  <span className="room-bar" aria-hidden="true"><i style={{ width: `${Math.round((count / Math.max(1, finished.length)) * 100)}%` }} /></span>
-                  <strong>{count}</strong>
+                  <BugFace id={bugId} size={28} patched={row.patched === row.found} />
+                  <span className="room-name">{rule ? tx(rule.name) : bugId}{row.patched ? <span className="tiny muted"> · {t('room.patchedCount', row.patched)}</span> : null}</span>
+                  <span className="room-bar" aria-hidden="true"><i style={{ width: `${Math.round((row.found / Math.max(1, finished.length)) * 100)}%` }} /></span>
+                  <strong>{row.found}</strong>
                 </div>
               );
             })}
-            <span className="small muted">{t('room.cleanUnclear', clean, unclear)}</span>
+            <span className="small muted">{t('room.counts', clean, unclear, unfinished)}</span>
             {top && (
               <div className="note">
                 <strong>{t('room.tomorrow', tx(top.name))}</strong> {decimals(tx(top.fix))}

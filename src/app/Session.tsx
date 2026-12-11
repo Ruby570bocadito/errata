@@ -1,6 +1,6 @@
 import { Children, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { parseAnswer } from '../engine/answers';
-import { HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase, type Question, type Turn } from '../engine/session';
+import { HUNT_MAX, HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase, type Question, type Turn } from '../engine/session';
 import type { StopOutcome } from './classCode';
 import { readMistake } from '../engine/entry';
 import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } from '../engine/synth';
@@ -77,6 +77,8 @@ interface Props {
   onSummary?: (summary: VisitSummary) => void;
   /** Once the bug is named, offer to move on as well as to fix it (a class check is short). */
   moveOnFromBug?: boolean;
+  /** What leaving in the middle means here, and the button for it, when it is not the usual. */
+  leaving?: { text: string; button: string };
 }
 
 /** What a visit came to, for a class check: the outcome and Erra's sealed predictions. */
@@ -102,7 +104,7 @@ export function summarize(session: SkillSession): VisitSummary {
   return { outcome: 'unfinished', bugId: null, sealed, matched };
 }
 
-export function Session({ family, fool = false, brought, known, back, onExit: exitTo, onResult, onRestart, onSummary, moveOnFromBug = false }: Props) {
+export function Session({ family, fool = false, brought, known, back, onExit: exitTo, onResult, onRestart, onSummary, moveOnFromBug = false, leaving: leavingText }: Props) {
   const backLabel = back ?? t('end.back');
   const ref = useRef<SkillSession | null>(null);
   if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool, brought, known, seed: demoSeed });
@@ -251,7 +253,8 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
       // What Erra says while it watches never depends on whether the answer was right. Until the
       // review the student is told nothing about that, not even by a look: ten simulated users
       // out of ten were fine with the silence, and four were put off by lines that gave it away.
-      line = (['erra.hunt.1', 'erra.hunt.2', 'erra.hunt.3', 'erra.hunt.5'] as const)[(turn - 1) % 4];
+      // "One more, and I decide" only when it is true: before the last question Erra may ask.
+      line = turn >= HUNT_MAX - 1 ? 'erra.hunt.5' : (['erra.hunt.1', 'erra.hunt.2', 'erra.hunt.3'] as const)[(turn - 1) % 3];
     }
   } else if (phase === 'call') {
     [pose, line] = ['smug', custom ? 'erra.call.custom' : fool ? 'erra.call.fool' : 'erra.call'];
@@ -464,7 +467,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
           <div className="card stack">
             <span className="eyebrow">{t(session.rulesTried > 0 ? 'end.noRule' : 'end.noSingle')}</span>
             <p className="subtitle">{session.rulesTried > 0 ? t('end.noRuleText', count(session.rulesTried)) : t('end.noSingleText')}</p>
-            {session.rulesTried > 0 && <p className="note">{t('end.limit', MAX_NUMBERS)}</p>}
+            {session.rulesTried > 0 && <p className="note">{family.answerKind === 'text' ? t('end.limitWords') : t('end.limit', MAX_NUMBERS)}</p>}
             <Review family={family} turns={session.turns} />
             <button className="btn primary" onClick={onRestart}>{t('end.retry')}</button>
             <button className="link" onClick={onExit}>{backLabel}</button>
@@ -475,9 +478,9 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
         <div className="sheet-back" onClick={() => setLeaving(false)}>
           <div className="sheet card stack" role="dialog" aria-modal="true" aria-label={t('exit.title')} onClick={(event) => event.stopPropagation()}>
             <h2 className="subtitle">{t('exit.title')}</h2>
-            <p>{bug && phase !== 'hunt' && phase !== 'call' ? t('exit.bug', custom ? t('bug.ownRule') : tx(bug.name)) : t('exit.hunt')}</p>
+            <p>{leavingText ? leavingText.text : bug && phase !== 'hunt' && phase !== 'call' ? t('exit.bug', custom ? t('bug.ownRule') : tx(bug.name)) : t('exit.hunt')}</p>
             <button type="button" className="btn primary" autoFocus onClick={() => setLeaving(false)}>{t('exit.stay')}</button>
-            <button type="button" className="btn" onClick={onExit}>{t('exit.leave')}</button>
+            <button type="button" className="btn" onClick={onExit}>{leavingText ? leavingText.button : t('exit.leave')}</button>
           </div>
         </div>
       )}
@@ -515,6 +518,15 @@ function Meter({ label, total, on, bug = false, spoken, count = false }: { label
       </div>
     </div>
   );
+}
+
+/**
+ * The letters of a rule Erra wrote itself, with what they stood for in the last question
+ * ("a = 3 · e = 2"), so that "a ** e + 1" means something to a student.
+ */
+function letters(code: string, problem: Problem): string | null {
+  const used = [...new Set(code.match(/\b[a-z]\b/g) ?? [])].filter((name) => typeof problem.data[name] === 'number');
+  return used.length ? used.map((name) => `${name} = ${pretty(String(problem.data[name]))}`).join(' · ') : null;
 }
 
 export function Steps({ family, problem }: { family: Family; problem: Problem }) {
@@ -647,6 +659,7 @@ export function QuestionCard(props: {
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="send"
+            maxLength={40}
             // The phone's keyboard takes half the screen: once it is up, the button goes back into view.
             onFocus={(event) => {
               const button = event.currentTarget.closest('.card')?.querySelector('.btn.primary');
@@ -697,8 +710,9 @@ export function Reveal({ turn, family, onNext, next }: { turn: Turn; family: Fam
       </div>
       <p className="subtitle center">{turn.isRight ? t('reveal.right') : t('reveal.rightWas', pretty(turn.right.show))}</p>
       {!turn.isRight && <Steps family={family} problem={turn.problem} />}
+      {/* The way on stays in reach; the proof of the seal comes right after it, never under it. */}
+      <button className="btn primary stick" onClick={onNext}>{next ?? t('q.next')}</button>
       <VerifySeal turn={turn} />
-      <button className="btn primary" onClick={onNext}>{next ?? t('q.next')}</button>
     </OpenedCard>
   );
 }
@@ -784,8 +798,8 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
             <div className="big"><Ltr>{pretty(called.raw)}</Ltr></div>
           </div>
         </div>
+        <button className="btn primary stick" onClick={onUnmask}>{t('bug.who')}</button>
         <VerifySeal turn={called} />
-        <button className="btn primary" onClick={onUnmask}>{t('bug.who')}</button>
       </OpenedCard>
     );
   }
@@ -804,6 +818,7 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
           <span className="eyebrow">{t(custom ? 'bug.wroteCode' : 'bug.asCode')}</span>
           <div className="code" dir="ltr">{bug.code}</div>
           {custom && <p className="small">{t('bug.lastQuestion')} <strong><Ltr>{pretty(bug.working(called.problem))}</Ltr></strong></p>}
+          {custom && letters(bug.code, called.problem) && <p className="tiny muted">{t('bug.letters', letters(bug.code, called.problem)!)}</p>}
         </div>
         {/* The proof is one tap away, with its result always in sight. */}
         <details className="verify proof-fold">

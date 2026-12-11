@@ -55,7 +55,8 @@ await run(`document.querySelectorAll('.tabbar-btn')[1]?.click()`); await sleep(7
 await run(`for (const d of document.querySelectorAll('details.unit')) d.open = true; [...document.querySelectorAll('.stop')].find((b) => /fracciones|fractions/i.test(b.textContent))?.click()`); await sleep(1200);
 await measure('7-pregunta', true);
 for (let i = 0; i < 8; i++) {
-  const p = await run(`return document.querySelector('.question .prompt')?.textContent ?? ''`);
+  // Fractions are drawn stacked; each one carries "a/b" in its label, so the prompt is read from there.
+  const p = await run(`const el = document.querySelector('.question .prompt'); if (!el) return ''; const c = el.cloneNode(true); for (const f of c.querySelectorAll('.frac')) f.replaceWith(f.getAttribute('aria-label') ?? f.textContent); return c.textContent.replace(/\\s+/g, ' ')`);
   const m = /(\d+)\/(\d+) \+ (\d+)\/(\d+)/.exec(p);
   if (!m) break;
   if (await run(`return !!document.querySelector('.stage.sealing')`)) await measure('8-sellada', true);

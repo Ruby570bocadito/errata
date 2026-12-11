@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { addDays, daysBetween, localDay, readExam, type Exam, type ExamPlan, type ExamReading } from '../engine/exam';
+import { addDays, daysBetween, examDayIn, localDay, readExam, type Exam, type ExamPlan, type ExamReading } from '../engine/exam';
 import { contentLang, tx } from '../i18n/tr';
 import { t } from '../i18n/ui';
 import { stageById, type StageId } from '../packs/curriculum';
@@ -101,6 +101,12 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
     setChosen(new Set([...chosen, ...mine.skills.map((skill) => skill.id)]));
     setUncovered(mine.uncovered.map((u) => UNCOVERED[u.index].name.en));
     setElsewhere(result.skills.filter((skill) => !inStage.has(skill.id)).map((skill) => skill.id));
+    // "el viernes", "mañana", "on Friday": the day the text names becomes the exam's day.
+    const named = examDayIn(text, today);
+    if (named) {
+      setDate(named);
+      setOther(![1, 2, 3].includes(daysBetween(today, named)));
+    }
   };
   const toggle = (id: string) => {
     const next = new Set(chosen);
@@ -198,7 +204,7 @@ function Plan({ exam, plan, progress, onOpen, onMistake, onChange, onRemove }: {
   const watch = (
     <div className="card stack">
       <span className="eyebrow">{t('exam.watch')}</span>
-      {plan.watch.length === 0 && <p>{t(visited >= exam.skills.length ? 'exam.watchClean' : 'exam.watchNone')}</p>}
+      {plan.watch.length === 0 && <p>{t(visited >= exam.skills.length ? 'exam.watchClean' : plan.daysLeft <= 0 ? 'exam.watchNoneToday' : 'exam.watchNone')}</p>}
       {plan.watch.map(({ bugId, patched }) => {
         const rule = ruleById(bugId);
         if (!rule) return null;

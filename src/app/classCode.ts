@@ -165,10 +165,11 @@ export function decodeClassCode(code: string): { stops: StopResult[]; tag: numbe
 }
 
 /** Every valid code in a piece of text: a class chat pasted whole, a list, anything. */
-export function findClassCodes(text: string): { codes: Array<{ code: string; stops: StopResult[]; tag: number }>; unreadable: number } {
+export function findClassCodes(text: string): { codes: Array<{ code: string; stops: StopResult[]; tag: number }>; unreadable: number; repeated: number } {
   const candidates = text.match(/[0-9A-Za-z]{4}(?:-[0-9A-Za-z]{1,4}){1,4}/g) ?? [];
   const codes: Array<{ code: string; stops: StopResult[]; tag: number }> = [];
   let unreadable = 0;
+  let repeated = 0;
   const seen = new Set<string>();
   for (const candidate of candidates) {
     const read = decodeClassCode(candidate);
@@ -178,17 +179,23 @@ export function findClassCodes(text: string): { codes: Array<{ code: string; sto
       continue;
     }
     const key = candidate.toUpperCase().replace(/-/g, '');
-    if (seen.has(key)) continue;
+    if (seen.has(key)) {
+      repeated++;
+      continue;
+    }
     seen.add(key);
     codes.push({ code: candidate.toUpperCase(), ...read });
   }
-  return { codes, unreadable };
+  return { codes, unreadable, repeated };
 }
 
-/** A check is a list of one to three skills, written in the link after #clase=. */
+/**
+ * A check is a list of one to three skills, written in the link after #clase=. A link cut or
+ * mistyped on the way still opens a check: with the skills it names that exist, the first three.
+ * Null when the address is not a class link; an empty list when it is one with nothing usable.
+ */
 export function readCheckLink(hash: string): string[] | null {
-  const found = /^#(?:clase|class)=([a-z0-9.-]+)$/.exec(hash);
+  const found = /^#(?:clase|class)=(.*)$/.exec(hash);
   if (!found) return null;
-  const skills = [...new Set(found[1].split('.'))].filter((id) => CODE_TABLE_V1.some(([known]) => known === id));
-  return skills.length >= 1 && skills.length <= 3 ? skills : null;
+  return [...new Set(found[1].toLowerCase().split('.'))].filter((id) => CODE_TABLE_V1.some(([known]) => known === id)).slice(0, 3);
 }

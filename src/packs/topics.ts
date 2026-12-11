@@ -15,7 +15,7 @@ export interface Topic {
 const fractions = { es: ['fracciones', 'operaciones con fracciones'], en: ['fractions', 'operations with fractions'] };
 const equations = { es: ['ecuaciones', 'ecuaciones de primer grado', 'ecuaciones lineales', 'resolver ecuaciones'], en: ['equations', 'linear equations', 'solving equations'] };
 const powers = { es: ['potencias'], en: ['powers', 'exponents', 'indices'] };
-const integers = { es: ['numeros enteros', 'enteros', 'numeros negativos'], en: ['integers', 'negative numbers'] };
+const integers = { es: ['numeros enteros', 'enteros', 'numeros negativos', 'negativos'], en: ['integers', 'negative numbers', 'negatives'] };
 const conversions = {
   es: ['cambio de unidades', 'cambios de unidades', 'conversion de unidades', 'factores de conversion', 'magnitudes y unidades', 'sistema internacional'],
   en: ['unit conversion', 'converting units', 'conversion of units', 'si units'],
@@ -71,7 +71,7 @@ export const TOPICS: Record<string, Topic> = {
   'frac-div': { terms: join(fractions, ['division de fracciones', 'dividir fracciones', 'cociente de fracciones', 'multiplicacion y division de fracciones'], ['dividing fractions', 'divide fractions', 'multiplying and dividing fractions']), patterns: [/\d+\s*\/\s*\d+\s*:\s*\d+/] },
   'dec-mult': { terms: { es: ['decimales', 'numeros decimales', 'multiplicar decimales', 'operaciones con decimales'], en: ['decimals', 'multiplying decimals', 'decimal numbers'] }, patterns: [/\d+[.,]\d+\s*[*x]\s*\d+[.,]\d+/] },
   'percent-change': {
-    terms: { es: ['porcentajes', 'porcentaje', 'tanto por ciento', 'aumentos y descuentos', 'aumentos y disminuciones porcentuales', 'descuentos', 'rebajas'], en: ['percentages', 'percentage', 'percent', 'discounts', 'percentage increase', 'percentage change'] },
+    terms: { es: ['%', 'porcentajes', 'porcentaje', 'tanto por ciento', 'aumentos y descuentos', 'aumentos y disminuciones porcentuales', 'descuentos', 'rebajas'], en: ['percentages', 'percentage', 'percent', 'discounts', 'percentage increase', 'percentage change'] },
     patterns: [/\d+\s*%/],
   },
   'linear-eq': { terms: join(equations, ['despejar la x'], ['solve for x']), patterns: [/\d*x\s*[+-]\s*\d+\s*=\s*-?\d+(?![\dx(])(?!\s*x)/] },

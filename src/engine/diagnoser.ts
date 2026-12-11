@@ -210,7 +210,10 @@ export class Diagnoser {
     let bestGain = -Infinity;
     for (const candidate of candidates) {
       const gain = this.expectedGain(candidate);
-      if (gain > bestGain) {
+      // A near tie goes to the earlier candidate. Without this margin, rounding that differs
+      // between JavaScript engines could choose a different question on another phone for the
+      // same seed (found by tools/sweep.ts, which plays the same visit in Chrome and in Node).
+      if (gain > bestGain + 1e-9) {
         bestGain = gain;
         best = candidate;
       }
