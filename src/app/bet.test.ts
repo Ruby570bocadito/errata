@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { verifySeal } from '../engine/session';
 import { betFamily, betOutcome, betProblem, betQuestion, betTurn } from './bet';
-import { migrate } from './storage';
+import { migrate, remember } from './storage';
 
 const play = (raw: string) => betTurn(betQuestion('a1b2c3d4'), raw);
 
@@ -47,6 +47,16 @@ describe('what is stored on the device', () => {
     expect(migrate(stored, 'en')).toEqual(stored);
     expect(migrate(null, 'es').onboarded).toBe(false);
     expect(migrate({ v: 99 }, 'es').settings.lang).toBe('es');
+  });
+
+  it('never forgets a bug that was found', () => {
+    const alive = { status: 'alive' as const, bugId: 'frac-add/tops-and-bottoms', day: '2026-12-10' };
+    // A later visit where it no longer shows: it has been patched, and it stays in the collection.
+    expect(remember(alive, 'clean', null, '2026-12-12')).toEqual({ status: 'patched', bugId: alive.bugId, day: '2026-12-12' });
+    // A visit that could not tell changes nothing.
+    expect(remember(alive, 'unsure', null, '2026-12-12')).toBe(alive);
+    expect(remember(alive, 'patched', alive.bugId, '2026-12-12')).toEqual({ status: 'patched', bugId: alive.bugId, day: '2026-12-12' });
+    expect(remember(undefined, 'clean', null, '2026-12-12')).toEqual({ status: 'clean', bugId: null, day: '2026-12-12' });
   });
 
   it('trusts nothing it reads: damaged entries become defaults or are left out', () => {

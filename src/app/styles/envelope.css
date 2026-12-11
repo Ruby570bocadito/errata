@@ -51,3 +51,8 @@ button.env-seal { cursor: pointer; }
   .env-wrap .env, .env-wrap .env-letter, .env-wrap .env-flap, .env-wrap .env-seal { animation: none !important; }
 }
 .calm .env-wrap .env, .calm .env-wrap .env-letter, .calm .env-wrap .env-flap, .calm .env-wrap .env-seal { animation: none !important; }
+
+/* The fingerprint under an opened envelope is a button: it opens the whole of it. */
+.env-print { min-height: 44px; padding: 0 8px; background: none; border: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+/* The wax on the small envelope is 41 px wide: a thumb gets a little more around it. */
+button.env-seal::before { content: ""; position: absolute; inset: -8px; }

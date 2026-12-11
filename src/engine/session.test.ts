@@ -308,3 +308,36 @@ describe('a skill that runs out of questions', () => {
   });
 });
 
+describe('coming back to a bug that is still alive', () => {
+  const bug = fractionAddition.rules[0];
+
+  it('goes straight to correcting it and patches it after three right answers', () => {
+    const session = new SkillSession(fractionAddition, { seed: 5, known: bug.id });
+    expect(session.resumed).toBe(true);
+    expect(session.phase).toBe('teach');
+    expect(session.bugId).toBe(bug.id);
+    expect(session.question).toBe(null);
+    expect(session.guessRule(bug.id)).toBe(true);
+    session.startRetest();
+    play(session, (p) => fractionAddition.correct(p).show);
+    expect(session.phase).toBe('patched');
+    expect(session.turns.every((turn) => turn.phase === 'retest')).toBe(true);
+    expect(session.turns).toHaveLength(3);
+  });
+
+  it('leaves it alive when it keeps answering for the student', () => {
+    const session = new SkillSession(fractionAddition, { seed: 6, known: bug.id });
+    session.guessRule(bug.id);
+    session.startRetest();
+    play(session, (p) => (bug.apply(p) ?? fractionAddition.correct(p)).show);
+    expect(session.phase).toBe('alive');
+  });
+
+  it('is an ordinary visit when the bug named is not one of this skill', () => {
+    const session = new SkillSession(fractionAddition, { seed: 7, known: 'no-such-bug' });
+    expect(session.resumed).toBe(false);
+    expect(session.phase).toBe('hunt');
+    expect(session.question).not.toBe(null);
+  });
+});
+

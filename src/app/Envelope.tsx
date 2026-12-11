@@ -89,8 +89,8 @@ export function Envelope({ state, hash, children, size = 'm', animate = true, ca
             <path d="M1 1H219L116 80Q110 84 104 80Z" fill="#FFE2B4" stroke="#1E1B22" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           </svg>
         </div>
-        {hash ? (
-          <button type="button" className="env-seal" onClick={() => setShowHash((shown) => !shown)} aria-expanded={showHash} aria-label={`${hash.slice(0, 4)}: ${t('seal.show')}`} tabIndex={sealed ? 0 : -1}>
+        {hash && sealed ? (
+          <button type="button" className="env-seal" onClick={() => setShowHash((shown) => !shown)} aria-expanded={showHash} aria-label={`${hash.slice(0, 4)}: ${t('seal.show')}`}>
             {wax}
           </button>
         ) : (
@@ -100,7 +100,12 @@ export function Envelope({ state, hash, children, size = 'm', animate = true, ca
       {caption && (
         <div className="env-caption" aria-live="polite">
           <span>{t(sealed ? 'seal.sealed' : 'seal.opened')}</span>
-          {hash && <code dir="ltr">#{hash.slice(0, 8)}</code>}
+          {/* Once the wax has fallen off there is no seal to tap: the fingerprint opens from here. */}
+          {hash && (
+            <button type="button" className="env-print" onClick={() => setShowHash((shown) => !shown)} aria-expanded={showHash} aria-label={`#${hash.slice(0, 8)}: ${t('seal.show')}`}>
+              <code dir="ltr">#{hash.slice(0, 8)}</code>
+            </button>
+          )}
         </div>
       )}
       {hash && showHash && (

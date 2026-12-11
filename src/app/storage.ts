@@ -29,6 +29,18 @@ export interface Settings {
   easy: boolean;
 }
 
+/**
+ * What a visit leaves on record. A bug that was found is never forgotten: a later visit where it
+ * no longer shows counts as having patched it, and a visit that could not tell changes nothing.
+ */
+export function remember(before: SkillRecord | undefined, status: SkillStatus, bugId: string | null, day: string): SkillRecord {
+  if (bugId === null && before?.bugId) {
+    if (status === 'clean') return { status: 'patched', bugId: before.bugId, day };
+    if (status === 'unsure') return before;
+  }
+  return { status, bugId, day };
+}
+
 /** How the bet of the first visit went: the student wrote what Erra had sealed, the right answer, or something else. */
 export type BetOutcome = 'fell' | 'right' | 'other';
 

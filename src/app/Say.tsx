@@ -22,6 +22,9 @@ export function say(text: string): void {
 export function Bubble({ text }: { text: string }) {
   useEffect(() => {
     say(text);
+    // A screen where Erra says nothing must not keep repeating its last line, in whatever
+    // language it was said.
+    return () => say('');
   }, [text]);
   return (
     <div className="bubble" key={text}>

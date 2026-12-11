@@ -19,7 +19,7 @@ import { useInstall } from './install';
 import { knownOnly } from './known';
 import { setSound } from './sound';
 import { Bubble, focusMain } from './Say';
-import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings } from './storage';
+import { clearProgress, emptyProgress, loadProgress, remember, saveProgress, type Progress, type Settings } from './storage';
 
 type Tab = 'today' | 'path' | 'bugs';
 /** Where a visit goes back to when it ends: home, or the exam it was part of. */
@@ -111,12 +111,14 @@ export function App() {
         family={family}
         fool={view.fool}
         brought={view.brought}
+        // A bug that is still alive is not looked for again: the visit goes straight to patching it.
+        known={!view.fool && !view.brought && progress.skills[family.id]?.status === 'alive' ? progress.skills[family.id]?.bugId ?? undefined : undefined}
         // The way out says where it leads: the path only when the visit started there.
         back={view.fool || view.from === 'exam' || view.brought ? t('nav.backShort') : undefined}
         onExit={() => setView(view.from === 'exam' ? { name: 'exam' } : view.from === 'fool' ? { name: 'fool' } : { name: 'tabs' })}
         // Going again is a fresh visit: the mistake from class has already been looked at.
         onRestart={() => setView({ ...view, brought: undefined, visit: view.visit + 1 })}
-        onResult={(status, bugId) => update((p) => ({ ...p, skills: { ...p.skills, [family.id]: { status, bugId, day: today() } } }))}
+        onResult={(status, bugId) => update((p) => ({ ...p, skills: { ...p.skills, [family.id]: remember(p.skills[family.id], status, bugId, today()) } }))}
       />
     );
   } else if (view.name === 'exam') {
@@ -248,6 +250,7 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
   onErase: () => void;
 }) {
   const [armed, setArmed] = useState(false);
+  const [erased, setErased] = useState(false);
   return (
     <>
       <header className="top">
@@ -305,10 +308,11 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
         <button className="btn" onClick={onIntro}>{t('intro.again')}</button>
 
         {hasProgress && (
-          <button className="link" onClick={() => (armed ? (onErase(), setArmed(false)) : setArmed(true))}>
+          <button className="link" onClick={() => (armed ? (onErase(), setArmed(false), setErased(true)) : setArmed(true))}>
             {t(armed ? 'settings.eraseSure' : 'settings.erase')}
           </button>
         )}
+        <p className="small center" role="status">{erased ? t('settings.erased') : ''}</p>
       </main>
     </>
   );

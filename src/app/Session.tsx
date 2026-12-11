@@ -38,6 +38,8 @@ interface Props {
   fool?: boolean;
   /** A mistake brought from class: the visit starts from it. */
   brought?: { problem: Problem; raw: string };
+  /** A bug found on an earlier visit and still alive: the visit goes straight to patching it. */
+  known?: string;
   /** What the way out is called, when it does not lead to the path. */
   back?: string;
   onExit: () => void;
@@ -45,10 +47,10 @@ interface Props {
   onRestart: () => void;
 }
 
-export function Session({ family, fool = false, brought, back, onExit, onResult, onRestart }: Props) {
+export function Session({ family, fool = false, brought, known, back, onExit, onResult, onRestart }: Props) {
   const backLabel = back ?? t('end.back');
   const ref = useRef<SkillSession | null>(null);
-  if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool, brought, seed: demoSeed });
+  if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool, brought, known, seed: demoSeed });
   const session = ref.current;
 
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -56,6 +58,8 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   const [error, setError] = useState<UiKey | null>(null);
   /** A question just answered whose seal is being opened before moving on. */
   const [reveal, setReveal] = useState<Turn | null>(null);
+  /** The way out was tapped in the middle of a visit: say what leaving means before leaving. */
+  const [leaving, setLeaving] = useState(false);
   const [wrongGuesses, setWrongGuesses] = useState<string[]>([]);
   const [hop, setHop] = useState(0);
   /** Erra says, once in a visit, that there is no hurry. */
@@ -90,6 +94,8 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   /** Stuck with answers that fit no known bug: try to work the rule out. */
   const searching = !reveal && phase === 'unsure' ? session.searchExamples() : null;
   const done = !reveal && !searching && TERMINAL[phase];
+  // Leaving now would lose something, or leave something half done.
+  const midVisit = !done && !fool && (session.turns.length > 0 || session.resumed);
 
   useEffect(() => {
     if (done && !fool) onResult(done, custom ? null : session.bugId);
@@ -156,7 +162,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
     else setError('q.empty');
   };
 
-  useNumberKeys(!!question && family.answerKind === 'number', setValue, () => submitRef.current());
+  useNumberKeys(!!question && !leaving && family.answerKind === 'number', setValue, () => submitRef.current());
 
   // ---------- what Erra looks like and says ----------
 
@@ -194,7 +200,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   } else if (phase === 'bug') {
     [pose, line] = unmasked ? ['smug', custom ? 'erra.bug.custom' : 'erra.bug'] : ['cheer', 'erra.caught'];
   } else if (phase === 'teach') {
-    [pose, line] = wrongGuesses.length ? ['oops', 'erra.teach.miss'] : ['wave', 'erra.teach'];
+    [pose, line] = wrongGuesses.length ? ['oops', 'erra.teach.miss'] : ['wave', session.resumed ? 'erra.teach.again' : 'erra.teach'];
   } else if (phase === 'fix') {
     [pose, line] = ['idle', 'erra.fix'];
   } else if (phase === 'retest') {
@@ -216,8 +222,11 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
 
   let meter: ReactNode;
   if (phase === 'hunt' || phase === 'call') {
-    const total = fool ? HUNT_MIN : HUNT_MAX;
-    meter = <Meter label={t(fool ? 'meter.invented' : 'meter.watching')} total={total} on={Math.min(session.turns.length, total)} />;
+    // One mark for each answer and one for the question on screen. Erra watches for as long as
+    // it needs, so the row does not promise a number of questions that may never be asked.
+    const answered = session.turns.length;
+    const total = fool ? HUNT_MIN : Math.min(HUNT_MAX, Math.max(HUNT_MIN, answered + (question ? 1 : 0)));
+    meter = <Meter label={t(fool ? 'meter.invented' : 'meter.watching')} total={total} on={Math.min(answered, total)} />;
   } else if (phase === 'retest' || (reveal && reveal.phase === 'retest')) {
     meter = <Meter label={t('meter.strength')} total={PATCH_STREAK} on={session.bugStrength} bug />;
   } else if (bug) {
@@ -238,7 +247,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
   return (
     <>
       <header className="top">
-        <button className="icon-btn" onClick={onExit} aria-label={t('nav.close')}>✕</button>
+        <button className="icon-btn" onClick={() => (midVisit ? setLeaving(true) : onExit())} aria-label={t('nav.close')}>✕</button>
         {meter}
       </header>
 
@@ -291,7 +300,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
             onSubmit={() => submitRef.current()}
             onSkip={() => submit('')}
             onKey={glance}
-            note={question.phase === 'hunt' && !fool ? t('q.later') : undefined}
+            note={question.phase === 'hunt' && !fool ? t('q.later') : question.phase === 'retest' ? t('retest.rule') : undefined}
           />
         )}
 
@@ -399,6 +408,16 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
           </div>
         )}
       </main>
+      {leaving && (
+        <div className="sheet-back" onClick={() => setLeaving(false)}>
+          <div className="sheet card stack" role="dialog" aria-modal="true" aria-label={t('exit.title')} onClick={(event) => event.stopPropagation()}>
+            <h2 className="subtitle">{t('exit.title')}</h2>
+            <p>{bug && phase !== 'hunt' && phase !== 'call' ? t('exit.bug', custom ? t('bug.ownRule') : tx(bug.name)) : t('exit.hunt')}</p>
+            <button type="button" className="btn primary" autoFocus onClick={() => setLeaving(false)}>{t('exit.stay')}</button>
+            <button type="button" className="btn" onClick={onExit}>{t('exit.leave')}</button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

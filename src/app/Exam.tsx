@@ -143,7 +143,7 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
 
         {reading && (
           <div className="stack-s" aria-live="polite">
-            <p className="subtitle">{reading.skills.length === 1 ? t('exam.foundOne') : reading.skills.length ? t('exam.found', reading.skills.length) : t('exam.foundNone')}</p>
+            <p className="subtitle">{reading.skills.length === 0 ? t('exam.foundNone') : t('exam.found', reading.skills.filter((skill) => chosen.has(skill.id)).length, reading.skills.length)}</p>
             {/* One line for each piece of the text, and under it what it gave away: tap to take one out. */}
             {[...new Set(reading.skills.map((skill) => skill.evidence[0]))].map((evidence) => (
               <div key={evidence} className="stack-s">
@@ -172,11 +172,12 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
 
       <details className="card pick" open={!reading}>
         <summary className="eyebrow">{t(reading ? 'exam.more' : 'exam.pick')}</summary>
-        {units.map((unit) => (
+        {units.filter((unit) => unit.skills.some((id) => !reading?.skills.some((skill) => skill.id === id))).map((unit) => (
           <div key={unit.id} className="stack-s">
             <span className="tiny muted">{tx(unit.title)}</span>
             <div className="looks">
-              {unit.skills.map((id) => (
+              {/* What the text already gave away is listed above, with its switch: not twice. */}
+              {unit.skills.filter((id) => !reading?.skills.some((skill) => skill.id === id)).map((id) => (
                 <button key={id} type="button" className="look-chip" aria-pressed={chosen.has(id)} onClick={() => toggle(id)}>{tx(familyById(id).title)}</button>
               ))}
             </div>

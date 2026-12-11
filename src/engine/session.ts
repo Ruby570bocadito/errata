@@ -86,6 +86,11 @@ export interface ProofLine {
 export interface SessionOptions {
   seed?: number;
   /**
+   * A bug found on an earlier visit and not patched yet. The visit does not look for it again:
+   * it goes straight to correcting it and to the re-test.
+   */
+  known?: string;
+  /**
    * Source of the secret in each seal. The app passes 128 bits from the browser's cryptographic
    * source (`src/app/salt.ts`). The default below is the session's own seeded stream: predictable
    * on purpose, so that tests and benchmarks repeat, and never used on a student's screen.
@@ -129,6 +134,8 @@ export class SkillSession {
   readonly fool: boolean;
   /** The visit started from a mistake the student brought. */
   readonly startedFromMistake: boolean;
+  /** The visit picked up a bug that was already known. */
+  readonly resumed: boolean;
 
   private readonly rng: Rng;
   private readonly salt: () => string;
@@ -142,7 +149,19 @@ export class SkillSession {
     this.salt = options.salt ?? (() => Math.floor(this.rng() * 0xffffffff).toString(16).padStart(8, '0'));
     this.startedFromMistake = !!options.brought;
     if (options.brought) this.takeIn(options.brought.problem, options.brought.raw);
-    this.nextQuestion();
+    const known = !options.brought && !this.fool ? family.rules.find((rule) => rule.id === options.known) : undefined;
+    if (known) {
+      this.bugId = known.id;
+      this.phase = 'bug';
+      this.startTeaching();
+    }
+    this.resumed = this.phase === 'teach';
+    if (!this.resumed) {
+      // Nothing to pick up (or no exercise shows that bug any more): an ordinary visit.
+      if (known) this.bugId = null;
+      this.phase = known ? 'hunt' : this.phase;
+      this.nextQuestion();
+    }
   }
 
   /** The mistake from class becomes the first thing Erra knows about the student. */
