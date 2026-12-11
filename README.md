@@ -11,7 +11,7 @@ were wrong, never *how*.
 Errata finds the rule. It watches three or four answers, then **seals a prediction of your next
 wrong answer in an envelope before you give it**. You answer, the envelope opens, and it shows
 your rule in words and as code, with the proof. Then you fix it, and Errata tests you until it can
-no longer predict you. That is the day you have learned it.
+no longer predict you. That is the day the bug is patched.
 
 <p align="center">
   <img src="docs/1-sealed.png" width="230" alt="Before the student answers 3/4 + 1/5, Erra says: I know what you'll write next. I've sealed it.">
