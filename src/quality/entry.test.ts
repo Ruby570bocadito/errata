@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseAnswer } from '../engine/answers';
-import { fillLook, findWord, looksOf, readMistake, shapesOf, wordOf } from '../engine/entry';
+import { fillLook, findWord, looksOf, readMistake, shapesOf, skeletonOf, wordOf } from '../engine/entry';
 import { makeRng, int } from '../engine/rng';
 import { SkillSession } from '../engine/session';
 import { families, familyById } from '../packs/index';
@@ -28,11 +28,20 @@ describe('an exercise typed by the student', () => {
         const boxes = look.shapes[0].parts.filter((part) => typeof part !== 'string');
         let accepted = 0;
         const wrong: string[] = [];
-        for (let i = 0; i < 1500; i++) {
+        // Some exercises only exist for numbers that fit together (a root needs a perfect power,
+        // (x + 3)² needs its 9), and numbers typed at random almost never do. So the skill's own
+        // exercises are typed in as well, the way a student copying one from the board would.
+        const own: number[][] = [];
+        for (let i = 0; i < 1500 && own.length < 300; i++) {
+          const problem = family.generate(rng);
+          const shape = look.shapes.find((s) => s.sample.tpl === problem.tpl && s.skeleton === skeletonOf(problem.prompt));
+          if (shape) own.push(shape.parts.filter((part) => typeof part !== 'string').map((part) => problem.data[(part as { key: string }).key] as number));
+        }
+        for (let i = 0; i < 1500 + own.length; i++) {
           // Mostly numbers a class exercise could have, bigger than the ones Errata makes itself.
           // A value shown twice (the base of 2³ × 2²) is typed the same both times, most of the time.
           const byKey: Record<string, number> = {};
-          const typed = boxes.map((box) => {
+          const typed = i >= 1500 ? own[i - 1500] : boxes.map((box) => {
             if (typeof box === 'string') return 0;
             const fresh = box.raised ? int(rng, 0, 7) : rng() < 0.2 ? int(rng, 1, 400) * 5 : int(rng, 1, 30);
             if (!(box.key in byKey) || rng() < 0.1) byKey[box.key] = fresh;

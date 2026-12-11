@@ -1,4 +1,6 @@
 import type { Family, Rule } from '../engine/types';
+import { upperMathsFamilies } from './upper-maths';
+import { upperMixedFamilies } from './upper-mixed';
 import { englishFamilies } from './english';
 import { moreEnglishFamilies } from './english-more';
 import { mathFamilies } from './math';
@@ -19,6 +21,8 @@ export const families: Family[] = [
   ...moreScienceFamilies,
   ...englishFamilies,
   ...moreEnglishFamilies,
+  ...upperMathsFamilies,
+  ...upperMixedFamilies,
 ];
 
 export function familyById(id: string): Family {

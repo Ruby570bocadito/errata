@@ -43,7 +43,15 @@ export const STAGES: Stage[] = [
       { id: 'english-endings', title: 'English: word endings', skills: ['eng-plural', 'eng-third-person', 'eng-comparative'] },
     ],
   },
-  { id: 'upper', units: [] },
+  {
+    id: 'upper',
+    units: [
+      { id: 'u-powers', title: 'Powers and logarithms', skills: ['exp-negative', 'log-basic', 'sci-notation'] },
+      { id: 'u-algebra', title: 'Algebra and calculus', skills: ['binomial-square', 'derivative-power'] },
+      { id: 'u-chemistry', title: 'Chemistry', skills: ['mole-calc'] },
+      { id: 'u-english', title: 'English: grammar', skills: ['eng-second-conditional', 'eng-verb-patterns'] },
+    ],
+  },
 ];
 
 export function stageById(id: StageId): Stage {

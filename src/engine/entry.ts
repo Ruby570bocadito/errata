@@ -74,7 +74,7 @@ function tokens(prompt: string): { fixed: string[]; found: Token[] } {
   fixed.push(prompt.slice(last));
   return { fixed, found };
 }
-const skeletonOf = (prompt: string): string => prompt.replace(TOKEN, (text) => (SUPER.includes(text[0]) ? '▫' : '□'));
+export const skeletonOf = (prompt: string): string => prompt.replace(TOKEN, (text) => (SUPER.includes(text[0]) ? '▫' : '□'));
 
 const cache = new Map<string, Shape[]>();
 
@@ -102,7 +102,9 @@ export function shapesOf(family: Family): Shape[] {
 }
 
 function readShape(family: Family, samples: Problem[]): Shape | null {
-  const first = samples[0];
+  // The example shown is one a student could type: whole numbers, when the shape has such exercises.
+  const whole = (p: Problem): boolean => Object.values(p.data).every((value) => typeof value !== 'number' || Number.isInteger(value));
+  const first = samples.find(whole) ?? samples[0];
   const { fixed, found } = tokens(first.prompt);
   const numberKeys = Object.keys(first.data).filter((key) => typeof first.data[key] === 'number');
   const read = samples.map((p) => tokens(p.prompt).found);
@@ -125,6 +127,9 @@ function readShape(family: Family, samples: Problem[]): Shape | null {
     if (samples.some((p) => p.data[key] !== first.data[key])) return null;
   }
   if (shown.size === 0) return null;
+  // The boxes take whole numbers: a shape with a number that is never whole (0.00045 = 4.5 × 10^?)
+  // cannot be typed into yet. One that is only sometimes a decimal (a density of 2 or of 2.5) can.
+  if ([...shown].some((key) => samples.every((p) => !Number.isInteger(p.data[key])))) return null;
 
   const parts: Array<string | Slot> = [];
   found.forEach((token, i) => {

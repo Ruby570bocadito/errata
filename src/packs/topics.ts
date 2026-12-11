@@ -94,6 +94,28 @@ export const TOPICS: Record<string, Topic> = {
   'eng-plural': { terms: { es: ['plurales', 'plural', 'plurals'], en: ['plurals', 'plural nouns', 'plural'] }, patterns: [] },
   'eng-third-person': { terms: { es: ['present simple', 'presente simple', 'tercera persona', 'third person'], en: ['present simple', 'simple present', 'third person'] }, patterns: [] },
   'eng-comparative': { terms: { es: ['comparativos', 'comparativo', 'comparatives'], en: ['comparatives', 'comparative adjectives', 'comparative'] }, patterns: [] },
+
+  // ---------- upper secondary ----------
+  'exp-negative': {
+    terms: {
+      es: ['potencias', 'exponente negativo', 'exponentes negativos', 'exponente fraccionario', 'exponentes fraccionarios', 'potencias de exponente negativo', 'potencias de exponente fraccionario', 'potencias de exponente racional'],
+      en: ['powers', 'exponents', 'indices', 'negative exponents', 'fractional exponents', 'negative indices', 'fractional indices'],
+    },
+    patterns: [/\d\)?⁻\^\d/, /\^\(1\/\d+\)/],
+  },
+  'log-basic': { terms: { es: ['logaritmos', 'logaritmo', 'propiedades de los logaritmos'], en: ['logarithms', 'logarithm', 'logs', 'laws of logarithms'] }, patterns: [/\blog\s*[₀-₉(\d]/] },
+  'binomial-square': {
+    terms: { es: ['cuadrado de un binomio', 'cuadrado de una suma', 'cuadrado de una diferencia', 'identidades notables', 'productos notables'], en: ['square of a binomial', 'squaring a binomial', 'perfect squares', 'expanding brackets', 'special products'] },
+    patterns: [/\(\s*\d*x\s*[+-]\s*\d+\s*\)\s*\^2/],
+  },
+  'sci-notation': { terms: { es: ['notacion cientifica', 'potencias de 10', 'potencias de base 10'], en: ['scientific notation', 'standard form'] }, patterns: [/\d\s*[*x]\s*10\s*(?:\^|⁻)/] },
+  'derivative-power': { terms: { es: ['derivadas', 'derivada', 'derivar', 'reglas de derivacion', 'derivada de una potencia'], en: ['derivatives', 'derivative', 'differentiation', 'power rule'] }, patterns: [/f\s*[′']\s*\(/] },
+  'mole-calc': { terms: { es: ['moles', 'mol', 'el mol', 'masa molar', 'cantidad de sustancia'], en: ['moles', 'mole', 'molar mass', 'amount of substance'] }, patterns: [/\bg\/mol\b/] },
+  'eng-second-conditional': { terms: { es: ['second conditional', 'segundo condicional', 'conditionals', 'condicionales'], en: ['second conditional', 'conditionals'] }, patterns: [] },
+  'eng-verb-patterns': {
+    terms: { es: ['gerundio o infinitivo', 'gerundios e infinitivos', 'gerund or infinitive', 'gerunds and infinitives', 'verb patterns'], en: ['gerund or infinitive', 'gerunds and infinitives', 'infinitive or gerund', 'verb patterns'] },
+    patterns: [],
+  },
 };
 
 /**
@@ -109,7 +131,7 @@ export const UNCOVERED: Uncovered[] = [
   { name: { es: 'Teorema de Pitágoras', en: 'Pythagoras’ theorem' }, terms: ['pitagoras', 'pythagoras', 'pythagorean'] },
   { name: { es: 'Probabilidad', en: 'Probability' }, terms: ['probabilidad', 'probability'] },
   { name: { es: 'Estadística', en: 'Statistics' }, terms: ['estadistica', 'statistics', 'media aritmetica', 'mediana', 'graficos estadisticos', 'mean and median', 'tablas de frecuencias'] },
-  { name: { es: 'Polinomios', en: 'Polynomials' }, terms: ['polinomios', 'monomios', 'polynomials', 'identidades notables', 'factor comun', 'expresiones algebraicas', 'algebraic expressions', 'expanding brackets'] },
+  { name: { es: 'Polinomios', en: 'Polynomials' }, terms: ['polinomios', 'monomios', 'polynomials', 'factor comun', 'expresiones algebraicas', 'algebraic expressions', 'factorising'] },
   { name: { es: 'Sistemas de ecuaciones', en: 'Simultaneous equations' }, terms: ['sistemas de ecuaciones', 'sistemas', 'simultaneous equations', 'systems of equations'] },
   { name: { es: 'Ecuaciones de segundo grado', en: 'Quadratic equations' }, terms: ['ecuaciones de segundo grado', 'segundo grado', 'quadratic equations', 'quadratics'] },
   { name: { es: 'Inecuaciones', en: 'Inequalities' }, terms: ['inecuaciones', 'inequalities'] },
@@ -117,7 +139,6 @@ export const UNCOVERED: Uncovered[] = [
   { name: { es: 'Funciones y gráficas', en: 'Functions and graphs' }, terms: ['funciones', 'funcion lineal', 'graficas', 'functions', 'graphs', 'rectas'] },
   { name: { es: 'Geometría', en: 'Geometry' }, terms: ['geometria', 'geometry', 'triangulos', 'circunferencia', 'circulo', 'angulos', 'angles', 'poligonos', 'cuerpos geometricos', 'triangles', 'circles'] },
   { name: { es: 'Raíces', en: 'Roots' }, terms: ['raices', 'raiz cuadrada', 'radicales', 'square roots', 'roots', 'surds'] },
-  { name: { es: 'Notación científica', en: 'Scientific notation' }, terms: ['notacion cientifica', 'scientific notation', 'standard form', 'potencias de 10', 'potencias de base 10'] },
   { name: { es: 'Divisibilidad', en: 'Factors and multiples' }, terms: ['divisibilidad', 'minimo comun multiplo', 'maximo comun divisor', 'mcm', 'mcd', 'numeros primos', 'prime numbers', 'factors and multiples', 'lcm', 'hcf'] },
   { name: { es: 'Sucesiones', en: 'Sequences' }, terms: ['sucesiones', 'progresiones', 'sequences'] },
   { name: { es: 'Semejanza y teorema de Tales', en: 'Similarity' }, terms: ['semejanza', 'teorema de tales', 'similarity', 'similar triangles'] },
@@ -131,7 +152,7 @@ export const UNCOVERED: Uncovered[] = [
   { name: { es: 'Mezclas y disoluciones', en: 'Mixtures and solutions' }, terms: ['mezclas', 'disoluciones', 'concentracion', 'mixtures', 'solutions'] },
   { name: { es: 'Estados de la materia', en: 'States of matter' }, terms: ['estados de la materia', 'cambios de estado', 'teoria cinetica', 'states of matter', 'changes of state'] },
   { name: { es: 'Formulación', en: 'Chemical formulae' }, terms: ['formulacion', 'nomenclatura', 'formulas quimicas', 'chemical formulae'] },
-  { name: { es: 'Reacciones químicas', en: 'Chemical reactions' }, terms: ['reacciones quimicas', 'chemical reactions', 'moles'] },
+  { name: { es: 'Reacciones químicas', en: 'Chemical reactions' }, terms: ['reacciones quimicas', 'chemical reactions', 'ajustar reacciones', 'balancing equations'] },
   { name: { es: 'Calor y temperatura', en: 'Heat and temperature' }, terms: ['calor', 'temperatura', 'heat', 'temperature'] },
   { name: { es: 'Método científico', en: 'The scientific method' }, terms: ['metodo cientifico', 'scientific method'] },
   { name: { es: 'Present continuous', en: 'Present continuous' }, terms: ['present continuous', 'presente continuo'] },
@@ -139,11 +160,19 @@ export const UNCOVERED: Uncovered[] = [
   { name: { es: 'Present perfect', en: 'Present perfect' }, terms: ['present perfect'] },
   { name: { es: 'Futuro (will, going to)', en: 'Future (will, going to)' }, terms: ['going to', 'future tenses', 'futuro', 'future simple'] },
   { name: { es: 'Verbos modales', en: 'Modal verbs' }, terms: ['modal verbs', 'modals', 'modales', 'verbos modales'] },
-  { name: { es: 'Condicionales', en: 'Conditionals' }, terms: ['conditionals', 'condicionales', 'first conditional', 'second conditional'] },
+  { name: { es: 'Condicionales', en: 'Conditionals' }, terms: ['first conditional', 'third conditional', 'zero conditional', 'primer condicional', 'tercer condicional'] },
   { name: { es: 'Superlativos', en: 'Superlatives' }, terms: ['superlatives', 'superlativos', 'superlative'] },
   { name: { es: 'Vocabulario', en: 'Vocabulary' }, terms: ['vocabulary', 'vocabulario'] },
   { name: { es: 'Preposiciones', en: 'Prepositions' }, terms: ['prepositions', 'preposiciones'] },
   { name: { es: 'Voz pasiva', en: 'The passive' }, terms: ['passive', 'pasiva'] },
+  { name: { es: 'Estilo indirecto', en: 'Reported speech' }, terms: ['reported speech', 'estilo indirecto', 'indirect speech'] },
+  { name: { es: 'Oraciones de relativo', en: 'Relative clauses' }, terms: ['relative clauses', 'oraciones de relativo', 'relativos'] },
+  { name: { es: 'Límites', en: 'Limits' }, terms: ['limites', 'limits', 'continuidad'] },
+  { name: { es: 'Integrales', en: 'Integrals' }, terms: ['integrales', 'integrals', 'integration'] },
+  { name: { es: 'Regla de la cadena y derivada del producto', en: 'Chain and product rules' }, terms: ['regla de la cadena', 'chain rule', 'product rule', 'derivada del producto', 'derivada del cociente'] },
+  { name: { es: 'Matrices y determinantes', en: 'Matrices' }, terms: ['matrices', 'determinantes', 'determinants'] },
+  { name: { es: 'Vectores', en: 'Vectors' }, terms: ['vectores', 'vectors'] },
+  { name: { es: 'Estequiometría', en: 'Stoichiometry' }, terms: ['estequiometria', 'stoichiometry'] },
   { name: { es: 'Contables e incontables', en: 'Countable and uncountable' }, terms: ['countable', 'uncountable', 'contables', 'incontables', 'some and any'] },
   { name: { es: 'Redacción y comprensión', en: 'Writing and reading' }, terms: ['writing', 'reading', 'listening', 'redaccion', 'comprension lectora'] },
 ];

@@ -70,6 +70,33 @@ function powQ(base: Q, exp: Q): Q {
   return r; // 0^0 = 1 by convention
 }
 
+/** Exact integer k-th root of n ≥ 0, or null if n is not a perfect k-th power. */
+function exactRoot(n: bigint, k: bigint): bigint | null {
+  if (n < 0n) return null;
+  let lo = 0n;
+  let hi = 1n;
+  while (hi ** k <= n) hi *= 2n;
+  while (lo < hi) {
+    const mid = (lo + hi + 1n) / 2n;
+    if (mid ** k <= n) lo = mid;
+    else hi = mid - 1n;
+  }
+  return lo ** k === n ? lo : null;
+}
+
+/** base^(p/q) exactly; throws when the result is irrational or undefined. */
+function powRational(base: Q, exp: Q): Q {
+  if (exp.d === 1n) return powQ(base, exp);
+  if (exp.d > 64n) throw new Error('root too deep');
+  const k = exp.d;
+  const negBase = base.n < 0n;
+  if (negBase && k % 2n === 0n) throw new Error('even root of negative');
+  const rn = exactRoot(bAbs(base.n), k);
+  const rd = exactRoot(base.d, k);
+  if (rn === null || rd === null) throw new Error('irrational');
+  return powQ(q(negBase ? -rn : rn, rd), q(exp.n));
+}
+
 function fmt(a: Q): string {
   return a.d === 1n ? a.n.toString() : `${a.n.toString()}/${a.d.toString()}`;
 }
@@ -202,7 +229,7 @@ const isConst = (l: Lin): boolean => isZero(l.a);
  *   power := primary ('^' unary)?              right-assoc
  *   primary := number | x | '(' expr ')'
  */
-function parseExpr(toks: Tok[]): Lin | null {
+function parseExpr(toks: Tok[], allowRoots = false): Lin | null {
   let p = 0;
   const peekOp = (): string | null => {
     const t = toks[p];
@@ -267,7 +294,7 @@ function parseExpr(toks: Tok[]): Lin | null {
         if (e.b.n === 1n && e.b.d === 1n) return base;
         throw new Error('non-linear');
       }
-      return lin(powQ(base.b, e.b));
+      return lin(allowRoots ? powRational(base.b, e.b) : powQ(base.b, e.b));
     }
     return base;
   }
@@ -304,13 +331,13 @@ function parseExpr(toks: Tok[]): Lin | null {
 }
 
 /** Strip a trailing "= ?" / "=" and evaluate a pure arithmetic expression. */
-function evalArithmetic(prompt: string): string | null {
+function evalArithmetic(prompt: string, allowRoots = false): string | null {
   let s = normaliseMath(prompt).trim();
   s = s.replace(/=\s*\??\s*$/, '').trim();
   if (s.includes('=')) return null;
   const toks = tokenize(s, false);
   if (!toks) return null;
-  const v = parseExpr(toks);
+  const v = parseExpr(toks, allowRoots);
   if (!v || !isConst(v)) return null;
   return fmt(v.b);
 }
@@ -918,6 +945,461 @@ function rectMeasure(prompt: string): string | null {
   return fmt(m[1] === 'area' ? mul(a, b) : mul(q(2n), add(a, b)));
 }
 
+// ------------------------------------------------- upper secondary: maths
+
+/** "3⁻³", "(1/4)⁻²", "25^(1/2)": integer and unit-fraction exponents. */
+function expNegative(prompt: string): string | null {
+  return evalArithmetic(prompt, true);
+}
+
+const SUBSCRIPTS: Record<string, string> = {
+  '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4',
+  '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+};
+
+/** Exact rational log_b(a), or null when it is not a rational number. */
+function logExact(b: Q, a: Q): Q | null {
+  if (b.n <= 0n || a.n <= 0n || (b.n === b.d)) return null;
+  // try integer exponents first, then p/q with small q
+  for (let qd = 1n; qd <= 12n; qd++) {
+    for (let pn = -200n; pn <= 200n; pn++) {
+      if (gcd(pn, qd) !== 1n && !(pn === 0n && qd === 1n)) continue;
+      try {
+        const v = powRational(b, q(pn, qd));
+        if (v.n === a.n && v.d === a.d) return q(pn, qd);
+      } catch {
+        // irrational power: skip
+      }
+    }
+  }
+  return null;
+}
+
+/** "log₃ 27", "log₁₀ (10 × 100)", "log₂ (1/32)"; plain "log 100" is base 10. */
+function logBasic(prompt: string): string | null {
+  const s = prompt
+    .replace(/[₀-₉]+/g, (run) => '_' + [...run].map((c) => SUBSCRIPTS[c]).join(''))
+    .trim();
+  const m = /^log(?:_(\d+))?\s*(.+?)\s*(?:=\s*\??\s*)?$/i.exec(s);
+  if (!m) return null;
+  const base = q(BigInt(m[1] ?? '10'));
+  const argStr = evalArithmetic(m[2]);
+  if (argStr === null) return null;
+  const arg = parseQuantity(argStr.replace(/^-/, '')) ;
+  if (!arg || argStr.startsWith('-')) return null;
+  const r = logExact(base, arg);
+  return r ? fmt(r) : null;
+}
+
+/** Polynomial in x: coefficient by degree. */
+type Poly = Q[];
+
+function pTrim(p: Poly): Poly {
+  const r = p.slice();
+  while (r.length > 0 && isZero(r[r.length - 1])) r.pop();
+  return r;
+}
+function pAdd(a: Poly, b: Poly, sign: 1 | -1 = 1): Poly {
+  const r: Poly = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const x = a[i] ?? ZERO;
+    const y = b[i] ?? ZERO;
+    r.push(sign === 1 ? add(x, y) : sub(x, y));
+  }
+  return pTrim(r);
+}
+function pMul(a: Poly, b: Poly): Poly {
+  const r: Poly = [];
+  for (let i = 0; i < a.length; i++)
+    for (let j = 0; j < b.length; j++) r[i + j] = add(r[i + j] ?? ZERO, mul(a[i], b[j]));
+  for (let i = 0; i < r.length; i++) r[i] = r[i] ?? ZERO;
+  return pTrim(r);
+}
+const pConst = (c: Q): Poly => pTrim([c]);
+const pIsConst = (p: Poly): boolean => p.length <= 1;
+const pConstVal = (p: Poly): Q => p[0] ?? ZERO;
+
+/** Same grammar as parseExpr, but over polynomials in x. */
+function parsePoly(toks: Tok[]): Poly | null {
+  let p = 0;
+  const peekOp = (): string | null => {
+    const t = toks[p];
+    return t && t.t === 'op' ? t.v : null;
+  };
+  function expr(): Poly {
+    let left = term();
+    for (;;) {
+      const op = peekOp();
+      if (op === '+' || op === '-') {
+        p++;
+        left = pAdd(left, term(), op === '+' ? 1 : -1);
+      } else return left;
+    }
+  }
+  function term(): Poly {
+    let left = unary();
+    for (;;) {
+      const op = peekOp();
+      if (op === '*') {
+        p++;
+        left = pMul(left, unary());
+      } else if (op === '/') {
+        p++;
+        const r = unary();
+        if (!pIsConst(r)) throw new Error('rational function');
+        left = pMul(left, pConst(div(ONE, pConstVal(r))));
+      } else return left;
+    }
+  }
+  function unary(): Poly {
+    const op = peekOp();
+    if (op === '-') {
+      p++;
+      return pMul(pConst(q(-1n)), unary());
+    }
+    if (op === '+') {
+      p++;
+      return unary();
+    }
+    return power();
+  }
+  function power(): Poly {
+    const base = primary();
+    if (peekOp() === '^') {
+      p++;
+      const e = unary();
+      if (!pIsConst(e)) throw new Error('x in exponent');
+      const ev = pConstVal(e);
+      if (pIsConst(base)) return pConst(powQ(pConstVal(base), ev));
+      if (ev.d !== 1n || ev.n < 0n || ev.n > 50n) throw new Error('bad exponent');
+      let r: Poly = [ONE];
+      for (let i = 0n; i < ev.n; i++) r = pMul(r, base);
+      return r;
+    }
+    return base;
+  }
+  function primary(): Poly {
+    const t = toks[p];
+    if (!t) throw new Error('unexpected end');
+    if (t.t === 'num') {
+      p++;
+      return pConst(t.v);
+    }
+    if (t.t === 'x') {
+      p++;
+      return [ZERO, ONE];
+    }
+    if (t.v === '(') {
+      p++;
+      const v = expr();
+      if (peekOp() !== ')') throw new Error('missing )');
+      p++;
+      return v;
+    }
+    throw new Error('unexpected token');
+  }
+  try {
+    if (toks.length === 0) return null;
+    const v = expr();
+    return p === toks.length ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function polyOf(s: string): Poly | null {
+  const toks = tokenize(normaliseMath(s).trim(), true);
+  return toks ? parsePoly(toks) : null;
+}
+
+/** "(5x − 1)² = 25x² + ?x + 1" → the number hidden by "?" (an identity in x). */
+function binomialSquare(prompt: string): string | null {
+  const s = prompt.replace(/[？]/g, '?');
+  const sides = s.split('=');
+  if (sides.length !== 2) return null;
+  const qSide = sides[0].includes('?') ? 0 : 1;
+  if (!sides[qSide].includes('?') || sides[1 - qSide].includes('?')) return null;
+  if ((sides[qSide].match(/\?/g) ?? []).length !== 1) return null;
+  const known = polyOf(sides[1 - qSide]);
+  const at0 = polyOf(sides[qSide].replace('?', '(0)'));
+  const at1 = polyOf(sides[qSide].replace('?', '(1)'));
+  if (!known || !at0 || !at1) return null;
+  // side with ? is linear in ?: at0 + ?·(at1 − at0) = known for every power of x
+  const slope = pAdd(at1, at0, -1);
+  const rest = pAdd(known, at0, -1);
+  let ans: Q | null = null;
+  const n = Math.max(slope.length, rest.length);
+  for (let i = 0; i < n; i++) {
+    const a = slope[i] ?? ZERO;
+    const b = rest[i] ?? ZERO;
+    if (isZero(a)) {
+      if (!isZero(b)) return null; // the identity cannot hold
+      continue;
+    }
+    const v = div(b, a);
+    if (ans && sub(ans, v).n !== 0n) return null;
+    ans = v;
+  }
+  return ans ? fmt(ans) : null;
+}
+
+/** "0.0000628 = 6.28 × 10^?", "(4 × 10⁴) × (2 × 10⁴) = 8 × 10^?" → the exponent. */
+function sciNotation(prompt: string): string | null {
+  const s = normaliseMath(prompt).replace(/[？]/g, '?').trim();
+  const sides = s.split('=');
+  if (sides.length !== 2) return null;
+  let left = sides[0];
+  let right = sides[1];
+  if (left.includes('?')) [left, right] = [right, left];
+  const m = /^\s*(.*?)\s*\*\s*10\s*\^\s*\(?\s*\?\s*\)?\s*$/.exec(right);
+  const m2 = m ? null : /^\s*10\s*\^\s*\(?\s*\?\s*\)?\s*$/.exec(right);
+  if (!m && !m2) return null;
+  const vStr = evalArithmetic(left);
+  const aStr = m ? evalArithmetic(m[1]) : '1';
+  if (vStr === null || aStr === null) return null;
+  const v = parseQuantity(vStr);
+  const a = parseQuantity(aStr);
+  if (!v || !a || isZero(a) || isZero(v)) return null;
+  const r = div(v, a);
+  // r must be an exact power of ten
+  if (r.n < 0n) return null;
+  const isPow10 = (x: bigint): number | null => {
+    let k = 0;
+    while (x > 1n && x % 10n === 0n) {
+      x /= 10n;
+      k++;
+    }
+    return x === 1n ? k : null;
+  };
+  if (r.d === 1n) {
+    const k = isPow10(r.n);
+    return k === null ? null : String(k);
+  }
+  if (r.n === 1n) {
+    const k = isPow10(r.d);
+    return k === null ? null : String(-k);
+  }
+  return null;
+}
+
+/** "f(x) = 5x² + 3, f′(3) = ?" → f′(3). */
+function derivativeAt(prompt: string): string | null {
+  const s = prompt.replace(/[   ]/g, ' ').trim();
+  const m = /^\s*([a-z])\s*\(\s*x\s*\)\s*=\s*(.+?)\s*[,;]\s*([a-z])\s*(?:′|'|’|ʹ)\s*\(\s*(.+?)\s*\)\s*=\s*\??\s*$/.exec(s);
+  if (!m || m[1] !== m[3]) return null;
+  const f = polyOf(m[2]);
+  const ptStr = evalArithmetic(m[4]);
+  if (!f || ptStr === null) return null;
+  const x0 = parseQuantity(ptStr);
+  if (!x0) return null;
+  let r = ZERO;
+  for (let i = f.length - 1; i >= 1; i--) r = add(mul(r, x0), mul(f[i], q(BigInt(i))));
+  return fmt(r);
+}
+
+/** Mass unit → grams. */
+function gramFactor(u: string): Q | null {
+  const t: Record<string, Q> = { mg: q(1n, 1000n), g: ONE, kg: q(1000n) };
+  return t[u] ?? null;
+}
+/** Amount unit → moles. */
+function molFactor(u: string): Q | null {
+  const t: Record<string, Q> = { mol: ONE, mmol: q(1n, 1000n), kmol: q(1000n) };
+  return t[u] ?? null;
+}
+/** Molar mass unit → g/mol. */
+function molarFactor(u: string): Q | null {
+  const parts = u.split('/');
+  if (parts.length !== 2) return null;
+  const g = gramFactor(parts[0]);
+  const n = molFactor(parts[1]);
+  return g && n ? div(g, n) : null;
+}
+
+/** "m = 160 g, n = 4 mol → M = ? g/mol" (n = m ÷ M and rearrangements). */
+function moleCalc(prompt: string): string | null {
+  const s = prompt.replace(/[   ]/g, ' ');
+  const halves = s.split(/→|->|⟶/);
+  if (halves.length !== 2) return null;
+  const known: Record<string, Q> = {};
+  const factorFor = (sym: string, u: string): Q | null =>
+    sym === 'm' ? gramFactor(u) : sym === 'n' ? molFactor(u) : molarFactor(u);
+  for (const part of halves[0].split(/[,;]\s+|\s+and\s+/)) {
+    const m = /^\s*([mnM])\s*=\s*(\d+(?:[.,]\d+)?(?:\/\d+)?)\s*(\S+)\s*$/.exec(part);
+    if (!m) return null;
+    const val = parseQuantity(m[2]);
+    const f = factorFor(m[1], m[3]);
+    if (!val || !f) return null;
+    known[m[1]] = mul(val, f);
+  }
+  const tm = /^\s*([mnM])\s*=\s*\?\s*(\S+)\s*$/.exec(halves[1]);
+  if (!tm || known[tm[1]]) return null;
+  const f = factorFor(tm[1], tm[2]);
+  if (!f) return null;
+  const { m, n, M } = known;
+  try {
+    let v: Q;
+    if (tm[1] === 'm' && n && M) v = mul(n, M);
+    else if (tm[1] === 'n' && m && M) v = div(m, M);
+    else if (tm[1] === 'M' && m && n) v = div(m, n);
+    else return null;
+    return fmt(div(v, f));
+  } catch {
+    return null;
+  }
+}
+
+// ------------------------------------------- upper secondary: English verbs
+
+/** Pulls the single verb in brackets after the gap: "___ (earn)" → "earn". */
+function bracketVerb(prompt: string): string | null {
+  const m = /\(\s*([A-Za-z]+)\s*\)/.exec(prompt);
+  return m ? m[1].toLowerCase() : null;
+}
+
+/** "If I ___ (earn) more money, …" → past simple; be → were (subjunctive). */
+function secondConditional(prompt: string): string | null {
+  if (!/_{2,}|…/.test(prompt)) return null;
+  const v = bracketVerb(prompt);
+  if (!v) return null;
+  if (v === 'be') return 'were';
+  if (v === 'can') return 'could';
+  if (v === 'will') return 'would';
+  return IRREGULAR[v] ?? regularPast(v);
+}
+
+/** Should the final consonant double before -ed / -ing? (same rule as regularPast). */
+function doublesFinal(w: string): boolean {
+  if (!endsCVC(w)) return false;
+  return countSyllables(w) === 1 ? true : DOUBLE_MULTI.has(w) && !NO_DOUBLE_MULTI.has(w);
+}
+
+function ingForm(w: string): string {
+  if (w === 'be') return 'being';
+  if (C_TO_CK.has(w)) return w + 'king';
+  if (w.endsWith('ie')) return w.slice(0, -2) + 'ying'; // lie → lying
+  if (/[^eoy]e$/.test(w)) return w.slice(0, -1) + 'ing'; // make → making, argue → arguing
+  // see → seeing, dye → dyeing, hoe → hoeing, be handled above
+  if (doublesFinal(w)) return w + w[w.length - 1] + 'ing';
+  return w + 'ing';
+}
+
+/** Verbs followed by the -ing form. */
+const ING_VERBS = [
+  'enjoy', 'mind', 'avoid', 'finish', 'keep', 'practise', 'practice', 'suggest', 'consider',
+  'imagine', 'miss', 'deny', 'admit', 'risk', 'dislike', 'delay', 'postpone', 'quit',
+  'recommend', 'involve', 'mention', 'resist', 'tolerate', 'appreciate', 'fancy', 'detest',
+  'loathe', 'justify', 'anticipate', 'discuss', 'celebrate', 'escape', 'resent', 'excuse',
+  'forgive', 'risk', 'understand', 'report', 'recall', 'endure', 'entail',
+];
+/** Verbs followed by to + infinitive. */
+const TO_VERBS = [
+  'want', 'decide', 'promise', 'need', 'hope', 'plan', 'agree', 'refuse', 'offer', 'expect',
+  'learn', 'manage', 'fail', 'afford', 'choose', 'seem', 'appear', 'pretend', 'threaten',
+  'attempt', 'arrange', 'deserve', 'tend', 'intend', 'wish', 'ask', 'prepare', 'aim',
+  'claim', 'hesitate', 'struggle', 'volunteer', 'demand', 'swear', 'vow', 'wait', 'happen',
+  'would like', 'would love', 'would hate', 'would prefer', 'long', 'neglect', 'proceed',
+  'resolve', 'strive', 'determine', 'opt', 'yearn', 'beg', 'guarantee', 'undertake',
+  'encourage', 'allow', 'persuade', 'remind', 'warn', 'order', 'force', 'teach', 'invite',
+  'tell', 'get', 'expect', 'urge', 'enable', 'permit', 'require', 'instruct', 'train',
+];
+/** Verbs where both patterns are standard (often with a change of meaning): no single answer. */
+const AMBIGUOUS_VERBS = [
+  'like', 'love', 'hate', 'prefer', 'start', 'begin', 'continue', 'try', 'remember',
+  'forget', 'stop', 'regret', 'mean', 'help', 'dare', 'propose', 'bother', 'advise',
+  'go', 'come', 'see', 'hear', 'watch', 'feel', 'spend',
+];
+const BARE_VERBS = ['let', 'make', 'had better', 'would rather'];
+const MODALS = new Set(['can', 'could', 'should', 'must', 'will', 'would', 'may', 'might', 'shall']);
+
+/** Adjectives / nouns followed by to + infinitive ("happy to help", "ready to go"). */
+const TO_ADJECTIVES = new Set([
+  'happy', 'glad', 'sad', 'easy', 'hard', 'difficult', 'ready', 'able', 'unable', 'likely',
+  'unlikely', 'pleased', 'surprised', 'determined', 'eager', 'willing', 'unwilling',
+  'delighted', 'lucky', 'impossible', 'possible', 'important', 'necessary', 'nice', 'kind',
+  'enough', 'first', 'last', 'decision', 'chance', 'way', 'time', 'reluctant', 'keen',
+  'anxious', 'free',
+]);
+/** Words directly before the gap that call for -ing. */
+const ING_TRIGGERS = new Set([
+  'in', 'of', 'at', 'for', 'on', 'without', 'before', 'after', 'by', 'from', 'with',
+  'against', 'despite', 'besides', 'upon', 'into', 'through', 'worth', 'busy', 'up',
+  'imagine', 'mind', 'about',
+]);
+/** "X to ___" where "to" is a preposition. */
+const TO_PREPOSITION_BEFORE = new Set([
+  'forward', 'used', 'object', 'objected', 'objects', 'addicted', 'committed', 'devoted',
+  'accustomed', 'opposed', 'dedicated', 'key', 'contribute', 'contributed', 'confess',
+  'confessed', 'admit', 'admitted', 'resort', 'resorted',
+]);
+const OBJECT_PRONOUNS = new Set(['me', 'you', 'him', 'her', 'us', 'them', 'it', 'someone', 'everyone']);
+
+/** Maps every form of a listed verb (base, -s, past, -ing) back to its pattern. */
+function buildPatternIndex(): Map<string, 'ing' | 'to' | 'amb' | 'bare'> {
+  const idx = new Map<string, 'ing' | 'to' | 'amb' | 'bare'>();
+  const put = (list: string[], kind: 'ing' | 'to' | 'amb' | 'bare'): void => {
+    for (const phrase of list) {
+      const words = phrase.split(' ');
+      const head = words[words.length - 1];
+      const prefix = words.slice(0, -1).join(' ');
+      const forms = [head, thirdOf(head), IRREGULAR[head] ?? regularPast(head), ingForm(head)];
+      for (const f of forms) {
+        const key = prefix ? `${prefix} ${f}` : f;
+        const prev = idx.get(key);
+        if (prev && prev !== kind) idx.set(key, 'amb');
+        else idx.set(key, kind);
+      }
+    }
+  };
+  put(ING_VERBS, 'ing');
+  put(TO_VERBS, 'to');
+  put(BARE_VERBS, 'bare');
+  put(AMBIGUOUS_VERBS, 'amb');
+  return idx;
+}
+let PATTERN_INDEX: Map<string, 'ing' | 'to' | 'amb' | 'bare'> | null = null;
+
+/** "He keeps ___ (forget) his keys." → "forgetting"; "He promised ___ (call) me" → "to call". */
+function verbPattern(prompt: string): string | null {
+  const gap = /_{2,}|…/.exec(prompt);
+  if (!gap) return null;
+  const v = bracketVerb(prompt.slice(gap.index));
+  if (!v) return null;
+  PATTERN_INDEX ??= buildPatternIndex();
+  const before = prompt
+    .slice(0, gap.index)
+    .replace(/[’‘`´]/g, "'")
+    .toLowerCase()
+    .replace(/'d\b/g, ' would')
+    .replace(/n't\b/g, ' not')
+    .replace(/'(m|re|s|ve|ll)\b/g, ' $1')
+    .replace(/[^a-z' ]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w !== '');
+  if (before.length === 0) return null;
+  const ing = ingForm(v);
+  const to = 'to ' + v;
+  let i = before.length - 1;
+  const last = before[i];
+  if (last === 'to') {
+    const prev = before[i - 1];
+    return prev !== undefined && TO_PREPOSITION_BEFORE.has(prev) ? ing : v;
+  }
+  if (ING_TRIGGERS.has(last)) return ing;
+  if (MODALS.has(last)) return v;
+  if (last === 'too' || TO_ADJECTIVES.has(last)) return to;
+  // skip one object pronoun: "asked him ___", "let me ___"
+  if (OBJECT_PRONOUNS.has(last) && i > 0) i--;
+  const w = before[i];
+  const two = i > 0 ? `${before[i - 1]} ${w}` : '';
+  const kind = (two && PATTERN_INDEX.get(two)) || PATTERN_INDEX.get(w);
+  if (kind === 'ing') return ing;
+  if (kind === 'to') return to;
+  if (kind === 'bare') return v;
+  return null; // ambiguous or unknown governing word: don't guess
+}
+
 // ---------------------------------------------------------------- export
 
 /** skill id → the right answer for an exercise, worked out from its prompt text alone. Returns null when the prompt cannot be read. */
@@ -956,6 +1438,14 @@ export const oracle: Record<string, (prompt: string) => string | null> = {
   'dec-add': evalArithmetic,
   'frac-compare': biggerOfTwo,
   'rect-measure': rectMeasure,
+  'exp-negative': expNegative,
+  'log-basic': logBasic,
+  'binomial-square': binomialSquare,
+  'sci-notation': sciNotation,
+  'derivative-power': derivativeAt,
+  'mole-calc': moleCalc,
+  'eng-second-conditional': secondConditional,
+  'eng-verb-patterns': verbPattern,
 };
 
 /** Exposed for testing the spelling rules directly. */

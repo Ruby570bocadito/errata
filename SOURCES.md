@@ -23,5 +23,12 @@ Steinle (1998); Stafylidou & Vosniadou (2004); Behr, Wachsmuth, Post & Lesh (198
 Byrd (1983); Wilkening (1979); Richards (1971); Dulay & Burt (1974); Bailey, Madden & Krashen
 (1974); Dulay, Burt & Krashen (1982).
 
+Upper secondary (30 bugs, added December 11, 2026): none of them cites a study we have checked.
+About half are marked `plausible`. Several in maths are marked `standard misconception`, which
+here means "commonly described by teachers and textbooks" (the freshman's dream, a negative
+exponent read as a negative number, counting zeros in scientific notation) and nothing more. The
+ones in the two English skills lean on Richards (1971) and Dulay, Burt & Krashen (1982), which
+are in the unchecked list above.
+
 No rule, text or number in this project was copied from another collection of misconceptions:
 the rules were written for Errata from descriptions in the teaching literature.

@@ -96,6 +96,8 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
   const [reading, setReading] = useState<ExamReading | null>(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set(exam?.skills ?? []));
   const [uncovered, setUncovered] = useState<string[]>(exam?.uncovered ?? []);
+  /** Found in the text, but Errata has it in another stage: said, not hidden. */
+  const [elsewhere, setElsewhere] = useState<string[]>([]);
   const units = useMemo(() => stageById(stage).units, [stage]);
   const inStage = useMemo(() => new Set(units.flatMap((unit) => unit.skills)), [units]);
 
@@ -106,6 +108,7 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
     setReading(mine);
     setChosen(new Set([...chosen, ...mine.skills.map((skill) => skill.id)]));
     setUncovered(mine.uncovered.map((u) => UNCOVERED[u.index].name.en));
+    setElsewhere(result.skills.filter((skill) => !inStage.has(skill.id)).map((skill) => skill.id));
   };
   const toggle = (id: string) => {
     const next = new Set(chosen);
@@ -138,7 +141,7 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
 
         {reading && (
           <div className="stack-s" aria-live="polite">
-            <p className="subtitle">{reading.skills.length ? t('exam.found', reading.skills.length) : t('exam.foundNone')}</p>
+            <p className="subtitle">{reading.skills.length === 1 ? t('exam.foundOne') : reading.skills.length ? t('exam.found', reading.skills.length) : t('exam.foundNone')}</p>
             {/* One line for each piece of the text, and under it what it gave away: tap to take one out. */}
             {[...new Set(reading.skills.map((skill) => skill.evidence[0]))].map((evidence) => (
               <div key={evidence} className="stack-s">
@@ -159,6 +162,9 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
             <span>{t('exam.notMine')}</span>
             <strong>{uncovered.map(uncoveredName).join(' · ')}</strong>
           </div>
+        )}
+        {reading && elsewhere.length > 0 && (
+          <p className="tiny muted">{t('exam.elsewhere')} {elsewhere.map((id) => tx(familyById(id).title)).join(' · ')}</p>
         )}
       </div>
 

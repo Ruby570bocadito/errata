@@ -9,10 +9,10 @@
     "maxPrevalenceSum": 1.0001
   },
   "totals": {
-    "families": 34,
-    "rules": 110,
-    "problemsChecked": 34000,
-    "pairs": 131,
+    "families": 42,
+    "rules": 140,
+    "problemsChecked": 42000,
+    "pairs": 173,
     "pairsNeverApart": 0,
     "pairsSlow": 0,
     "familiesWithIssues": 0,
@@ -1772,6 +1772,500 @@
           "a": "eng-comparative/er-everything",
           "b": "eng-comparative/glue-er",
           "differShare": 0.81
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "exp-negative",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 31,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "exp-negative/negative-result",
+          "appliesShare": 0.657,
+          "wrongShare": 0.657,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "exp-negative/times-exponent",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "exp-negative/no-flip-fraction",
+          "appliesShare": 0.35,
+          "wrongShare": 0.35,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "exp-negative/flip-root",
+          "appliesShare": 0.343,
+          "wrongShare": 0.343,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "exp-negative/negative-result",
+          "b": "exp-negative/times-exponent",
+          "differShare": 1
+        },
+        {
+          "a": "exp-negative/negative-result",
+          "b": "exp-negative/no-flip-fraction",
+          "differShare": 0.657
+        },
+        {
+          "a": "exp-negative/negative-result",
+          "b": "exp-negative/flip-root",
+          "differShare": 1
+        },
+        {
+          "a": "exp-negative/times-exponent",
+          "b": "exp-negative/no-flip-fraction",
+          "differShare": 1
+        },
+        {
+          "a": "exp-negative/times-exponent",
+          "b": "exp-negative/flip-root",
+          "differShare": 1
+        },
+        {
+          "a": "exp-negative/no-flip-fraction",
+          "b": "exp-negative/flip-root",
+          "differShare": 0.693
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "log-basic",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 56,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "log-basic/divide",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "log-basic/multiply",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "log-basic/product-of-logs",
+          "appliesShare": 0.306,
+          "wrongShare": 0.306,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "log-basic/one-over-log",
+          "appliesShare": 0.314,
+          "wrongShare": 0.314,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "log-basic/divide",
+          "b": "log-basic/multiply",
+          "differShare": 1
+        },
+        {
+          "a": "log-basic/divide",
+          "b": "log-basic/product-of-logs",
+          "differShare": 1
+        },
+        {
+          "a": "log-basic/divide",
+          "b": "log-basic/one-over-log",
+          "differShare": 1
+        },
+        {
+          "a": "log-basic/multiply",
+          "b": "log-basic/product-of-logs",
+          "differShare": 1
+        },
+        {
+          "a": "log-basic/multiply",
+          "b": "log-basic/one-over-log",
+          "differShare": 0.977
+        },
+        {
+          "a": "log-basic/product-of-logs",
+          "b": "log-basic/one-over-log",
+          "differShare": 0.62
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "binomial-square",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 64,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "binomial-square/no-middle-term",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "binomial-square/not-doubled",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "binomial-square/sign-lost",
+          "appliesShare": 0.509,
+          "wrongShare": 0.509,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "binomial-square/coefficient-ignored",
+          "appliesShare": 0.488,
+          "wrongShare": 0.488,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "binomial-square/no-middle-term",
+          "b": "binomial-square/not-doubled",
+          "differShare": 1
+        },
+        {
+          "a": "binomial-square/no-middle-term",
+          "b": "binomial-square/sign-lost",
+          "differShare": 1
+        },
+        {
+          "a": "binomial-square/no-middle-term",
+          "b": "binomial-square/coefficient-ignored",
+          "differShare": 1
+        },
+        {
+          "a": "binomial-square/not-doubled",
+          "b": "binomial-square/sign-lost",
+          "differShare": 1
+        },
+        {
+          "a": "binomial-square/not-doubled",
+          "b": "binomial-square/coefficient-ignored",
+          "differShare": 0.894
+        },
+        {
+          "a": "binomial-square/sign-lost",
+          "b": "binomial-square/coefficient-ignored",
+          "differShare": 0.75
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "sci-notation",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 812,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "sci-notation/count-zeros",
+          "appliesShare": 0.701,
+          "wrongShare": 0.701,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "sci-notation/sign-flipped",
+          "appliesShare": 0.701,
+          "wrongShare": 0.701,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "sci-notation/count-digits",
+          "appliesShare": 0.701,
+          "wrongShare": 0.701,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "sci-notation/multiply-exponents",
+          "appliesShare": 0.299,
+          "wrongShare": 0.299,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "sci-notation/count-zeros",
+          "b": "sci-notation/sign-flipped",
+          "differShare": 0.701
+        },
+        {
+          "a": "sci-notation/count-zeros",
+          "b": "sci-notation/count-digits",
+          "differShare": 0.701
+        },
+        {
+          "a": "sci-notation/count-zeros",
+          "b": "sci-notation/multiply-exponents",
+          "differShare": 1
+        },
+        {
+          "a": "sci-notation/sign-flipped",
+          "b": "sci-notation/count-digits",
+          "differShare": 0.701
+        },
+        {
+          "a": "sci-notation/sign-flipped",
+          "b": "sci-notation/multiply-exponents",
+          "differShare": 1
+        },
+        {
+          "a": "sci-notation/count-digits",
+          "b": "sci-notation/multiply-exponents",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "derivative-power",
+      "pack": "math",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 305,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "derivative-power/keep-exponent",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "derivative-power/no-multiply",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "derivative-power/constant-stays",
+          "appliesShare": 0.41,
+          "wrongShare": 0.41,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "derivative-power/evaluate-f",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "derivative-power/keep-exponent",
+          "b": "derivative-power/no-multiply",
+          "differShare": 1
+        },
+        {
+          "a": "derivative-power/keep-exponent",
+          "b": "derivative-power/constant-stays",
+          "differShare": 1
+        },
+        {
+          "a": "derivative-power/keep-exponent",
+          "b": "derivative-power/evaluate-f",
+          "differShare": 1
+        },
+        {
+          "a": "derivative-power/no-multiply",
+          "b": "derivative-power/constant-stays",
+          "differShare": 1
+        },
+        {
+          "a": "derivative-power/no-multiply",
+          "b": "derivative-power/evaluate-f",
+          "differShare": 1
+        },
+        {
+          "a": "derivative-power/constant-stays",
+          "b": "derivative-power/evaluate-f",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "mole-calc",
+      "pack": "science",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 157,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "mole-calc/upside-down",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "mole-calc/times",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "mole-calc/always-multiply",
+          "appliesShare": 0.669,
+          "wrongShare": 0.669,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "mole-calc/upside-down",
+          "b": "mole-calc/times",
+          "differShare": 1
+        },
+        {
+          "a": "mole-calc/upside-down",
+          "b": "mole-calc/always-multiply",
+          "differShare": 0.655
+        },
+        {
+          "a": "mole-calc/times",
+          "b": "mole-calc/always-multiply",
+          "differShare": 0.676
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "eng-second-conditional",
+      "pack": "english",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 58,
+      "rules": 3,
+      "ruleStats": [
+        {
+          "id": "eng-second-conditional/would-in-if",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-second-conditional/present",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-second-conditional/regularise",
+          "appliesShare": 0.6,
+          "wrongShare": 0.6,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "eng-second-conditional/would-in-if",
+          "b": "eng-second-conditional/present",
+          "differShare": 1
+        },
+        {
+          "a": "eng-second-conditional/would-in-if",
+          "b": "eng-second-conditional/regularise",
+          "differShare": 1
+        },
+        {
+          "a": "eng-second-conditional/present",
+          "b": "eng-second-conditional/regularise",
+          "differShare": 1
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "eng-verb-patterns",
+      "pack": "english",
+      "problemsChecked": 1000,
+      "problemsGenerated": 1000,
+      "distinctPrompts": 44,
+      "rules": 4,
+      "ruleStats": [
+        {
+          "id": "eng-verb-patterns/always-to",
+          "appliesShare": 0.655,
+          "wrongShare": 0.655,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-verb-patterns/always-ing",
+          "appliesShare": 0.345,
+          "wrongShare": 0.345,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-verb-patterns/bare",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        },
+        {
+          "id": "eng-verb-patterns/to-ing",
+          "appliesShare": 1,
+          "wrongShare": 1,
+          "wrongShareWhenApplies": 1
+        }
+      ],
+      "pairs": [
+        {
+          "a": "eng-verb-patterns/always-to",
+          "b": "eng-verb-patterns/always-ing",
+          "differShare": 1
+        },
+        {
+          "a": "eng-verb-patterns/always-to",
+          "b": "eng-verb-patterns/bare",
+          "differShare": 1
+        },
+        {
+          "a": "eng-verb-patterns/always-to",
+          "b": "eng-verb-patterns/to-ing",
+          "differShare": 1
+        },
+        {
+          "a": "eng-verb-patterns/always-ing",
+          "b": "eng-verb-patterns/bare",
+          "differShare": 1
+        },
+        {
+          "a": "eng-verb-patterns/always-ing",
+          "b": "eng-verb-patterns/to-ing",
+          "differShare": 1
+        },
+        {
+          "a": "eng-verb-patterns/bare",
+          "b": "eng-verb-patterns/to-ing",
+          "differShare": 1
         }
       ],
       "issues": []

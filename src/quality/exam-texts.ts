@@ -9,7 +9,7 @@
 export interface ExamText {
   name: string;
   /** Whose exam it is. The app only offers the stops of the student's own stage. Secondary unless said. */
-  stage?: 'primary' | 'secondary';
+  stage?: 'primary' | 'secondary' | 'upper';
   text: string;
   skills: string[];
   /** Spanish names of the uncovered topics it should recognise. */
@@ -106,6 +106,35 @@ export const PRIMARY_TEXTS: ExamText[] = [
     text: '1) 256 + 178 =\n2) 403 − 158 =\n3) 27 × 3 =\n4) Calcula el perímetro y el área de un rectángulo de 5 cm por 3 cm',
     skills: ['add-carry', 'sub-borrow', 'mult-carry', 'rect-measure'],
     uncovered: [],
+  },
+];
+
+/** Upper-secondary texts, added with those skills. */
+export const UPPER_TEXTS: ExamText[] = [
+  {
+    name: 'upper, maths with something left out',
+    stage: 'upper',
+    text: 'Examen de mates 1º Bach: logaritmos, potencias de exponente fraccionario y notación científica. Las derivadas no entran.',
+    skills: ['log-basic', 'exp-negative', 'sci-notation'],
+    uncovered: [],
+  },
+  {
+    name: 'upper, use of English',
+    stage: 'upper',
+    text: 'Use of English: second conditional, gerunds and infinitives, and reported speech.',
+    skills: ['eng-second-conditional', 'eng-verb-patterns'],
+    uncovered: ['Estilo indirecto'],
+  },
+];
+
+/** Written before the reader was run on it. */
+export const UPPER_HELD_OUT: ExamText[] = [
+  {
+    name: 'upper, two subjects in one message',
+    stage: 'upper',
+    text: 'química: el mol y la masa molar, y estequiometría básica. mates: derivadas e identidades notables',
+    skills: ['mole-calc', 'derivative-power', 'binomial-square'],
+    uncovered: ['Estequiometría'],
   },
 ];
 

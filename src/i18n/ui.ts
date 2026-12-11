@@ -261,6 +261,7 @@ const en = {
   'exam.private': 'It is read on your device and it is not kept.',
   'exam.read': 'See what’s on it',
   'exam.found': 'I’ve marked {0} stops from what you pasted. A word like “fractions” covers a lot: tap any that is not on the exam to take it out.',
+  'exam.foundOne': 'I’ve marked 1 stop from what you pasted. If it is not on the exam, tap it to take it out.',
   'exam.foundNone': 'I found nothing of mine in that text. Pick the topics yourself below.',
   'exam.sawIt': 'I saw',
   'exam.notMine': 'On the exam, and I don’t have them yet. Go over these with your book:',
@@ -325,6 +326,7 @@ const en = {
   'erra.woke': 'I’m up, I’m up. Where were we?',
   'erra.wait': 'No rush. I’m not going anywhere.',
   'end.noGuess': 'My prediction for next time: no idea.',
+  'exam.elsewhere': 'I have these in another stage (change it in Path):',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -564,6 +566,7 @@ const es: Record<UiKey, string> = {
   'exam.private': 'Se lee en tu móvil y no se guarda.',
   'exam.read': 'Mirar qué entra',
   'exam.found': 'He marcado {0} paradas de lo que has pegado. Una palabra como «fracciones» abarca mucho: toca las que no entren para quitarlas.',
+  'exam.foundOne': 'He marcado 1 parada de lo que has pegado. Si no entra, tócala para quitarla.',
   'exam.foundNone': 'En ese texto no he encontrado nada de lo mío. Elige tú los temas aquí abajo.',
   'exam.sawIt': 'Lo vi en',
   'exam.notMine': 'Entran, y todavía no los tengo. Repásalos con tu libro:',
@@ -628,6 +631,7 @@ const es: Record<UiKey, string> = {
   'erra.woke': 'Ya, ya. Estoy despierta. ¿Por dónde íbamos?',
   'erra.wait': 'Sin prisa. No me voy a ningún sitio.',
   'end.noGuess': 'Mi predicción para la próxima: ni idea.',
+  'exam.elsewhere': 'Esto lo tengo en otra etapa (cámbiala en Camino):',
 };
 
 const ui: Partial<Record<Lang, Record<UiKey, string>>> = { en, es };
