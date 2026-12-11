@@ -13,9 +13,17 @@ wrong answer in an envelope before you give it**. You answer, the envelope opens
 your rule in words and as code, with the proof. Then you fix it, and Errata tests you until it can
 no longer predict you. That is the day you have learned it.
 
+<p align="center">
+  <img src="docs/1-sealed.png" width="230" alt="Before the student answers 3/4 + 1/5, Erra says: I know what you'll write next. I've sealed it.">
+  <img src="docs/2-opened.png" width="230" alt="The envelope opens. Erra sealed 4/9; the student wrote 4/9.">
+  <img src="docs/3-bug.png" width="230" alt="Your bug: Top-and-bottom adder. You add the tops together and the bottoms together. As code: (a + c) / (b + d).">
+</p>
+
 Built for Ryze Hacks 2026 by one student, with AI coding agents. No server, no accounts, and no
 chatbot or language model: the diagnosis is classical AI (models of wrong rules, Bayesian
 inference, a search for small programs) and all of it runs on the phone.
+
+**Every test and benchmark, how it was made, and where it is weak: [RESULTS.md](RESULTS.md).**
 
 ## Check it yourself in two minutes
 
@@ -54,33 +62,6 @@ browsers never send to a server; the link also carries a number for the check, s
 last week's check on the same stops are left out and counted apart. Codes have a checksum, so a
 mistyped one is turned away (`src/app/classCode.ts`, tests in `classCode.test.ts`).
 
-## Three numbers, and what they are
-
-| | | |
-|---|---|---|
-| **83% against 52%** | How often the sealed answer was exactly what a simulated student wrote next, against always betting on the most common bug | Simulated |
-| **0 in 25,200** | Visits by simulated students with no bug in which Errata named one | Simulated |
-| **42 of 42** | Skills whose answers agree, on 1,000 exercises each, with a second answer key written by a separate AI agent (same model) that never saw ours | Measured |
-
-**No real student has used Errata yet.** Every figure about students on this page comes from
-simulated ones, and says so where it appears. Numbers with real people will be added here,
-whatever they are.
-
-## Limits
-
-- The simulated students follow rules from our own library, so those figures are an upper bound.
-- The simple baseline beats Errata in 5 of the 42 skills.
-- A student who follows a bug only half the time is told "no bug" in about one visit in five.
-- When a student's bug is not in the library, Errata says "not sure" 60% of the time. When it
-  seals anyway, it is wrong one time in three, and the opened envelope shows it.
-- Most bugs are attributed to the teaching literature from memory. `SOURCES.md` says exactly how
-  far each reference was checked; many are marked `plausible`.
-- Checked in a desktop browser at phone sizes (Lighthouse 13.8, first screen: accessibility 100,
-  best practices 100). Not yet on a range of real phones, and not yet with a real screen reader.
-- Three decimal skills cannot take an exercise typed by the student.
-- French, Portuguese and Arabic are machine translations nobody has reviewed. Exam mode reads
-  notes written in English or Spanish only. Reading aloud depends on the voices a device has.
-
 ## Made for a student having a bad day
 
 - **The mistake belongs to the bug, not to you.** A bug has a name and a face, and bugs get
@@ -99,6 +80,50 @@ whatever they are.
 - **Nothing to sign up for and nothing leaves the phone.** Progress is stored on the device;
   what you type is never stored.
 
+## Numbers, and what they are
+
+| | | |
+|---|---|---|
+| **83%** | How often the sealed answer was exactly what a simulated student with a library bug wrote next. A baseline that counts which rule explains the most answers gets 84%; always betting on the most common bug, 52% | Simulated |
+| **60% quiet, 65% right** | With a bug that is not in the library: how often Erra holds back, and how often the seals it does make come true. A counter that always bets is right 23% of the time; one that bets only when a rule explains every answer is right 75% of the time, but catches only a third of the known bugs | Simulated |
+| **0 in 25,200** | Visits by simulated students with no bug in which Errata named one | Simulated |
+| **42 of 42** | Skills whose answers agree, on 1,000 exercises each, with a second answer key written by a separate AI agent (same model) that never saw ours | Measured |
+| **392 of 392** | Whole visits, every bug in five languages, played in a real Chrome and checked step by step against the engine | Measured |
+
+**No real student has used Errata yet.** Every figure about students comes from simulated
+ones, and says so. Numbers with real people will be added here, whatever they are. How each
+figure was made, its command, seed, commit and saved file: [RESULTS.md](RESULTS.md).
+
+## Limits
+
+- **On bugs in the library, the Bayesian reasoning is no better than counting.** A baseline that
+  sees the same questions and bets on the rule that explains the most answers scores 83.7%
+  against Errata's 83.3%. What predicts is the library of 140 rules. What the engine adds is
+  choosing the questions (about 3.5 points, which the counter also gets because it sees them)
+  and deciding when to speak, with one setting that holds up for known and unknown bugs alike
+  ([RESULTS.md](RESULTS.md), section 2).
+- **Its confidence is right only on average, and only at the noise it was built for**: 78%
+  stated and 80% came true. With noisier students it is overconfident (76% stated, 59% true),
+  and with students who break its assumptions too (77% stated, 65% true). It says little about
+  which single prediction will come true: its Brier score (0.169) is only slightly better than
+  always saying the average hit rate (0.177).
+- Both counters bet on a bug for fewer students who know the skill (0.3% and 0.1% of answers,
+  against Errata's 1.2%). Errata names a bug only after a sealed prediction comes true, which
+  never happened to a student with no bug, but on this measure the counters are ahead.
+- The simulated students follow rules from our own library, so those figures are an upper bound.
+- Always betting on the most common bug beats Errata in 5 of the 42 skills; counting is ahead
+  in 24, Errata in 16, and 2 are tied (noise 10%).
+- A student who follows a bug only half the time is told "no bug" in about one visit in five.
+- When a student's bug is not in the library, Errata says "not sure" 60% of the time. When it
+  seals anyway, it is wrong one time in three, and the opened envelope shows it.
+- Most bugs are attributed to the teaching literature from memory. `SOURCES.md` says exactly how
+  far each reference was checked; many are marked `plausible`.
+- Checked in a desktop browser at phone sizes (Lighthouse 13.8, first screen: accessibility 100,
+  best practices 100). Not yet on a range of real phones, and not yet with a real screen reader.
+- Three decimal skills cannot take an exercise typed by the student.
+- French, Portuguese and Arabic are machine translations nobody has reviewed. Exam mode reads
+  notes written in English or Spanish only. Reading aloud depends on the voices a device has.
+
 ## Run it
 
 ```
@@ -106,19 +131,15 @@ npm install
 npm run dev       # the app, on http://localhost:5173
 npm test          # engine, session, rules, content gates and the second answer key
 npm run quality:report   # per skill: how often each bug applies, fails and differs from the others
-npm run bench     # simulated students
+npm run bench     # simulated students, against two baselines, with calibration
+npm run bench:visits     # whole visits
+npm run bench:blind      # mistakes written by an agent that never saw the library
 npm run bench:unlisted   # rules that are not in the library
 npm run build
 npx tsx tools/sweep.ts http://localhost:4173/   # every bug, played in a real Chrome (needs npm run preview)
 ```
 
-`tools/sweep.ts` plays 392 whole visits in headless Chrome: every one of the 140 bugs in Spanish,
-a right-answer visit and a skipped visit for each skill, and the first bug of each skill in the
-other four languages. The same visit runs in Node beside it, so every question, sealed answer
-and bug name on the screen is checked against the engine. On December 11 it found one visit
-where Chrome and Node chose a different question after a near tie; the engine now breaks near
-ties the same way everywhere, and the sweep passed 392 of 392
-(`benchmarks/sweep-2026-12-11.json`).
+What each of these measures, and its results: [RESULTS.md](RESULTS.md).
 
 ## Map of the code
 
@@ -153,134 +174,16 @@ ties the same way everywhere, and the sweep passed 392 of 392
   that gave each one away; a list of topics Errata does not have lets it say "these I can't help
   with yet" instead of keeping quiet. Then a short plan (a few stops a day, or twenty minutes the
   night before) and, on the day, the bugs to watch. The pasted text is never stored.
-  On 22 exam texts written for the purpose, 7 of them never used to adjust the reader, it finds
-  every expected skill and no other (`src/quality/exam.test.ts`). They are our own texts, not
-  real students' messages: that test is still to come.
+  On 22 exam texts written for the purpose, 7 of them never used to adjust the reader, and 3
+  written by testers, it finds every expected skill and no other (`src/quality/exam.test.ts`).
+  None is a real student's message yet: that test is still to come.
 - `src/packs`: 140 bugs as executable rules, in 42 micro-skills of maths, science and English:
   8 for primary (ages 8–11), 26 for secondary (ages 12–15) and 8 for upper secondary (ages 16–18). Each bug can show its working, and each skill its right procedure.
-- `src/quality`: the gates every skill has to pass before it ships (see "How content is checked").
-- `tools/benchmark.ts`: simulated students with slips. Results are saved in `benchmarks/`.
+- `src/quality`: the gates every skill has to pass before it ships ([RESULTS.md](RESULTS.md), section 1).
+- `tools/`: the benchmarks, the browser sweep and the phone-size check. Results are saved in
+  `benchmarks/`, each with the commit it ran on.
 - `gate/`: a 16-question test page used to try the engine with volunteers. It stores nothing
   personal: an optional age band and what was typed, on the volunteer's own device.
-
-## How content is checked
-
-A wrong "right answer" is the worst thing a learning tool can show, and the content here is
-written with AI agents. So no skill ships on its author's word:
-
-1. **Seven automatic checks on 1,000 generated exercises per skill** (`src/quality/invariants.test.ts`):
-   the exercises are sound, the worked solution ends at the right answer, each bug's working
-   ends at that bug's answer, each bug is really wrong, every pair of bugs can be told apart,
-   and the metadata is complete. The checks are themselves tested with skills broken on purpose.
-2. **A second answer key written apart** (`src/quality/oracle.ts`). Its author, a separate AI agent of the same model, saw only what a
-   student sees (`quality/samples.json`: title, instruction and a few exercises, no answers) and
-   never this project's solutions. The two keys are compared on 1,000 exercises per skill.
-
-Today: 42 skills, 140 bugs, 42,000 exercises, 173 pairs of bugs, 0 issues, 0 disagreements
-(`benchmarks/content-quality.json`). Getting there took two rounds: the keys disagreed on
-"far" (further and farther are both right, so the word was removed) and on "red" (the second key
-was wrong, and its author fixed it).
-
-A bug whose source in the teaching literature we have not verified is marked `plausible` in the
-code, and `SOURCES.md` says how far each reference we do cite was checked.
-
-## First numbers (simulated students, December 11, 2026)
-
-42 skills, 1,500 simulated students per skill who follow one bug, but not always: part of their
-answers come out right, part follow a different bug that day, and part are near misses.
-After three answers, how often had the engine sealed the exact wrong answer that came next?
-
-| Answers that do not follow the bug | Errata | Always betting on the most common bug |
-|---|---|---|
-| 1 in 10 | 93.1% | 53.8% |
-| 2 in 10 | 83.3% | 51.9% |
-| 4 in 10 | 54.4% | 46.2% |
-
-Two things to keep in mind when reading this table. The engine's own settings assume about the
-middle row's amount of noise, and they were set by hand, not fitted to people: with more noise
-it is right only 59% of the times it seals, and we have not yet measured how well its stated
-confidence matches how often it is right. And the students are given bugs with the same
-frequencies the engine expects.
-
-- In five skills the simple baseline beats the engine on the middle row: three where one bug accounts
-  for almost every mistake (multiplying negatives and two English spelling skills) and the two
-  "which is bigger" skills, where there is only one possible wrong answer to bet on.
-- When a student's bug is left out of the library, the engine says "unsure" 60% of the time; when
-  it does seal, it is right 66% of the time.
-- A bug is announced to 1.2% of students who know the skill (middle row). This counts a belief
-  that crosses the line; in whole visits, below, a bug is only named after a sealed prediction
-  comes true, and that never happened to a student with no bug.
-
-These students follow rules from our own library, so this is an upper bound. Numbers with real
-people will be added here, whatever they are. Results: `benchmarks/simulated-2026-12-11.json`
-(the earlier runs, with 12, 26 and 34 skills, are kept beside it).
-
-## Whole visits, with harder students (December 11, 2026)
-
-The table above looks at one prediction. This one plays the whole visit (`npm run bench:visits`),
-200 simulated students of each kind per skill, and asks what a student would ask: when Erra says
-"this is your bug", is it?
-
-| Student | Erra names their bug | Names another | Says "no bug" | Says "not sure" |
-|---|---|---|---|---|
-| Knows it, slips 15% of the time | never | never | 94.9% | 5.1% |
-| Knows it, slips 30% of the time | never | never | 76.7% | 23.3% |
-| Knows it, one slip that looks like a bug | never | never | 97.5% | 2.5% |
-| Follows a bug every time | 100% | 0% | 0% | 0% |
-| Follows it 3 times in 4 | 89.1% | 0.5% | 3.5% | 6.9% |
-| Follows it half the time | 54.5% | 0.8% | 22.1% | 22.5% |
-| Has two bugs at once | 63.9% (one of them) | 0.6% | 2.0% | 33.6% |
-
-- In 25,200 visits by students with no bug, Erra never named one.
-- When it names another bug, the visits we looked at were all of one kind: the student happened
-  to slip into their bug only where a narrower bug also explains it, so what Erra named did
-  reproduce every wrong answer it saw.
-- A student who follows a bug half the time is told "no bug" one visit in five. Most of those
-  are visits where the bug did not show at all in the first four answers.
-- Two changes came out of this run: "no bug" now needs four right answers instead of three, and
-  the question Erra seals is chosen so that the other bugs still in the running would write
-  something else. Results: `benchmarks/visits-2026-12-11.json`.
-
-## Mistakes Errata was never shown (December 11, 2026)
-
-Every number above uses students who follow rules from Errata's own library, so it can only show
-that Errata finds what it already knows. For this test, the AI agent that wrote the second answer key,
-which has never seen the library, wrote 66 student mistakes from scratch for the 42 skills
-(`src/quality/blind-bugs.ts`). Simulated students then made those mistakes, and we watched what
-Errata did (`npm run bench:blind`, `benchmarks/blind-2026-12-11.json`).
-
-- **59 of the 66 were already in the library** under another name (the same answers on at least
-  90% of exercises). For those, Errata named the mistake in 99.3% of visits when the student always
-  made it, and in 89.5% when they made it three times in four, and never named a different one.
-- **7 were not in the library.** Errata never had their exact name, so the question is what it
-  said instead. With a student who always made the mistake:
-
-| What Errata did | Share of visits |
-|---|---|
-| Named a library bug that is part of the mistake (it writes what the student writes wherever it applies, but applies to fewer exercises) | 64.3% |
-| Worked out a rule of its own that matches | 5.7% |
-| Named a bug the student contradicts | 14.3% |
-| Said "no bug" | 6% |
-| Said "not sure" | 9.8% |
-
-The 14.3% comes from two of the seven mistakes: off-by-one exponents in scientific notation, and
-adding "-er" to every adjective. We tried a guard that holds back when an answer fits no known bug;
-it moved that figure by less than one point, so it was not kept. The students in this test are
-still simulated: what is independent is the list of mistakes, not the students.
-
-## Rules that are not in the library (December 10, 2026)
-
-We wrote 22 wrong rules that are not in the library and followed each one exactly on three
-questions, five times with different questions (`npm run bench:unlisted`). A rule counts as
-worked out only if it then answers six unseen questions exactly like the invented one.
-
-- 19 rules we expected to be in reach (95 runs): worked out at once in 90, after one failed
-  sealed prediction and a second search in 3, a wrong rule in 1, "I can't" in 1.
-- 3 rules we expected to be out of reach: two were refused every time (one needs six numbers,
-  one writes the word backwards). The third, "divide by 3.6 and round down", turned out to be
-  the same as a formula the search can write, and it found it.
-
-The search uses at most four numbers from the question and one kind of exercise at a time.
 
 ## Privacy and security
 
