@@ -5,6 +5,7 @@ import { LANGS, t, type UiKey } from '../i18n/ui';
 import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
 import { betFamily, betOutcome, betQuestion, betTurn } from './bet';
 import { randomSalt } from './salt';
+import { Bubble } from './Say';
 import { Envelope } from './Envelope';
 import { Erra, Mark, type ErraPose } from './Erra';
 import { Ltr, QuestionCard, Reveal, glanceAt, useNumberKeys } from './Session';
@@ -105,7 +106,7 @@ function Bet({ onDone }: { onDone: (outcome: BetOutcome | null) => void }) {
   return (
     <>
       <section className={`stage ${turn ? 'side' : 'sealing'}`}>
-        <div className="bubble" aria-live="polite" key={lineText}>{lineText}</div>
+        <Bubble text={lineText} />
         <Erra pose={turn ? pose : 'stamp'} size={turn ? 104 : 96} hop={outcome === 'fell' ? 1 : 0} look={turn ? null : look} />
         {!turn && <Envelope state="sealed" hash={question.seal.hash} size="m" caption={false} />}
       </section>

@@ -8,6 +8,7 @@ import { TOPICS, UNCOVERED } from '../packs/topics';
 import { BugFace, Erra, type ErraPose } from './Erra';
 import type { Progress } from './storage';
 import { usePoke } from './usePoke';
+import { Bubble } from './Say';
 
 // Exam mode. The student says when the exam is and what is on it (by pasting the teacher's
 // words, or by tapping topics). Errata answers honestly: these I have, these I don't. Then a
@@ -61,10 +62,10 @@ export function ExamScreen({ progress, onSave, onOpen, onMistake, onExit }: Prop
     <>
       <header className="top">
         <button className="icon-btn" onClick={() => (editing && progress.exam ? setEditing(false) : onExit())} aria-label={t('nav.close')}>✕</button>
-        <div className="meter"><div className="subtitle">{t('exam.title')}</div></div>
+        <div className="meter"><h1 className="subtitle">{t('exam.title')}</h1></div>
       </header>
       <section className="stage side">
-        <div className="bubble" aria-live="polite" key={poked ?? line}>{poked ? t(poked) : line}</div>
+        <Bubble text={poked ? t(poked) : line} />
         <Erra pose={pose} size={96} onPoke={onPoke} />
       </section>
       <main className="content">
@@ -243,7 +244,7 @@ function Plan({ exam, plan, progress, onOpen, onMistake, onChange, onRemove }: {
       <div className="card exam-head">
         <div>
           <span className="eyebrow">{t('exam.on', dayText(exam.date))}</span>
-          <h1 className="title">{leftText(plan.daysLeft)}</h1>
+          <h2 className="title">{leftText(plan.daysLeft)}</h2>
         </div>
         <p className="small muted">{t('exam.done', visited, exam.skills.length)}</p>
       </div>

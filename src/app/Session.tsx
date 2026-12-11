@@ -8,6 +8,7 @@ import { contentLang, tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
 import { CopyButton, sealCommand, systemHere, SYSTEMS, type System } from './Copy';
 import { randomSalt } from './salt';
+import { Bubble, focusMain } from './Say';
 import { Envelope } from './Envelope';
 import { BugFace, Confetti, Erra, bugColor, type ErraFace, type ErraPose } from './Erra';
 import { usePoke } from './usePoke';
@@ -69,6 +70,13 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
 
   const phase = session.phase;
   const question = reveal ? null : session.question;
+  // Each new step of the visit is a new screen for someone who cannot see it change.
+  // An opened envelope takes the reading position itself (see Reveal).
+  const stepKey = `${phase}|${question?.problem.prompt ?? ''}|${unmasked}`;
+  const envelopeOpen = !!reveal || (phase === 'bug' && !unmasked);
+  useEffect(() => {
+    if (!envelopeOpen) focusMain();
+  }, [stepKey, envelopeOpen]);
   const bug = session.bug;
   const custom = !!bug && bug === session.customRule;
   /** Stuck with answers that fit no known bug: try to work the rule out. */
@@ -228,7 +236,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
 
       {/* With a question on screen Erra steps aside, so the question, the keypad and the button fit. */}
       <section className={`stage${question ? (sealing ? ' sealing' : ' side') : phase === 'bug' && !reveal ? ' side' : ''}`}>
-        <div className="bubble" aria-live="polite" key={lineText}>{lineText}</div>
+        <Bubble text={lineText} />
         <div className="erra-wrap">
           <Erra
             shape={shape}
@@ -250,6 +258,7 @@ export function Session({ family, fool = false, brought, back, onExit, onResult,
       </section>
 
       <main className="content">
+        {question && <h1 className="sr-only">{tx(family.title)}</h1>}
         {reveal && <Reveal turn={reveal} family={family} onNext={() => { setReveal(null); refresh(); }} />}
 
         {searching && (
@@ -550,11 +559,25 @@ export function QuestionCard(props: {
   );
 }
 
+/**
+ * The card with an opened envelope. This is the moment of the app, so for someone who cannot see
+ * the envelope open it takes the reading position and says at once what was sealed and what
+ * they wrote.
+ */
+function OpenedCard({ turn, children }: { turn: Turn; children: ReactNode }) {
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    card.current?.focus({ preventScroll: true });
+  }, []);
+  const heard = `${t(turn.phase === 'retest' ? 'reveal.bugSaid' : 'reveal.sealed')}: ${pretty(turn.sealed.show)}. ${t('reveal.you')}: ${turn.raw === '' ? '?' : pretty(turn.raw)}.`;
+  return <div className="card stack" ref={card} tabIndex={-1} role="group" aria-label={heard}>{children}</div>;
+}
+
 /** After an answer that had a visible seal: what was sealed against what was written. */
 export function Reveal({ turn, family, onNext, next }: { turn: Turn; family: Family; onNext: () => void; next?: string }) {
   const skipped = turn.raw === '';
   return (
-    <div className="card stack">
+    <OpenedCard turn={turn}>
       <Envelope state="open" hash={turn.seal.hash}><SealedAnswer turn={turn} /></Envelope>
       <div className="versus">
         <div className={turn.matched ? 'hit' : ''}>
@@ -570,7 +593,7 @@ export function Reveal({ turn, family, onNext, next }: { turn: Turn; family: Fam
       {!turn.isRight && <Steps family={family} problem={turn.problem} />}
       <VerifySeal turn={turn} />
       <button className="btn primary" onClick={onNext}>{next ?? t('q.next')}</button>
-    </div>
+    </OpenedCard>
   );
 }
 
@@ -642,7 +665,7 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
   const reproduced = wrong.filter((line) => line.reproduces).length;
   if (!unmasked) {
     return (
-      <div className="card stack">
+      <OpenedCard turn={called}>
         <Envelope state="open" hash={called.seal.hash}><SealedAnswer turn={called} /></Envelope>
         <div className="versus">
           <div className="hit">
@@ -656,7 +679,7 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
         </div>
         <VerifySeal turn={called} />
         <button className="btn primary" onClick={onUnmask}>{t('bug.who')}</button>
-      </div>
+      </OpenedCard>
     );
   }
   return (

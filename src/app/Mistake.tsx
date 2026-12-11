@@ -10,6 +10,7 @@ import { familyById } from '../packs/index';
 import { BugFace, Erra, type ErraPose } from './Erra';
 import { Ltr, QuestionCard, Steps, pretty, useNumberKeys } from './Session';
 import { usePoke } from './usePoke';
+import { Bubble } from './Say';
 
 // "I got this one wrong." The student brings one exercise from class and what they wrote.
 // Erra answers with suspects, never with a verdict: one mistake is not proof. The proof is the
@@ -60,10 +61,10 @@ export function Mistake({ stage, onExit, onConfirm }: Props) {
     <>
       <header className="top">
         <button className="icon-btn" onClick={back} aria-label={t(step.name === 'pick' ? 'nav.close' : 'nav.back')}>{step.name === 'pick' ? '✕' : '‹'}</button>
-        <div className="meter"><div className="subtitle">{t('mistake.title')}</div></div>
+        <div className="meter"><h1 className="subtitle">{t('mistake.title')}</h1></div>
       </header>
       <section className="stage side">
-        <div className="bubble" aria-live="polite" key={poked ?? line}>{poked ? t(poked) : line}</div>
+        <Bubble text={poked ? t(poked) : line} />
         <Erra pose={pose} size={96} onPoke={onPoke} />
       </section>
       <main className="content">

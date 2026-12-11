@@ -10,6 +10,7 @@ import { examPlanOf, leftText } from './Exam';
 import { Erra } from './Erra';
 import type { Progress, SkillStatus } from './storage';
 import { usePoke } from './usePoke';
+import { Bubble } from './Say';
 
 // Two screens that look at the same things from different distances.
 // Today: what Erra says, the one thing to do, three doors (exam, a mistake from class, fool
@@ -76,7 +77,7 @@ export function TodayScreen({ progress, onOpen, onStage, onFool, onMistake, onEx
   return (
     <>
       <section className="stage side">
-        <div className="bubble" key={line + stage.id} aria-live="polite">{t(line)}</div>
+        <Bubble text={t(line)} />
         <Erra pose={asleep ? 'sleep' : poked ? 'surprise' : next ? 'point' : 'think'} size={96} onPoke={poke} />
       </section>
 
@@ -147,6 +148,7 @@ export function PathScreen({ progress, onOpen, onStage }: PathProps) {
 
   return (
     <main className="content with-tabs">
+      <h1 className="sr-only">{t('nav.path')}</h1>
       <section className="sheet">
         <header className="sheet-head">
           <button className="pill-btn" onClick={() => setPicking(!picking)} aria-expanded={picking} aria-label={`${t('path.change')}: ${t(`stage.${stage.id}` as UiKey)}`}>

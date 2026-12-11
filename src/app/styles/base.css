@@ -176,3 +176,5 @@ select { width: 100%; min-height: 50px; padding: 8px 12px; font: 800 var(--t-16)
   .screen, .trail li, .stickers > *, .tiles > *, .list > *, .prompt.swap, .btn.ready, .dots.bug i.gone { animation: none !important; }
 }
 .calm .screen, .calm .trail li, .calm .stickers > *, .calm .tiles > *, .calm .list > *, .calm .prompt.swap, .calm .btn.ready, .calm .dots.bug i.gone { animation: none !important; }
+/* The reading position is moved here by the app, not by the person: no ring around a whole screen. */
+main:focus, main:focus-visible, .card[tabindex="-1"]:focus, .card[tabindex="-1"]:focus-visible { outline: none; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { makeRng } from '../engine/rng';
 import type { Family, Problem } from '../engine/types';
 import { setContentLang, tx, type Lang } from '../i18n/tr';
@@ -15,6 +15,7 @@ import { Onboarding } from './Onboarding';
 import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
 import { knownOnly } from './known';
+import { Bubble, focusMain } from './Say';
 import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings } from './storage';
 
 type Tab = 'today' | 'path' | 'bugs';
@@ -63,8 +64,12 @@ export function App() {
   }, [settings.lang]);
 
   // Every screen opens at its top, whatever the one before was scrolled to.
+  const opened = useRef(false);
   useEffect(() => {
     window.scrollTo(0, 0);
+    // And the reading position goes with it, except on the very first screen.
+    if (opened.current) focusMain();
+    opened.current = true;
   }, [view.name, tab]);
 
   // Always from the latest state, so two quick changes never overwrite each other.
@@ -193,14 +198,14 @@ function FoolScreen({ onOpen, onBack }: { onOpen: (familyId: string) => void; on
     <>
       <header className="top">
         <button className="icon-btn" onClick={onBack} aria-label={t('nav.back')}>✕</button>
-        <div className="meter"><div className="subtitle">{t('nav.fool')}</div></div>
+        <div className="meter"><h1 className="subtitle">{t('nav.fool')}</h1></div>
       </header>
       <section className="stage side">
-        <div className="bubble">{t('fool.hello')}</div>
+        <Bubble text={t('fool.hello')} />
         <Erra pose="smug" size={96} />
       </section>
       <main className="content">
-        <h1 className="subtitle">{t('fool.pick')}</h1>
+        <h2 className="subtitle">{t('fool.pick')}</h2>
         <div className="stack list">
           {STAGES.flatMap((stage) => stageSkills(stage.id)).map((family) => <SkillRow key={family.id} family={family} onOpen={() => onOpen(family.id)} />)}
         </div>
@@ -239,7 +244,7 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
     <>
       <header className="top">
         <button className="icon-btn" onClick={onBack} aria-label={t('nav.back')}>✕</button>
-        <div className="meter"><div className="subtitle">{t('nav.settings')}</div></div>
+        <div className="meter"><h1 className="subtitle">{t('nav.settings')}</h1></div>
       </header>
       <main className="content">
         <div className="card stack">

@@ -69,9 +69,11 @@ export function Envelope({ state, hash, children, size = 'm', animate = true, ca
 
   return (
     <div className={classes}>
-      <div className="env" role="img" aria-label={t(sealed ? 'seal.sealed' : 'seal.opened')}>
+      {/* A group, not a picture: the seal is a button and the letter has to be readable once the
+          envelope is open. While it is sealed the letter is kept from screen readers too. */}
+      <div className="env" role="group" aria-label={t(sealed ? 'seal.sealed' : 'seal.opened')}>
         <div className="env-back" />
-        <div className="env-letter">{children}</div>
+        <div className="env-letter" aria-hidden={sealed}>{children}</div>
         <svg className="env-front" viewBox="0 0 220 140" preserveAspectRatio="none" aria-hidden="true">
           <path d="M1 1L110 80L219 1V131Q219 139 211 139H9Q1 139 1 131Z" fill="#FFEFD8" stroke="#1E1B22" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           <path d="M3 137L86 63M217 137L134 63" fill="none" stroke="#1E1B22" strokeWidth="2" strokeLinecap="round" opacity=".28" vectorEffect="non-scaling-stroke" />
