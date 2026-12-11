@@ -14,6 +14,7 @@ import { Mistake } from './Mistake';
 import { Onboarding } from './Onboarding';
 import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
+import { DEMO, demoLang } from './demo';
 import { knownOnly } from './known';
 import { Bubble, focusMain } from './Say';
 import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings } from './storage';
@@ -35,7 +36,7 @@ const TEXT_SCALE = { 1: 1, 2: 1.15, 3: 1.3 } as const;
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 export function App() {
-  const [progress, setProgress] = useState<Progress>(() => knownOnly(loadProgress(deviceLang())));
+  const [progress, setProgress] = useState<Progress>(() => (DEMO ? emptyProgress(demoLang) : knownOnly(loadProgress(deviceLang()))));
   const [tab, setTab] = useState<Tab>('today');
   // On the morning of an exam the app opens on what will try to catch you.
   const [view, setView] = useState<View>(() => (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));
@@ -76,7 +77,7 @@ export function App() {
   const update = (change: (current: Progress) => Progress) =>
     setProgress((current) => {
       const next = change(current);
-      saveProgress(next);
+      if (!DEMO) saveProgress(next);
       return next;
     });
   const setSettings = (patch: Partial<Settings>) => update((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
@@ -143,7 +144,7 @@ export function App() {
         onBack={() => setView({ name: 'tabs' })}
         onIntro={() => setView({ name: 'intro' })}
         onErase={() => {
-          clearProgress();
+          if (!DEMO) clearProgress();
           update((p) => ({ ...emptyProgress(p.settings.lang), onboarded: true, bet: p.bet, settings: p.settings }));
         }}
       />

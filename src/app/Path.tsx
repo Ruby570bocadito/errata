@@ -11,6 +11,7 @@ import { Erra } from './Erra';
 import type { Progress, SkillStatus } from './storage';
 import { usePoke } from './usePoke';
 import { Bubble } from './Say';
+import { DEMO } from './demo';
 
 // Two screens that look at the same things from different distances.
 // Today: what Erra says, the one thing to do, three doors (exam, a mistake from class, fool
@@ -26,6 +27,8 @@ const TILT = [-5, 3, -2, 5, -4, 2];
 
 /** From eleven at night to six in the morning. The address ending in #night shows it at any time. */
 const isNight = (): boolean => {
+  // Never while filming.
+  if (DEMO) return false;
   const hour = new Date().getHours();
   return hour >= 23 || hour < 6 || (typeof location !== 'undefined' && location.hash === '#night');
 };

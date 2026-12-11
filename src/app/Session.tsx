@@ -8,6 +8,7 @@ import { contentLang, tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
 import { CopyButton, sealCommand, systemHere, SYSTEMS, type System } from './Copy';
 import { randomSalt } from './salt';
+import { demoSeed } from './demo';
 import { Bubble, focusMain } from './Say';
 import { Envelope } from './Envelope';
 import { BugFace, Confetti, Erra, bugColor, type ErraFace, type ErraPose } from './Erra';
@@ -43,7 +44,7 @@ interface Props {
 export function Session({ family, fool = false, brought, back, onExit, onResult, onRestart }: Props) {
   const backLabel = back ?? t('end.back');
   const ref = useRef<SkillSession | null>(null);
-  if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool, brought });
+  if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool, brought, seed: demoSeed });
   const session = ref.current;
 
   const [, refresh] = useReducer((n: number) => n + 1, 0);

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { DEMO, demoLang } from './app/demo';
 import { Rescue } from './app/Rescue';
 import { watchNetwork } from './app/net';
 import { loadProgress } from './app/storage';
@@ -20,7 +21,7 @@ const draw = () =>
       </Rescue>
     </StrictMode>,
   );
-loadLang(loadProgress(deviceLang()).settings.lang).then(draw, draw);
+loadLang(DEMO ? demoLang : loadProgress(deviceLang()).settings.lang).then(draw, draw);
 
 // Keep a copy of the app on the device, so it opens with no connection. Only on a real site:
 // a page opened from a file cannot do this, and while developing it would get in the way.
