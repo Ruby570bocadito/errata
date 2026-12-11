@@ -84,7 +84,7 @@ export function Envelope({ state, hash, children, size = 'm', animate = true, ca
           </svg>
         </div>
         {hash ? (
-          <button type="button" className="env-seal" onClick={() => setShowHash((shown) => !shown)} aria-expanded={showHash} aria-label={t('seal.show')} tabIndex={sealed ? 0 : -1}>
+          <button type="button" className="env-seal" onClick={() => setShowHash((shown) => !shown)} aria-expanded={showHash} aria-label={`${hash.slice(0, 4)}: ${t('seal.show')}`} tabIndex={sealed ? 0 : -1}>
             {wax}
           </button>
         ) : (

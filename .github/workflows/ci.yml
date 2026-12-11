@@ -12,14 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      # Actions are pinned to a commit, not to a tag that can be moved. Dependabot keeps them current.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Install exactly what the lockfile says, and run no package's install script.
+      - run: npm ci --ignore-scripts
+      - run: npm rebuild esbuild
       - name: Types
         run: npm run typecheck
       - name: Tests (engine, content gates, second answer key)
@@ -27,7 +30,7 @@ jobs:
       - name: No keys or tokens in the repository
         run: npm run secrets
       - name: Dependencies with known problems
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --audit-level=high
       - name: Build
         run: npm run build
       - name: Size budget

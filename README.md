@@ -55,8 +55,8 @@ whatever they are.
   seals anyway, it is wrong one time in three, and the opened envelope shows it.
 - Most bugs are attributed to the teaching literature from memory. `SOURCES.md` says exactly how
   far each reference was checked; many are marked `plausible`.
-- Checked in a desktop browser at phone sizes. Not yet on a range of real phones, and not yet
-  with a real screen reader.
+- Checked in a desktop browser at phone sizes (Lighthouse 13.8, first screen: accessibility 100,
+  best practices 100). Not yet on a range of real phones, and not yet with a real screen reader.
 - Three decimal skills cannot take an exercise typed by the student.
 
 ## Made for a student having a bad day
