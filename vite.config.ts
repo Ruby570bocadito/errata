@@ -28,7 +28,10 @@ function serviceWorker(): Plugin {
         hash.update(item.type === 'asset' ? String(item.source).length.toString() : item.code);
       }
       const version = hash.digest('hex').slice(0, 12);
-      const assets = ['./', ...files.map((file) => `./${file}`)];
+      // The words of each language are not kept in advance: a student uses one language, and
+      // keeping five would spend their data on four they never open. The one in use is kept the
+      // first time it is fetched (see the fetch handler below).
+      const assets = ['./', ...files.filter((file) => !/\/(?:ui|content)\.[a-z]{2}-/.test(file)).map((file) => `./${file}`)];
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
@@ -54,7 +57,14 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   // Matched by address alone: servers add "Vary" headers that would make an identical file look different.
   const wanted = request.mode === 'navigate' ? './index.html' : request.url;
-  event.respondWith(caches.match(wanted, { ignoreSearch: true, ignoreVary: true }).then((kept) => kept || fetch(request)));
+  event.respondWith(caches.match(wanted, { ignoreSearch: true, ignoreVary: true }).then((kept) => kept || fetch(request).then((answer) => {
+    // A language's words, fetched for the first time: keep them, so that language works offline too.
+    if (answer.ok && /\\/(?:ui|content)\\.[a-z]{2}-[^/]+\\.js$/.test(request.url)) {
+      const copy = answer.clone();
+      caches.open(CACHE).then((cache) => cache.put(request.url, copy));
+    }
+    return answer;
+  })));
 });
 `,
       });

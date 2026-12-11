@@ -3,7 +3,7 @@ import { makeRng } from '../engine/rng';
 import { STAGES, unplacedSkills } from '../packs/curriculum';
 import { families } from '../packs/index';
 import keys from './content.keys.json';
-import { recordPhrases, setContentLang, stopRecording, tr, tx } from './tr';
+import { bidi, recordPhrases, setContentLang, stopRecording, tr, tx } from './tr';
 import { checkWords } from './check';
 import { LANGS, loadLang, t, uiEnglish } from './ui';
 
@@ -97,6 +97,25 @@ describe('Spanish', () => {
     setContentLang('es');
     expect(t('nav.path')).toBe('Camino');
     expect(t('today.patch', 'Suma-todo')).toBe('Parchea a Suma-todo');
+  });
+});
+
+describe('maths inside a right-to-left sentence', () => {
+  const fenced = (text: string): string[] => [...text.matchAll(/\u2066([^\u2069]*)\u2069/g)].map((m) => m[1]);
+
+  it('is fenced so it is drawn in its own order', () => {
+    setContentLang('ar');
+    expect(fenced(bidi('نجمع البسطين: 3 + 1 = 4، ثم نضرب في 2'))).toEqual(['3 + 1 = 4', '2']);
+    expect(fenced(bidi('قاعدة (a + b)² → a² + b² خاطئة'))).toEqual(['(a + b)² → a² + b²']);
+    expect(fenced(bidi('قرّب 347 إلى أقرب 10'))).toEqual(['347', '10']);
+  });
+
+  it('leaves alone what has nothing to protect', () => {
+    setContentLang('ar');
+    expect(bidi('3/4 + 1/2')).toBe('3/4 + 1/2');
+    expect(bidi('If I ___ (earn) more money, I would travel.')).toBe('If I ___ (earn) more money, I would travel.');
+    setContentLang('es');
+    expect(bidi('Suma: 3 + 1 = 4')).toBe('Suma: 3 + 1 = 4');
   });
 });
 

@@ -4,7 +4,7 @@ import { HUNT_MAX, HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase,
 import { readMistake } from '../engine/entry';
 import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } from '../engine/synth';
 import type { Family, Problem, Rule } from '../engine/types';
-import { contentLang, tx } from '../i18n/tr';
+import { contentLang, hasRtl, tx } from '../i18n/tr';
 import { langInfo, t, type UiKey } from '../i18n/ui';
 import { CopyButton, sealCommand, systemHere, SYSTEMS, type System } from './Copy';
 import { randomSalt } from './salt';
@@ -25,9 +25,12 @@ export const pretty = (text: string): string => decimals(text.replace(/-(?=\d)/g
 const TERMINAL: Partial<Record<Phase, SkillStatus>> = { patched: 'patched', alive: 'alive', clean: 'clean', unsure: 'unsure' };
 const count = (n: number): string => n.toLocaleString('en-US');
 /** Maths and exercises always read left to right, also inside a right-to-left language. */
-export const Ltr = ({ children }: { children: ReactNode }) => (
-  <bdi dir="ltr">{Children.map(children, (child) => (typeof child === 'string' ? decimals(child) : child))}</bdi>
-);
+export const Ltr = ({ children }: { children: ReactNode }) => {
+  // An exercise told in words in a right-to-left language reads right to left; the maths inside
+  // it is already fenced (see bidi in tr.ts).
+  const worded = Children.toArray(children).some((child) => typeof child === 'string' && hasRtl(child));
+  return <bdi dir={worded ? 'rtl' : 'ltr'}>{Children.map(children, (child) => (typeof child === 'string' ? decimals(child) : child))}</bdi>;
+};
 
 interface Props {
   family: Family;

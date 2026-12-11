@@ -1,4 +1,4 @@
-import { contentLang, registerCatalog, type Lang } from './tr';
+import { bidi, contentLang, registerCatalog, type Lang } from './tr';
 
 // The words of the app itself (buttons, Erra's lines, settings), by language.
 // English is the reference: a language that lacks a line falls back to it.
@@ -19,6 +19,7 @@ export const LANGS: LangInfo[] = [
   { id: 'es', name: 'Español', dir: 'ltr', beta: false, comma: true },
   { id: 'fr', name: 'Français', dir: 'ltr', beta: true, comma: true },
   { id: 'pt', name: 'Português', dir: 'ltr', beta: true, comma: true },
+  { id: 'ar', name: 'العربية', dir: 'rtl', beta: true, comma: false },
 ];
 
 const en = {
@@ -376,7 +377,7 @@ export const uiEnglish = (): Record<string, string> => ({ ...en });
 /** A line of the app in the current language, with {0}, {1}… filled in. */
 export function t(key: UiKey, ...values: Array<string | number>): string {
   const template = ui[contentLang()]?.[key] ?? en[key];
-  return template.replace(/\{(\d+)\}/g, (_, index: string) => String(values[Number(index)]));
+  return bidi(template.replace(/\{(\d+)\}/g, (_, index: string) => String(values[Number(index)])));
 }
 
 export function langInfo(lang: Lang): LangInfo {
@@ -398,6 +399,7 @@ const WORDS: Partial<Record<Lang, () => Promise<[Words, Words]>>> = {
   es: () => Promise.all([import('./ui.es.json'), import('./content.es.json')]),
   fr: () => Promise.all([import('./ui.fr.json'), import('./content.fr.json')]),
   pt: () => Promise.all([import('./ui.pt.json'), import('./content.pt.json')]),
+  ar: () => Promise.all([import('./ui.ar.json'), import('./content.ar.json')]),
 };
 const fetched = new Set<Lang>(['en']);
 

@@ -30,5 +30,15 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.st
     navigator.serviceWorker.register('./sw.js').catch(() => {
       // The app works the same without it; it just needs a connection to open.
     });
+    // On a first visit the language's words arrive before the copy-keeper is in charge, so it
+    // never saw them. Once it is, they are asked for again (the browser already has them, so
+    // this costs nothing) and it keeps them: the next visit works offline in that language.
+    const keepWords = () => {
+      for (const entry of performance.getEntriesByType('resource')) {
+        if (/\/(?:ui|content)\.[a-z]{2}-[^/]+\.js$/.test(entry.name)) void fetch(entry.name).catch(() => {});
+      }
+    };
+    if (navigator.serviceWorker.controller) keepWords();
+    else navigator.serviceWorker.addEventListener('controllerchange', keepWords, { once: true });
   });
 }

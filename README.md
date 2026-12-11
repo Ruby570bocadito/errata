@@ -60,6 +60,8 @@ whatever they are.
 - Checked in a desktop browser at phone sizes (Lighthouse 13.8, first screen: accessibility 100,
   best practices 100). Not yet on a range of real phones, and not yet with a real screen reader.
 - Three decimal skills cannot take an exercise typed by the student.
+- French, Portuguese and Arabic are machine translations nobody has reviewed. Exam mode reads
+  notes written in English or Spanish only. Reading aloud depends on the voices a device has.
 
 ## Made for a student having a bad day
 
@@ -68,8 +70,14 @@ whatever they are.
 - **No streaks, lives, rankings, timers or notifications.** Nothing punishes a day off. Late at
   night Erra is asleep and does not ask you to study.
 - **One slip is called a slip.** Errata only names a bug it has predicted in advance.
-- **Calm mode** (no movement, no confetti), three text sizes, the system's reduced-motion
-  setting, English and Spanish, and headings, labels and spoken lines for screen readers.
+- **For different readers.** Calm mode (no movement, no confetti), three text sizes, the system's
+  reduced-motion setting, and a comfortable-reading mode with wider spacing and a plainer
+  typeface. A listen button reads Erra's lines, the instruction and the bug aloud, using only
+  voices that live on the device. Headings, labels and spoken lines for screen readers. Sounds
+  are short, made by the browser's synthesiser, and one switch turns them off.
+- **Five languages.** English and Spanish, and French, Portuguese and Arabic marked as beta:
+  those three were translated by AI and have not been read by a native speaker yet. Arabic is
+  drawn right to left, with the maths inside each sentence kept in its own order.
 - **Nothing to sign up for and nothing leaves the phone.** Progress is stored on the device;
   what you type is never stored.
 
@@ -89,7 +97,9 @@ npm run build
 
 - `src/i18n`: languages. Content is written in English and the English phrase is the key of its
   translation, so new content never breaks a language: it shows in English until its catalog
-  catches up. English and Spanish today (`npm run i18n:extract` lists what is left to translate).
+  catches up. A language is two files, the words of the app and the words of the content, fetched
+  only when that language is used, and one check (`npm run i18n:check -- fr`) that the tests
+  also run: nothing missing, nothing extra, every value slot kept.
 - `src/packs/curriculum.ts`: the path. Stages → units → stops.
 - `src/app`: the app. Erra watches a few answers, seals its prediction of the next one, shows
   your bug in words and as code with the proof, lets you correct Erra, and re-tests you until it

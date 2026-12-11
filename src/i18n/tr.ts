@@ -38,12 +38,31 @@ export function stopRecording(): void {
   recorder = null;
 }
 
+// Arabic is written right to left, and maths is not. A browser left to itself would draw
+// "3 + 1 = 4" inside an Arabic sentence as "4 = 1 + 3". So in a right-to-left language every
+// stretch of maths or Latin text inside a sentence is fenced with the two invisible marks Unicode
+// has for this (left-to-right isolate, pop isolate), and is drawn in its own order.
+const RTL: ReadonlySet<Lang> = new Set<Lang>(['ar']);
+const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+// From a digit or Latin letter (and any bracket or sign right before it) to the last digit,
+// letter or closing sign before the next right-to-left letter.
+const LTR_STRETCH = /[([√−+-]*[0-9A-Za-z](?:[^\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF\u2066\u2069]*[0-9A-Za-z)\]²³⁴⁵⁶⁷⁸⁹⁰¹%°?′])?/g;
+
+/** True when a text has right-to-left letters in it. */
+export const hasRtl = (text: string): boolean => RTL_LETTER.test(text);
+
+/** Fences the left-to-right stretches of a sentence written in a right-to-left language. */
+export function bidi(text: string): string {
+  if (!RTL.has(current) || !hasRtl(text)) return text;
+  return text.replace(LTR_STRETCH, '\u2066$&\u2069');
+}
+
 /** "3 + 4 = 7" needs no translation; "then + 4" does. */
 const hasWords = (text: string): boolean => /[A-Za-z]{2,}/.test(text.replace(/\{\d+\}/g, ''));
 
 export function tx(text: string): string {
   if (recorder && hasWords(text)) recorder.add(text);
-  return catalogs[current]?.[text] ?? text;
+  return bidi(catalogs[current]?.[text] ?? text);
 }
 
 export function tr(strings: TemplateStringsArray, ...values: unknown[]): string {
@@ -51,5 +70,5 @@ export function tr(strings: TemplateStringsArray, ...values: unknown[]): string 
   for (let i = 0; i < values.length; i++) key += `{${i}}${strings[i + 1]}`;
   if (recorder && hasWords(key)) recorder.add(key);
   const template = catalogs[current]?.[key] ?? key;
-  return template.replace(/\{(\d+)\}/g, (_, index: string) => String(values[Number(index)]));
+  return bidi(template.replace(/\{(\d+)\}/g, (_, index: string) => String(values[Number(index)])));
 }
