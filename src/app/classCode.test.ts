@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../engine/rng';
 import { families } from '../packs/index';
-import { CODE_TABLE_V1, decodeClassCode, encodeClassCode, findClassCodes, readCheckLink, type StopResult } from './classCode';
+import { CODE_TABLE_V1, checkLinkText, decodeClassCode, encodeClassCode, findClassCodes, oneCheck, readCheckLink, readTeacherLink, type StopResult } from './classCode';
 
 const rng = makeRng(42);
 const pick = <T,>(list: readonly T[]): T => list[Math.floor(rng() * list.length)];
@@ -24,17 +24,73 @@ describe('the code a student gives their teacher', () => {
   it('reads back exactly what was written, for one to three stops', () => {
     for (let i = 0; i < 2000; i++) {
       const stops = Array.from({ length: 1 + (i % 3) }, randomStop);
-      const tag = Math.floor(rng() * 256);
-      const code = encodeClassCode(stops, tag);
-      expect(decodeClassCode(code), code).toEqual({ stops, tag });
+      const tag = Math.floor(rng() * 65536);
+      const check = Math.floor(rng() * 256);
+      const code = encodeClassCode(stops, tag, check);
+      expect(decodeClassCode(code), code).toEqual({ stops, tag, check });
     }
   });
 
-  it('is short: 8 characters for one stop, 14 for three, in groups of four', () => {
-    expect(encodeClassCode([randomStop()], 7).replace(/-/g, '')).toHaveLength(8);
-    const three = encodeClassCode([randomStop(), randomStop(), randomStop()], 7);
-    expect(three.replace(/-/g, '')).toHaveLength(14);
-    expect(three).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{2}$/);
+  it('still reads the codes of version 1, with their 8-bit tag', () => {
+    for (let i = 0; i < 300; i++) {
+      const stops = Array.from({ length: 1 + (i % 3) }, randomStop);
+      const tag = Math.floor(rng() * 256);
+      const code = encodeClassCode(stops, tag, 0, 1);
+      expect(code.replace(/-/g, '')).toHaveLength([8, 11, 14][i % 3]);
+      expect(decodeClassCode(code), code).toEqual({ stops, tag, check: null });
+    }
+  });
+
+  it('is short: 11 characters for one stop, 17 for three, in groups of four', () => {
+    expect(encodeClassCode([randomStop()], 7, 200).replace(/-/g, '')).toHaveLength(11);
+    const three = encodeClassCode([randomStop(), randomStop(), randomStop()], 7, 200);
+    expect(three.replace(/-/g, '')).toHaveLength(17);
+    expect(three).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]$/);
+    // And a three-stop code with a typo is still recognised as a code with a typo.
+    expect(findClassCodes(three.slice(0, -1) + (three.endsWith('0') ? '1' : '0')).unreadable).toBe(1);
+  });
+
+  it('counts thirty students with the same result as thirty', () => {
+    // What a reviewer found with version 1: an 8-bit tag merged students with identical results.
+    // Tags drawn the way the app draws them, 16 bits from the cryptographic source.
+    const stops = [{ skill: 'frac-add', outcome: 'clean', bugId: null, sealed: 0, matched: false, recognised: 'not asked' } as StopResult];
+    let lost = 0;
+    for (let room = 0; room < 200; room++) {
+      const tags = crypto.getRandomValues(new Uint16Array(30));
+      const chat = [...tags].map((tag) => encodeClassCode(stops, tag, 42)).join('\n');
+      lost += 30 - findClassCodes(chat).codes.length;
+    }
+    // About one class in 150 loses one student; over 200 classes, a handful of students at most.
+    expect(lost).toBeLessThanOrEqual(8);
+  });
+
+  it('counts only the codes of one check', () => {
+    const clean = (skill: string): StopResult => ({ skill, outcome: 'clean', bugId: null, sealed: 0, matched: false, recognised: 'not asked' });
+    const fractions = (tag: number, check = 7) => encodeClassCode([clean('frac-add')], tag, check);
+    const logs = encodeClassCode([{ skill: 'log-basic', outcome: 'bug', bugId: 'log-basic/divide', sealed: 2, matched: true, recognised: 'yes' }], 99, 7);
+    const found = findClassCodes([fractions(1), fractions(2), fractions(3), logs].join(' '));
+    // The teacher prepared the check: the other one is left out, and counted apart.
+    expect(oneCheck(found.codes, ['frac-add'], 7)).toMatchObject({ elsewhere: 1 });
+    expect(oneCheck(found.codes, ['frac-add'], 7).codes).toHaveLength(3);
+    // Nothing prepared (the screen was opened again to paste): the check most codes come from.
+    expect(oneCheck(found.codes, []).codes).toHaveLength(3);
+    // The order of the stops does not matter.
+    const two = encodeClassCode([clean('neg-sq'), clean('frac-add')], 5, 9);
+    expect(oneCheck(findClassCodes(two).codes, ['frac-add', 'neg-sq'], 9).codes).toHaveLength(1);
+  });
+
+  it('keeps last week\'s check on the same stops apart, and lets old codes in', () => {
+    const clean = (skill: string): StopResult => ({ skill, outcome: 'clean', bugId: null, sealed: 0, matched: false, recognised: 'not asked' });
+    const thisWeek = [1, 2, 3, 4].map((tag) => encodeClassCode([clean('frac-add')], tag, 0x3a));
+    const lastWeek = [5, 6].map((tag) => encodeClassCode([clean('frac-add')], tag, 0x91));
+    // A phone that kept the app published before the check number existed makes a version 1 code.
+    const oldPhone = encodeClassCode([clean('frac-add')], 8, 0, 1);
+    const found = findClassCodes([...thisWeek, ...lastWeek, oldPhone].join('\n'));
+    expect(found.codes).toHaveLength(7);
+    expect(oneCheck(found.codes, ['frac-add'], 0x3a)).toMatchObject({ elsewhere: 2 });
+    expect(oneCheck(found.codes, ['frac-add'], 0x3a).codes).toHaveLength(5);
+    // With nothing prepared, the bigger check wins, and the old code joins it.
+    expect(oneCheck(found.codes, []).codes).toHaveLength(5);
   });
 
   it('forgives case, dashes and the letters that look like digits', () => {
@@ -93,15 +149,39 @@ describe('the code a student gives their teacher', () => {
 });
 
 describe('the link of a class check', () => {
+  const skillsOf = (hash: string) => readCheckLink(hash)?.skills ?? null;
   it('names one to three known skills', () => {
-    expect(readCheckLink('#clase=frac-add.neg-sq')).toEqual(['frac-add', 'neg-sq']);
-    expect(readCheckLink('#class=frac-add')).toEqual(['frac-add']);
-    expect(readCheckLink('#clase=frac-add.no-such-skill')).toEqual(['frac-add']);
+    expect(skillsOf('#clase=frac-add.neg-sq')).toEqual(['frac-add', 'neg-sq']);
+    expect(skillsOf('#class=frac-add')).toEqual(['frac-add']);
+    expect(skillsOf('#clase=frac-add.no-such-skill')).toEqual(['frac-add']);
     // A link with nothing usable is still a class link: the student is told it does not work.
-    expect(readCheckLink('#clase=a.b.c.d')).toEqual([]);
-    expect(readCheckLink('#clase=')).toEqual([]);
+    expect(skillsOf('#clase=a.b.c.d')).toEqual([]);
+    expect(skillsOf('#clase=')).toEqual([]);
     // More than three: the first three.
-    expect(readCheckLink('#clase=frac-add.neg-sq.pow-basic.int-mult')).toEqual(['frac-add', 'neg-sq', 'pow-basic']);
+    expect(skillsOf('#clase=frac-add.neg-sq.pow-basic.int-mult')).toEqual(['frac-add', 'neg-sq', 'pow-basic']);
     expect(readCheckLink('#demo')).toBe(null);
+  });
+
+  it('carries the check number, and reads back what it wrote', () => {
+    expect(checkLinkText(['frac-add', 'neg-sq'], 0x3a)).toBe('frac-add.neg-sq.c3a');
+    expect(readCheckLink('#clase=frac-add.neg-sq.c3a')).toEqual({ skills: ['frac-add', 'neg-sq'], check: 0x3a });
+    expect(readCheckLink('#clase=frac-add')).toEqual({ skills: ['frac-add'], check: null });
+    expect(readTeacherLink('#profe=frac-add.c07')).toEqual({ skills: ['frac-add'], check: 7 });
+    expect(readTeacherLink('#profe')).toEqual({ skills: [], check: null });
+    expect(readTeacherLink('#teacher')).toEqual({ skills: [], check: null });
+    expect(readTeacherLink('#clase=frac-add')).toBe(null);
+  });
+
+  it('still opens in the app published before the number existed', () => {
+    // How the published version read a link (commit e2942cc): unknown pieces are skipped.
+    const published = (hash: string): string[] | null => {
+      const found = /^#(?:clase|class)=([a-z0-9.-]+)$/.exec(hash);
+      if (!found) return null;
+      const skills = [...new Set(found[1].split('.'))].filter((id) => CODE_TABLE_V1.some(([known]) => known === id));
+      return skills.length >= 1 && skills.length <= 3 ? skills : null;
+    };
+    for (let check = 0; check < 256; check++) {
+      expect(published(`#clase=${checkLinkText(['frac-add', 'neg-sq', 'pow-basic'], check)}`)).toEqual(['frac-add', 'neg-sq', 'pow-basic']);
+    }
   });
 });

@@ -437,6 +437,12 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
               <span>{t('end.noGuess')}</span>
             </div>
             <p className="note">{t('end.comeBack')}</p>
+            {/* Erra promised, while hunting, to correct every answer at the end: this is the end.
+                The re-test answers were marked as they came, so these are the ones before it. */}
+            <div className="end-review stack-s">
+              <span className="eyebrow">{t('end.corrected')}</span>
+              <Review family={family} turns={session.turns.filter((turn) => turn.phase !== 'retest')} />
+            </div>
             <button className="btn go" onClick={onExit}>{backLabel}</button>
           </div>
         )}
@@ -446,7 +452,8 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
             <span className="eyebrow">{t('end.alive')}</span>
             <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
             <p className="subtitle">{decimals(tx(bug.fix))}</p>
-            <Review family={family} turns={session.retestTurns} />
+            <span className="eyebrow">{t('end.corrected')}</span>
+            <Review family={family} turns={session.turns} />
             <button className="btn primary" onClick={onRestart}>{t('end.again')}</button>
             <button className="link" onClick={onExit}>{backLabel}</button>
           </div>

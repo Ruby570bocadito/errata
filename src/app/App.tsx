@@ -9,21 +9,40 @@ import { Erra, Mark } from './Erra';
 import { useNetCount } from './net';
 import { BugsScreen, aliveCount } from './Bugs';
 import { examPlanOf } from './examPlan';
+import { canReloadForUpdate, reloadForUpdate, updateLoaded } from './update';
 
 // Screens most visits never open are fetched when they are opened, so the first download stays
 // small. Once the app has been opened they are kept on the device like everything else.
-const ExamScreen = lazy(() => import('./Exam').then((m) => ({ default: m.ExamScreen })));
-const Mistake = lazy(() => import('./Mistake').then((m) => ({ default: m.Mistake })));
-const Gallery = lazy(() => import('./Gallery').then((m) => ({ default: m.Gallery })));
-const ClassCheck = lazy(() => import('./Class').then((m) => ({ default: m.ClassCheck })));
-const ClassRoom = lazy(() => import('./Class').then((m) => ({ default: m.ClassRoom })));
+//
+// A page opened before a new version was published cannot fetch them any more (see update.ts):
+// it then reloads once, into the new version, instead of showing the rescue screen. A shared link
+// stays in the address and a class check in progress is kept for the tab, so nothing is lost.
+function loadScreen<T>(load: () => Promise<T>): () => Promise<T> {
+  return () =>
+    load().then(
+      (module) => {
+        updateLoaded();
+        return module;
+      },
+      (error: unknown) => {
+        if (reloadForUpdate()) return new Promise<T>(() => {});
+        throw error;
+      },
+    );
+}
+const ExamScreen = lazy(loadScreen(() => import('./Exam').then((m) => ({ default: m.ExamScreen }))));
+const Mistake = lazy(loadScreen(() => import('./Mistake').then((m) => ({ default: m.Mistake }))));
+const Gallery = lazy(loadScreen(() => import('./Gallery').then((m) => ({ default: m.Gallery }))));
+const ClassCheck = lazy(loadScreen(() => import('./Class').then((m) => ({ default: m.ClassCheck }))));
+const ClassRoom = lazy(loadScreen(() => import('./Class').then((m) => ({ default: m.ClassRoom }))));
 
 /** Where a shared link points: a class check (#clase=…) or the teacher's screen (#profe). */
 function linkedView(): View | null {
   if (typeof location === 'undefined') return null;
-  const skills = readCheckLink(location.hash);
-  if (skills) return { name: 'class', skills };
-  if (location.hash === '#profe' || location.hash === '#teacher') return { name: 'teacher' };
+  const check = readCheckLink(location.hash);
+  if (check) return { name: 'class', skills: check.skills, check: check.check };
+  const prepared = readTeacherLink(location.hash);
+  if (prepared) return { name: 'teacher', prepared };
   return null;
 }
 /** Once a shared link has been used, it is taken off the address, so reopening the app does not start it again. */
@@ -35,7 +54,7 @@ import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
 import { DEMO, demoLang } from './demo';
 import { useInstall } from './install';
-import { readCheckLink } from './classCode';
+import { readCheckLink, readTeacherLink, type CheckLink } from './classCode';
 import { knownOnly } from './known';
 import { setSound } from './sound';
 import { Bubble, focusMain } from './Say';
@@ -52,8 +71,8 @@ type View =
   | { name: 'exam' }
   | { name: 'fool' }
   /** A class check a teacher shared, and the teacher's own screen. */
-  | { name: 'class'; skills: string[] }
-  | { name: 'teacher' }
+  | { name: 'class'; skills: string[]; check: number | null }
+  | { name: 'teacher'; prepared?: CheckLink }
   | { name: 'session'; familyId: string; visit: number; fool: boolean; from?: From; brought?: { problem: Problem; raw: string } };
 
 const STAGE_IDS: StageId[] = ['primary', 'secondary', 'upper'];
@@ -129,7 +148,16 @@ export function App() {
           setLangFailed(false);
           update((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
         },
-        () => setLangFailed(true),
+        () => {
+          // Online, the words may be missing only because a new version was published since this
+          // page was opened: the choice is saved and the page reloads into the new version.
+          if (!DEMO && canReloadForUpdate()) {
+            saveProgress({ ...progress, settings: { ...progress.settings, ...patch } });
+            reloadForUpdate();
+            return;
+          }
+          setLangFailed(true);
+        },
       );
       return;
     }
@@ -146,6 +174,7 @@ export function App() {
     screen = (
       <ClassCheck
         skills={view.skills}
+        check={view.check ?? 0}
         onResult={(familyId, status, bugId) => update((p) => ({ ...p, skills: { ...p.skills, [familyId]: remember(p.skills[familyId], status, bugId, today()) } }))}
         onDone={() => {
           forgetLink();
@@ -155,7 +184,7 @@ export function App() {
       />
     );
   } else if (view.name === 'teacher') {
-    screen = <ClassRoom stage={settings.stage} onExit={() => { forgetLink(); setView(progress.onboarded ? { name: 'settings' } : { name: 'tabs' }); }} />;
+    screen = <ClassRoom stage={settings.stage} prepared={view.prepared} onExit={() => { forgetLink(); setView(progress.onboarded ? { name: 'settings' } : { name: 'tabs' }); }} />;
   } else if (!progress.onboarded || view.name === 'intro') {
     screen = (
       <Onboarding

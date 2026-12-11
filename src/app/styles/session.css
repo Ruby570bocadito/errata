@@ -125,3 +125,5 @@ main .card > .btn.primary:last-child, main .card > .btn.go:last-child, main .car
 /* An answer typed by hand can be anything: a table cell breaks it rather than the page. */
 .proof td, .proof th { overflow-wrap: anywhere; word-break: break-word; }
 .proof { table-layout: fixed; }
+/* The corrected answers at the end of a visit read left to right like any table, in a centred card. */
+.end-review { align-self: stretch; text-align: start; }

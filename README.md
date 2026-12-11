@@ -37,20 +37,22 @@ You do not have to trust this page. Open https://errata-two.vercel.app on a phon
 
 Add `#demo` to the address for a clean start with the same questions every time.
 
-## For a whole class, without collecting anything
+## For a whole class, with no names in the codes
 
 A teacher opens `#profe` (or "Prepare a class check" in Settings), picks one to three stops and
 shares a link or a QR. Each student does the stops on their own phone and, when Erra names a bug,
-says whether they recognise it. At the end they get a short code, such as `65RG-GTAG-06C`, which
+says whether they recognise it. At the end they get a short code, such as `93WX-1T88-DRM`, which
 holds the results and nothing else: which skill, what Erra concluded, how many predictions it
 sealed and whether one came true, and whether the student recognised the rule. No name, no
-answers, no device. The student sends it only if they want, by whatever the class already uses.
+answers, no device. The student sends it only if they want, by whatever the class already uses,
+and the app tells them that a code sent from their own account shows the teacher whose it is.
 The teacher pastes the codes, or the whole class chat, and sees the class: which bugs, how many
 students, what to explain again, and how many of Erra's sealed predictions came true in that room.
 
-Nothing is stored and nothing is sent. The check is in the part of the address after `#`, which
-browsers never send to a server. Codes have a checksum, so a mistyped one is turned away
-(`src/app/classCode.ts`, tests in `classCode.test.ts`).
+The app stores and sends nothing. The check is in the part of the address after `#`, which
+browsers never send to a server; the link also carries a number for the check, so codes from
+last week's check on the same stops are left out and counted apart. Codes have a checksum, so a
+mistyped one is turned away (`src/app/classCode.ts`, tests in `classCode.test.ts`).
 
 ## Three numbers, and what they are
 
@@ -58,7 +60,7 @@ browsers never send to a server. Codes have a checksum, so a mistyped one is tur
 |---|---|---|
 | **83% against 52%** | How often the sealed answer was exactly what a simulated student wrote next, against always betting on the most common bug | Simulated |
 | **0 in 25,200** | Visits by simulated students with no bug in which Errata named one | Simulated |
-| **42 of 42** | Skills whose answers agree, on 1,000 exercises each, with a second answer key written by someone who never saw ours | Measured |
+| **42 of 42** | Skills whose answers agree, on 1,000 exercises each, with a second answer key written by a separate AI agent (same model) that never saw ours | Measured |
 
 **No real student has used Errata yet.** Every figure about students on this page comes from
 simulated ones, and says so where it appears. Numbers with real people will be added here,
@@ -170,7 +172,7 @@ written with AI agents. So no skill ships on its author's word:
    the exercises are sound, the worked solution ends at the right answer, each bug's working
    ends at that bug's answer, each bug is really wrong, every pair of bugs can be told apart,
    and the metadata is complete. The checks are themselves tested with skills broken on purpose.
-2. **A second answer key written apart** (`src/quality/oracle.ts`). Its author saw only what a
+2. **A second answer key written apart** (`src/quality/oracle.ts`). Its author, a separate AI agent of the same model, saw only what a
    student sees (`quality/samples.json`: title, instruction and a few exercises, no answers) and
    never this project's solutions. The two keys are compared on 1,000 exercises per skill.
 
@@ -242,8 +244,8 @@ The table above looks at one prediction. This one plays the whole visit (`npm ru
 ## Mistakes Errata was never shown (December 11, 2026)
 
 Every number above uses students who follow rules from Errata's own library, so it can only show
-that Errata finds what it already knows. For this test, the author of the second answer key, who
-has never seen the library, wrote 66 student mistakes from scratch for the 42 skills
+that Errata finds what it already knows. For this test, the AI agent that wrote the second answer key,
+which has never seen the library, wrote 66 student mistakes from scratch for the 42 skills
 (`src/quality/blind-bugs.ts`). Simulated students then made those mistakes, and we watched what
 Errata did (`npm run bench:blind`, `benchmarks/blind-2026-12-11.json`).
 
@@ -302,7 +304,8 @@ Errata has no server, no accounts and no analytics. That is enforced and shown, 
 - **Stored data is not trusted.** What the app reads back from the device is checked field by
   field, and an error while drawing a screen leads to a rescue screen, not a blank page.
 - Every push runs types, tests, a search for keys and tokens, `npm audit`, the build and a size
-  budget (first visit 196 KB compressed in English, 220 KB in Spanish; budget 230 KB):
+  budget (first visit 194 KB compressed in English, 226 KB in Spanish, 229 KB at most; budget
+  230 KB):
   `.github/workflows/ci.yml`.
 
 ### Threat model
@@ -316,11 +319,15 @@ Errata has no server, no accounts and no analytics. That is enforced and shown, 
 - **Injected code:** the policy allows scripts only from the site itself, with no inline script
   and no third-party code. The policy is set by the host (`vercel.json`), so the single-file
   build and the development server do not have it.
-- **The build:** dependencies are locked and audited by the CI workflow. Only two ship to the
-  browser, React and React DOM, and the app's own code calls no other server.
+- **The build:** dependencies are locked and audited by the CI workflow. Three ship to the
+  browser: React, React DOM and `qrcode-generator` (only on the teacher's screen, to draw the QR
+  inside the page). The app's own code calls no other server.
 - **Class codes:** made on the student's phone, sent only by the student, and holding only results
-  (skill, outcome, bug, number of sealed predictions, whether the rule was recognised) plus a random
-  8-bit tag. Anyone who sees a code learns those results, so it carries no name.
+  (skill, outcome, bug, number of sealed predictions, whether the rule was recognised), the check's
+  number and a random 16-bit tag. They are pseudonymous, not anonymous: anyone who sees a code
+  learns those results, and in a class chat it arrives under the sender's name. And they can be
+  forged: the checksum catches typing mistakes, not cheating. Without a server nothing can sign
+  them; it is the price of collecting nothing, and the check is a teaching aid, not an exam.
 - **Not protected:** a shared or unlocked phone (anyone holding it can read the progress), a
   hostile browser extension, and a student who looks up the answer. The seal proves when the
   prediction was made, not that it was clever.

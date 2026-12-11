@@ -33,10 +33,12 @@ export function systemHere(): System {
  * already has: PowerShell on Windows, `shasum` on a Mac, `sha256sum` on Linux and in Git Bash.
  * The text goes between single quotes, so a quote inside it has to be escaped the way each
  * shell wants: doubled in PowerShell; closed, escaped and reopened in a POSIX shell.
+ * PowerShell also takes the curly quotes ‘ ’ ‚ ‛ as single quotes, and English stops write
+ * "it’s" with one, so those are doubled too: PowerShell keeps the second of each pair.
  */
 export function sealCommand(text: string, system: System = 'linux'): string {
   if (system === 'windows') {
-    const quoted = text.split("'").join("''");
+    const quoted = text.replace(/['\u2018\u2019\u201A\u201B]/g, (quote) => quote + quote);
     return `-join ([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('${quoted}')) | ForEach-Object { $_.ToString('x2') })`;
   }
   const quoted = text.split("'").join("'\\''");

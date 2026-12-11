@@ -1,10 +1,10 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
 import { stageById, type StageId } from '../packs/curriculum';
 import { familyById, ruleById } from '../packs/index';
-import { CODE_TABLE_V1, encodeClassCode, findClassCodes, type Recognised, type StopResult } from './classCode';
+import { CODE_TABLE_V1, checkLinkText, encodeClassCode, findClassCodes, oneCheck, type CheckLink, type Recognised, type StopResult } from './classCode';
 import { CopyButton } from './Copy';
 import { BugFace, Erra } from './Erra';
 import { Bubble } from './Say';
@@ -23,11 +23,59 @@ import type { SkillStatus } from './storage';
 
 const STAGE_IDS: StageId[] = ['primary', 'secondary', 'upper'];
 
-/** A random number from 0 to 255 for the code's tag, from the browser's cryptographic source. */
+/** A random number from 0 to 65535 for the code's tag, from the browser's cryptographic source. */
 function randomTag(): number {
+  const word = new Uint16Array(1);
+  crypto.getRandomValues(word);
+  return word[0];
+}
+
+/** A random number from 1 to 255 for a new check (0 means a link that carried none). */
+function randomCheck(): number {
   const byte = new Uint8Array(1);
   crypto.getRandomValues(byte);
-  return byte[0];
+  return 1 + (byte[0] % 255);
+}
+
+/**
+ * A check in progress survives a reload of the page (a phone short of memory reloads a tab the
+ * student left for a moment): the stops done so far, kept for this tab only and checked when read
+ * back, like everything the app stores. The stop being played starts again.
+ */
+interface SavedCheck {
+  step: Step;
+  results: StopResult[];
+  summaries: Record<number, VisitSummary>;
+  tag: number;
+}
+const savedKey = (skills: string[], check: number) => `errata-class:${skills.join('.')}:${check}`;
+
+function loadCheck(skills: string[], check: number): SavedCheck | null {
+  try {
+    const raw = sessionStorage.getItem(savedKey(skills, check));
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as SavedCheck;
+    const step = saved?.step;
+    const index = step && 'index' in step ? step.index : 0;
+    const steps = ['intro', 'visit', 'recognise', 'code'];
+    if (!step || !steps.includes(step.name) || !Number.isInteger(index) || index < 0 || index >= skills.length) return null;
+    if (!Number.isInteger(saved.tag) || saved.tag < 0 || saved.tag > 0xffff) return null;
+    if (!Array.isArray(saved.results) || saved.results.some((r, i) => r && r.skill !== skills[i])) return null;
+    if (typeof saved.summaries !== 'object' || saved.summaries === null) return null;
+    // Back to the start of the stop that was being played.
+    return { ...saved, step: step.name === 'visit' ? { name: 'visit', index, run: 0 } : step };
+  } catch {
+    return null;
+  }
+}
+
+function saveCheck(skills: string[], number: number, check: SavedCheck | null): void {
+  try {
+    if (check) sessionStorage.setItem(savedKey(skills, number), JSON.stringify(check));
+    else sessionStorage.removeItem(savedKey(skills, number));
+  } catch {
+    // Private mode or storage switched off: the check still works, it just won't survive a reload.
+  }
 }
 
 const share = (text: string) => {
@@ -39,16 +87,26 @@ const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 
 
 type Step = { name: 'intro' } | { name: 'visit'; index: number; run: number } | { name: 'recognise'; index: number } | { name: 'code' };
 
-export function ClassCheck({ skills, onResult, onDone }: {
+export function ClassCheck({ skills, check, onResult, onDone }: {
   skills: string[];
+  /** The check's number, from the teacher's link (0 when it had none). */
+  check: number;
   onResult: (familyId: string, status: SkillStatus, bugId: string | null) => void;
   onDone: () => void;
 }) {
-  const [step, setStep] = useState<Step>({ name: 'intro' });
-  const [results, setResults] = useState<StopResult[]>([]);
-  const summaries = useRef<Record<number, VisitSummary>>({});
-  const tag = useMemo(randomTag, []);
+  const [saved] = useState(() => (skills.length ? loadCheck(skills, check) : null));
+  const [step, setStep] = useState<Step>(saved?.step ?? { name: 'intro' });
+  const [results, setResults] = useState<StopResult[]>(saved?.results ?? []);
+  const summaries = useRef<Record<number, VisitSummary>>(saved?.summaries ?? {});
+  const [tag] = useState(() => saved?.tag ?? randomTag());
   const last = skills.length - 1;
+  useEffect(() => {
+    if (skills.length) saveCheck(skills, check, { step, results, summaries: summaries.current, tag });
+  }, [skills, check, step, results, tag]);
+  const finish = () => {
+    saveCheck(skills, check, null);
+    onDone();
+  };
 
   const next = (index: number) => setStep(index >= last ? { name: 'code' } : { name: 'visit', index: index + 1, run: 0 });
   const record = (index: number, recognised: Recognised) => {
@@ -93,7 +151,10 @@ export function ClassCheck({ skills, onResult, onDone }: {
         back={t(step.index === last ? 'class.toCode' : 'class.next')}
         moveOnFromBug
         leaving={{ text: t('class.leave.text'), button: t(step.index === last ? 'class.toCode' : 'class.leave.button') }}
-        onSummary={(summary) => (summaries.current[step.index] = summary)}
+        onSummary={(summary) => {
+          summaries.current[step.index] = summary;
+          saveCheck(skills, check, { step, results, summaries: summaries.current, tag });
+        }}
         onExit={() => afterVisit(step.index)}
         onResult={(status, bugId) => onResult(id, status, bugId)}
         onRestart={() => setStep({ name: 'visit', index: step.index, run: step.run + 1 })}
@@ -103,7 +164,7 @@ export function ClassCheck({ skills, onResult, onDone }: {
 
   const header = (
     <header className="top">
-      <button className="icon-btn" onClick={onDone} aria-label={t('nav.close')}>✕</button>
+      <button className="icon-btn" onClick={finish} aria-label={t('nav.close')}>✕</button>
       <div className="meter">
         <div className="meter-label">{t('class.title')}</div>
         <h1 className="subtitle">{step.name === 'code' ? t('class.code.title') : step.name === 'recognise' ? tx(familyById(skills[step.index]).title) : t('class.stops', skills.length)}</h1>
@@ -147,7 +208,7 @@ export function ClassCheck({ skills, onResult, onDone }: {
 
   if (step.name === 'code') {
     const done = skills.map((skill, index) => results[index] ?? { skill, outcome: 'unfinished' as const, bugId: null, sealed: 0, matched: false, recognised: 'not asked' as const });
-    const code = encodeClassCode(done, tag);
+    const code = encodeClassCode(done, tag, check);
     return (
       <>
         {header}
@@ -170,7 +231,7 @@ export function ClassCheck({ skills, onResult, onDone }: {
               </ul>
             </div>
             <p className="note">{t('class.code.private')}</p>
-            <button className="btn go" onClick={onDone}>{t('class.code.done')}</button>
+            <button className="btn go" onClick={finish}>{t('class.code.done')}</button>
           </div>
         </main>
       </>
@@ -215,12 +276,19 @@ function outcomeText(stop: StopResult): string {
 
 // ---------------------------------------------------------------- the teacher
 
-export function ClassRoom({ stage: startStage, onExit }: { stage: StageId; onExit: () => void }) {
+export function ClassRoom({ stage: startStage, prepared, onExit }: { stage: StageId; prepared?: CheckLink; onExit: () => void }) {
   const [stage, setStage] = useState<StageId>(startStage);
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<string[]>(prepared?.skills ?? []);
+  // The check's number travels in the link and comes back in every code.
+  const [check] = useState(() => prepared?.check ?? randomCheck());
   const [pasted, setPasted] = useState('');
   const toggle = (id: string) => setChosen((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length >= 3 ? now : [...now, id]));
-  const link = chosen.length ? `${location.href.split('#')[0]}#clase=${chosen.join('.')}` : '';
+  const link = chosen.length ? `${location.href.split('#')[0]}#clase=${checkLinkText(chosen, check)}` : '';
+  // The check being prepared stays in the address, so a reload, or coming back in the afternoon
+  // to paste the codes, finds it as it was. Nothing is stored.
+  useEffect(() => {
+    history.replaceState(null, '', `${location.pathname}${location.search}#profe${chosen.length ? `=${checkLinkText(chosen, check)}` : ''}`);
+  }, [chosen, check]);
   const found = useMemo(() => (pasted.trim() ? findClassCodes(pasted) : null), [pasted]);
 
   return (
@@ -273,7 +341,7 @@ export function ClassRoom({ stage: startStage, onExit }: { stage: StageId; onExi
           <span className="eyebrow">{t('room.step3')}</span>
           <textarea className="paste" rows={5} value={pasted} onChange={(event) => setPasted(event.target.value)} placeholder={t('room.pastePlaceholder')} aria-label={t('room.step3')} />
           <p className="tiny muted">{t('room.pasteHint')}</p>
-          {found && <Results found={found} />}
+          {found && <Results found={found} chosen={chosen} check={check} />}
         </div>
 
         <p className="tiny muted center">{t('room.private')}</p>
@@ -282,10 +350,18 @@ export function ClassRoom({ stage: startStage, onExit }: { stage: StageId; onExi
   );
 }
 
-/** What a class's codes add up to. */
-function Results({ found }: { found: ReturnType<typeof findClassCodes> }) {
-  const { codes, unreadable, repeated } = found;
-  if (codes.length === 0) return <p className="subtitle">{unreadable ? t('room.noneValid', unreadable) : t('room.none')}</p>;
+/** What a class's codes add up to: only the codes of one check count (`oneCheck`). */
+function Results({ found, chosen, check }: { found: ReturnType<typeof findClassCodes>; chosen: string[]; check: number }) {
+  const { unreadable, repeated } = found;
+  const { codes, elsewhere } = oneCheck(found.codes, chosen, check);
+  if (codes.length === 0) {
+    return (
+      <p className="subtitle">
+        {unreadable ? t('room.noneValid', unreadable) : t('room.none')}
+        {elsewhere ? ` ${t('room.otherCheck', elsewhere)}` : ''}
+      </p>
+    );
+  }
 
   const stops = codes.flatMap((code) => code.stops);
   const sealed = stops.reduce((sum, stop) => sum + stop.sealed, 0);
@@ -301,6 +377,7 @@ function Results({ found }: { found: ReturnType<typeof findClassCodes> }) {
         {t('room.read', codes.length)}
         {unreadable ? ` ${t('room.unreadable', unreadable)}` : ''}
         {repeated ? ` ${t('room.repeated', repeated)}` : ''}
+        {elsewhere ? ` ${t('room.otherCheck', elsewhere)}` : ''}
       </p>
       <div className="room-record">
         <strong>{t('room.record', sealed, matched)}</strong>

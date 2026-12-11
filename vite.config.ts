@@ -56,8 +56,24 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   // Matched by address alone: servers add "Vary" headers that would make an identical file look different.
-  const wanted = request.mode === 'navigate' ? './index.html' : request.url;
-  event.respondWith(caches.match(wanted, { ignoreSearch: true, ignoreVary: true }).then((kept) => kept || fetch(request).then((answer) => {
+  const kept = (address) => caches.match(address, { ignoreSearch: true, ignoreVary: true });
+  // The page itself comes from the network when there is one, so a new version is used as soon
+  // as it is published: a page from the old copy would ask for files the new version no longer
+  // has. With no connection, or none within three seconds, it comes from the copy kept here.
+  if (request.mode === 'navigate') {
+    event.respondWith(new Promise((resolve) => {
+      let done = false;
+      const fallback = () => { if (!done) { done = true; resolve(kept('./index.html').then((page) => page || fetch(request))); } };
+      const timer = setTimeout(fallback, 3000);
+      fetch(request).then((answer) => {
+        if (!answer.ok) return fallback();
+        clearTimeout(timer);
+        if (!done) { done = true; resolve(answer); }
+      }, fallback);
+    }));
+    return;
+  }
+  event.respondWith(kept(request.url).then((hit) => hit || fetch(request).then((answer) => {
     // A language's words, fetched for the first time: keep them, so that language works offline too.
     if (answer.ok && /\\/(?:ui|content)\\.[a-z]{2}-[^/]+\\.js$/.test(request.url)) {
       const copy = answer.clone();
