@@ -343,6 +343,16 @@ const en = {
   'settings.easy': 'Comfortable reading',
   'settings.easyHint': 'More space between letters and lines, and a plainer typeface.',
   'listen': 'Listen',
+  'side.tagline': "An app that knows your wrong answer before you write it.",
+  'side.fact1': "No account. No server. Nothing leaves this device.",
+  'side.fact2': "Every prediction is sealed before you answer, and you can check the seal yourself.",
+  'side.fact3': "No streaks, no lives, no rankings.",
+  'side.phone': "Made for a phone. Open this address on yours:",
+  'install.title': "Install Errata",
+  'install.hint': "It opens like an app and works with no connection.",
+  'install.button': "Install",
+  'install.ios': "On an iPhone: Share, then “Add to Home Screen”.",
+  'install.done': "Installed on this device.",
 } as const;
 
 export type UiKey = keyof typeof en;

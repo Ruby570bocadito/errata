@@ -304,5 +304,15 @@
   "settings.soundHint": "Cortos y suaves. Se hacen en tu dispositivo.",
   "settings.easy": "Lectura cómoda",
   "settings.easyHint": "Más espacio entre letras y líneas, y una letra más sencilla.",
-  "listen": "Escuchar"
+  "listen": "Escuchar",
+  "side.tagline": "Una app que sabe tu respuesta equivocada antes de que la escribas.",
+  "side.fact1": "Sin cuenta. Sin servidor. Nada sale de este dispositivo.",
+  "side.fact2": "Cada predicción se sella antes de que contestes, y el sello lo puedes comprobar tú.",
+  "side.fact3": "Sin rachas, sin vidas, sin rankings.",
+  "side.phone": "Hecha para el móvil. Abre esta dirección en el tuyo:",
+  "install.title": "Instalar Errata",
+  "install.hint": "Se abre como una app y funciona sin conexión.",
+  "install.button": "Instalar",
+  "install.ios": "En iPhone: Compartir y luego «Añadir a pantalla de inicio».",
+  "install.done": "Instalada en este dispositivo."
 }

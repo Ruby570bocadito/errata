@@ -15,6 +15,7 @@ import { Onboarding } from './Onboarding';
 import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
 import { DEMO, demoLang } from './demo';
+import { useInstall } from './install';
 import { knownOnly } from './known';
 import { setSound } from './sound';
 import { Bubble, focusMain } from './Say';
@@ -180,6 +181,8 @@ export function App() {
   const inTabs = progress.onboarded && view.name === 'tabs' && !(typeof location !== 'undefined' && location.hash === '#erra');
   const alive = aliveCount(progress);
   return (
+    <>
+    <Sides />
     <div className={`app${settings.calm ? ' calm' : ''}`}>
       {/* A new screen fades in; the bar below stays where it is. */}
       <div className="screen" key={view.name === 'tabs' ? `tab-${tab}` : view.name === 'session' ? `session-${view.familyId}-${view.visit}` : view.name}>{screen}</div>
@@ -191,6 +194,7 @@ export function App() {
         </nav>
       )}
     </div>
+    </>
   );
 }
 
@@ -287,6 +291,8 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
           ))}
         </div>
 
+        <InstallCard />
+
         <NetCard />
 
         <div className="card stack">
@@ -344,3 +350,42 @@ const Gear = () => (
     <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" />
   </svg>
 );
+
+/**
+ * On a wide screen the app is a column in the middle, as on a phone. The space beside it says
+ * what this is and that it is made for a phone. On a phone none of this exists.
+ */
+function Sides() {
+  const host = typeof location !== 'undefined' && location.protocol.startsWith('http') ? location.host : '';
+  return (
+    <>
+      <aside className="wing wing-start">
+        <div className="wing-brand"><Mark />errata</div>
+        <p className="wing-tagline">{t('side.tagline')}</p>
+        <ul className="wing-facts">
+          <li>{t('side.fact1')}</li>
+          <li>{t('side.fact2')}</li>
+          <li>{t('side.fact3')}</li>
+        </ul>
+      </aside>
+      {host && (
+        <aside className="wing wing-end">
+          <p>{t('side.phone')}</p>
+          <code dir="ltr">{host}</code>
+        </aside>
+      )}
+    </>
+  );
+}
+
+function InstallCard() {
+  const { state, install } = useInstall();
+  if (state === 'no') return null;
+  return (
+    <div className="card stack-s">
+      <span className="field-label">{t('install.title')}</span>
+      <span className="small muted">{t(state === 'installed' ? 'install.done' : state === 'ios' ? 'install.ios' : 'install.hint')}</span>
+      {state === 'ready' && <button type="button" className="btn" onClick={install}>{t('install.button')}</button>}
+    </div>
+  );
+}
