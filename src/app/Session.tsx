@@ -120,6 +120,8 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
   const replayedWrong = useRef<string[]>([]);
   /** This visit was going on before, and goes on now from where it was. */
   const continued = useRef(false);
+  /** How many answers the visit had when it was taken up again: Erra says so until the next one. */
+  const resumedAt = useRef(0);
   if (!ref.current) {
     const make = (kept: VisitLog) => {
       let next = 0;
@@ -141,6 +143,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
         log.current = saved;
         replayedWrong.current = wrong;
         continued.current = saved.steps.length > 0;
+        resumedAt.current = session.turns.length;
       } else session = null;
     }
     if (!session) {
@@ -163,6 +166,12 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
   // Every way out of the visit says first what came of it.
   const onExit = () => {
     onSummary?.(summarize(session));
+    // A bug already found is saved again on the way out, so leaving can never lose it.
+    const leavingWith = session.bug;
+    if (!fool && leavingWith && !TERMINAL[session.phase] && (session.phase === 'bug' || session.phase === 'teach' || session.phase === 'fix' || session.phase === 'retest')) {
+      const own = leavingWith === session.customRule;
+      onResult('alive', own ? null : session.bugId, own ? leavingWith.code : undefined);
+    }
     if (!keepOnExit) forget();
     exitTo();
   };
@@ -310,7 +319,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
     pose = 'think';
     if (fool) line = (['erra.fool.0', 'erra.fool.1', 'erra.fool.2'] as const)[Math.min(turn, 2)];
     else if (!last) line = 'erra.hunt.0';
-    else if (continued.current && turn === log.current?.steps.filter((step) => step[0] === 'answer').length) [pose, line] = ['wave', 'erra.continued'];
+    else if (continued.current && turn === resumedAt.current) [pose, line] = ['wave', 'erra.continued'];
     else if (session.startedFromMistake && turn === 1) line = 'erra.brought';
     else if (last.raw === '') [pose, face, line] = ['oops', 'flat', 'erra.react.skip'];
     else {
@@ -423,6 +432,13 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
           />
         )}
 
+        {/* In "Fool Erra" the rule Erra worked out is shown before the seal: the game is to see it guessed. */}
+        {question && fool && custom && phase === 'call' && bug && (
+          <div className="card stack-s">
+            <span className="eyebrow">{t('fool.guess')}</span>
+            <div className="code" dir="ltr">{bug.code}</div>
+          </div>
+        )}
         {question && (
           <QuestionCard
             family={family}
@@ -534,6 +550,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
             <h1 className="title">{tx(family.title)}</h1>
             <p>{t('end.cleanText', session.turns.filter((turn) => turn.isRight).length, session.turns.length)}</p>
             {!fool && <Review family={family} turns={session.turns} slips />}
+            {fool && <p>{t('fool.clean')}</p>}
             {fool && <button className="btn primary" onClick={onRestart}>{t('end.invent')}</button>}
             <button className="btn go" onClick={onExit}>{backLabel}</button>
           </div>
@@ -894,7 +911,8 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
         <div className="stack-s">
           <span className="eyebrow">{t(custom ? 'bug.wroteCode' : 'bug.asCode')}</span>
           <div className="code" dir="ltr">{bug.code}</div>
-          {custom && <p className="small">{t('bug.lastQuestion')} <strong><Ltr>{pretty(bug.working(called.problem))}</Ltr></strong></p>}
+          {/* The rule's own steps on the last question, for every bug: the code alone reads like a template. */}
+          <p className="small">{t('bug.lastQuestion')} <strong><Ltr>{pretty(bug.working(called.problem))}</Ltr></strong></p>
           {custom && letters(bug.code, called.problem) && <p className="tiny muted">{t('bug.letters', letters(bug.code, called.problem)!)}</p>}
         </div>
         {/* The proof is one tap away, with its result always in sight. */}
@@ -962,6 +980,7 @@ function Review({ family, turns, slips = false }: { family: Family; turns: Turn[
           ))}
         </tbody>
       </table>
+      {turns.some((turn) => turn.raw === '') && <p className="tiny muted">{t('review.skipLegend')}</p>}
       {wrong.map((turn) => {
         const suspect = turn.raw === '' ? undefined : readMistake(family, turn.problem, turn.raw).suspects[0];
         return (

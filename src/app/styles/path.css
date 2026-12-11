@@ -119,3 +119,7 @@ details.pick > .stack-s + .stack-s { margin-top: 10px; }
 .wing-teacher { margin-top: 10px; color: var(--muted); }
 /* A one-line search box, in the same style as the pasted-text box. */
 .paste.search { min-height: 0; resize: none; }
+
+/* The path's one-line key: what the envelope on a stop means. */
+.path-legend { display: flex; align-items: center; gap: 8px; margin: 0; }
+.path-legend .sticker.mini { flex: none; }

@@ -2,15 +2,14 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { makeRng } from '../engine/rng';
 import type { Family, Problem } from '../engine/types';
 import { setContentLang, tx, type Lang } from '../i18n/tr';
-import { LANGS, deviceLang, langInfo, loadLang, t, type UiKey } from '../i18n/ui';
+import { deviceLang, langInfo, loadLang, t } from '../i18n/ui';
 import { stageById, type StageId } from '../packs/curriculum';
 import { families, familyById } from '../packs/index';
 import { Erra, Mark } from './Erra';
-import { useNetCount } from './net';
 import { BugsScreen, aliveCount } from './Bugs';
 import { examPlanOf } from './examPlan';
 import { canReloadForUpdate, reloadForUpdate, updateLoaded } from './update';
-import { OPEN_VISIT } from './resume';
+import { OPEN_VISIT, forgetAllVisits } from './resume';
 
 // Screens most visits never open are fetched when they are opened, so the first download stays
 // small. Once the app has been opened they are kept on the device like everything else.
@@ -36,6 +35,7 @@ const Mistake = lazy(loadScreen(() => import('./Mistake').then((m) => ({ default
 const Gallery = lazy(loadScreen(() => import('./Gallery').then((m) => ({ default: m.Gallery }))));
 const ClassCheck = lazy(loadScreen(() => import('./Class').then((m) => ({ default: m.ClassCheck }))));
 const ClassRoom = lazy(loadScreen(() => import('./Class').then((m) => ({ default: m.ClassRoom }))));
+const SettingsScreen = lazy(loadScreen(() => import('./Settings').then((m) => ({ default: m.SettingsScreen }))));
 
 /** The visit that was open in this tab before a reload, if it is one this version has. */
 function openVisit(): View | null {
@@ -65,7 +65,6 @@ import { Onboarding } from './Onboarding';
 import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
 import { DEMO, demoLang } from './demo';
-import { useInstall } from './install';
 import { readCheckLink, readTeacherLink, type CheckLink } from './classCode';
 import { knownOnly } from './known';
 import { setSound } from './sound';
@@ -87,7 +86,6 @@ type View =
   | { name: 'teacher'; prepared?: CheckLink }
   | { name: 'session'; familyId: string; visit: number; fool: boolean; from?: From; brought?: { problem: Problem; raw: string } };
 
-const STAGE_IDS: StageId[] = ['primary', 'secondary', 'upper'];
 const TEXT_SCALE = { 1: 1, 2: 1.15, 3: 1.3 } as const;
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -276,6 +274,8 @@ export function App() {
           if (!DEMO) clearProgress();
           // The bet is progress too: after erasing, nothing may say "I just caught you".
           update((p) => ({ ...emptyProgress(p.settings.lang), onboarded: true, bet: null, settings: p.settings }));
+          // And the visits kept in this tab, or one would play back an erased bug.
+          forgetAllVisits();
         }}
       />
     );
@@ -383,107 +383,6 @@ function SkillRow({ family, onOpen }: { family: Family; onOpen: () => void }) {
   );
 }
 
-// ---------- settings ----------
-
-function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, onTeacher, onErase, langFailed }: {
-  settings: Settings;
-  hasProgress: boolean;
-  onSettings: (patch: Partial<Settings>) => void;
-  onBack: () => void;
-  onIntro: () => void;
-  onTeacher: () => void;
-  langFailed: boolean;
-  onErase: () => void;
-}) {
-  const [armed, setArmed] = useState(false);
-  const [erased, setErased] = useState(false);
-  return (
-    <>
-      <header className="top">
-        <button className="icon-btn" onClick={onBack} aria-label={t('nav.back')}>✕</button>
-        <div className="meter"><h1 className="subtitle">{t('nav.settings')}</h1></div>
-      </header>
-      <main className="content">
-        <div className="card stack">
-          <label className="field">
-            <span className="field-label">{t('settings.language')}</span>
-            <select value={settings.lang} onChange={(event) => onSettings({ lang: event.target.value as Lang })}>
-              {LANGS.map((lang) => <option key={lang.id} value={lang.id}>{lang.name}{lang.beta ? ' (beta)' : ''}</option>)}
-            </select>
-          </label>
-          {langFailed && <p className="error" role="alert">{t('lang.offline')}</p>}
-          <label className="field">
-            <span className="field-label">{t('settings.stage')}</span>
-            <select value={settings.stage} onChange={(event) => onSettings({ stage: event.target.value as StageId })}>
-              {STAGE_IDS.map((id) => <option key={id} value={id}>{t(`stage.${id}` as UiKey)} · {t(`stage.${id}.ages` as UiKey)}</option>)}
-            </select>
-          </label>
-          <div className="field">
-            <span className="field-label">{t('settings.text')}</span>
-            <div className="tabs" role="group" aria-label={t('settings.text')}>
-              {([1, 2, 3] as const).map((size) => (
-                <button key={size} className="tab" aria-pressed={settings.textSize === size} aria-selected={settings.textSize === size} onClick={() => onSettings({ textSize: size })}>
-                  {t(`settings.text.${size}` as UiKey)}
-                </button>
-              ))}
-            </div>
-          </div>
-          {(['calm', 'sound', 'easy'] as const).map((name) => (
-            <div className="field row" key={name}>
-              <span>
-                <span className="field-label">{t(`settings.${name}`)}</span>
-                <span className="small muted">{t(`settings.${name}Hint`)}</span>
-              </span>
-              <button className="switch" role="switch" aria-checked={settings[name]} aria-label={t(`settings.${name}`)} onClick={() => onSettings({ [name]: !settings[name] })}>
-                <i />
-              </button>
-            </div>
-          ))}
-        </div>
-
-        <InstallCard />
-
-        <NetCard />
-
-        <div className="card stack">
-          <details className="verify"><summary>{t('settings.seal')}</summary><p>{t('settings.sealText')}</p></details>
-          <details className="verify"><summary>{t('settings.privacy')}</summary><p>{t('settings.privacyText')}</p></details>
-          <details className="verify"><summary>{t('settings.families')}</summary><p>{t('settings.familiesText')}</p></details>
-          <details className="verify"><summary>{t('settings.about')}</summary><p>{t('settings.aboutText')}</p></details>
-        </div>
-
-        <div className="card stack-s">
-          <span className="field-label">{t('room.forTeachers')}</span>
-          <span className="small muted">{t('room.hello')}</span>
-          <button className="btn" onClick={onTeacher}>{t('room.open')}</button>
-        </div>
-
-        <button className="btn" onClick={onIntro}>{t('intro.again')}</button>
-
-        <button className="link" onClick={() => (armed ? (onErase(), setArmed(false), setErased(true)) : setArmed(true))}>
-          {t(armed ? 'settings.eraseSure' : 'settings.erase')}
-        </button>
-        <p className="small center" role="status">{erased ? t('settings.erased') : ''}</p>
-      </main>
-    </>
-  );
-}
-
-/** "Nothing leaves your device", as a number the browser counts. */
-function NetCard() {
-  const net = useNetCount();
-  return (
-    <div className="card net">
-      <div className={`net-count${net.other ? ' bad' : ''}`} aria-hidden="true">{net.other}</div>
-      <div className="stack-s">
-        <p className="field-label">{t('net.title')}: <span className="sr-only">{net.other}</span></p>
-        <p className="small muted">{t('net.own', net.own)}</p>
-        <p className="tiny muted">{t('net.why')}</p>
-      </div>
-    </div>
-  );
-}
-
 // ---------- small pieces ----------
 
 function TabButton({ active, label, onClick, badge = 0, children }: { active: boolean; label: string; onClick: () => void; badge?: number; children: ReactNode }) {
@@ -535,17 +434,5 @@ function Sides({ onTeacher }: { onTeacher: () => void }) {
         </aside>
       )}
     </>
-  );
-}
-
-function InstallCard() {
-  const { state, install } = useInstall();
-  if (state === 'no') return null;
-  return (
-    <div className="card stack-s">
-      <span className="field-label">{t('install.title')}</span>
-      <span className="small muted">{t(state === 'installed' ? 'install.done' : state === 'ios' ? 'install.ios' : 'install.hint')}</span>
-      {state === 'ready' && <button type="button" className="btn" onClick={install}>{t('install.button')}</button>}
-    </div>
   );
 }

@@ -173,6 +173,7 @@ function How({ onDone }: { onDone: () => void }) {
             ) : (
               <div className={`how-notes${page === 2 ? ' fixed' : ''}`}>
                 {page === 0 && <span className="eyebrow">{t('intro.how1.cap')}</span>}
+                {page === 2 && <span className="eyebrow">{t('intro.how3.cap')}</span>}
                 {(page === 0 ? SLIPS : FIXED).map((sum) => <div key={sum} className="how-slip"><Ltr>{sum}</Ltr><i aria-hidden="true">{page === 0 ? '×' : '✓'}</i></div>)}
               </div>
             )}

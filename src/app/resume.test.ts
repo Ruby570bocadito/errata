@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { SkillSession } from '../engine/session';
 import type { Problem } from '../engine/types';
 import { families } from '../packs/index';
-import { clearVisit, loadVisit, newVisitLog, replayVisit, saveVisit, type VisitStep } from './resume';
+import { OPEN_VISIT, clearVisit, forgetAllVisits, keptStops, loadVisit, newVisitLog, replayVisit, saveVisit, type VisitStep } from './resume';
 
 const family = families.find((f) => f.id === 'frac-add')!;
 const n = (p: Problem, name: string) => p.data[name] as number;
@@ -29,6 +29,10 @@ describe('a visit in progress survives a reload', () => {
       getItem: (key: string) => store.get(key) ?? null,
       setItem: (key: string, value: string) => void store.set(key, value),
       removeItem: (key: string) => void store.delete(key),
+      key: (index: number) => [...store.keys()][index] ?? null,
+      get length() {
+        return store.size;
+      },
     };
   });
 
@@ -61,6 +65,22 @@ describe('a visit in progress survives a reload', () => {
     const session = made(7, []);
     expect(replayVisit(session, family, [['teach']])).toBeNull();
     expect(replayVisit(made(7, []), family, [['guess', '9']])).toBeNull();
+  });
+
+  it('forgets every kept visit when progress is erased, and nothing else', () => {
+    // A tester erased their progress, reopened the same stop, and the kept visit played the
+    // erased bug back to life.
+    saveVisit('stop:order-ops', newVisitLog('order-ops', null, 1));
+    saveVisit('stop:frac-add', newVisitLog('frac-add', null, 2));
+    sessionStorage.setItem('errata-class:frac-add:7', '{}');
+    sessionStorage.setItem(OPEN_VISIT, '{"familyId":"order-ops"}');
+    sessionStorage.setItem('something-else', 'kept');
+    expect(keptStops().sort()).toEqual(['frac-add', 'order-ops']);
+    forgetAllVisits();
+    expect(keptStops()).toEqual([]);
+    expect(sessionStorage.getItem('errata-class:frac-add:7')).toBeNull();
+    expect(sessionStorage.getItem(OPEN_VISIT)).toBeNull();
+    expect(sessionStorage.getItem('something-else')).toBe('kept');
   });
 
   it('keeps the visit for this tab, reads it back checked, and forgets it', () => {

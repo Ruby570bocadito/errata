@@ -90,6 +90,8 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
   const [uncovered, setUncovered] = useState<string[]>(exam?.uncovered ?? []);
   /** Found in the text, but Errata has it in another stage: said, not hidden. */
   const [elsewhere, setElsewhere] = useState<string[]>([]);
+  /** Stops marked before reading the text that the text does not name: they were taken out. */
+  const [replaced, setReplaced] = useState(0);
   const units = useMemo(() => stageById(stage).units, [stage]);
   const inStage = useMemo(() => new Set(units.flatMap((unit) => unit.skills)), [units]);
 
@@ -98,7 +100,11 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
     // Only what this stage has: the rest would be stops the student cannot see.
     const mine = { ...result, skills: result.skills.filter((skill) => inStage.has(skill.id)) };
     setReading(mine);
-    setChosen(new Set([...chosen, ...mine.skills.map((skill) => skill.id)]));
+    // What the text says replaces what was marked before (a tester changed an exam and got both).
+    // More can be added below.
+    const fromText = new Set(mine.skills.map((skill) => skill.id));
+    setReplaced([...chosen].filter((id) => !fromText.has(id)).length);
+    setChosen(fromText);
     setUncovered(mine.uncovered.map((u) => UNCOVERED[u.index].name.en));
     setElsewhere(result.skills.filter((skill) => !inStage.has(skill.id)).map((skill) => skill.id));
     // "el viernes", "mañana", "on Friday": the day the text names becomes the exam's day.
@@ -141,6 +147,7 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
         {reading && (
           <div className="stack-s" aria-live="polite">
             <p className="subtitle">{reading.skills.length === 0 ? t('exam.foundNone') : t('exam.found', reading.skills.filter((skill) => chosen.has(skill.id)).length, reading.skills.length)}</p>
+            {replaced > 0 && <p className="tiny muted">{t('exam.replaced', replaced)}</p>}
             {/* One line for each piece of the text, and under it what it gave away: tap to take one out. */}
             {[...new Set(reading.skills.map((skill) => skill.evidence[0]))].map((evidence) => (
               <div key={evidence} className="stack-s">

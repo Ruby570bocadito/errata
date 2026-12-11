@@ -18,7 +18,7 @@
 .versus .hit { background: var(--red-soft); }
 .versus .good { background: var(--green-soft); }
 
-.code { font: 700 var(--t-18) var(--mono); background: var(--ink); color: #fff; border-radius: var(--r-s); padding: 12px 14px; overflow-x: auto; white-space: nowrap; }
+.code { font: 700 var(--t-18) var(--mono); background: var(--ink); color: #fff; border-radius: var(--r-s); padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .proof { width: 100%; border-collapse: collapse; font-size: var(--t-14); }
 .proof th { text-align: start; font-size: var(--t-12); color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 4px 6px; }
 .proof td { padding: 7px 6px; border-top: 1px solid var(--line); font-weight: 700; }

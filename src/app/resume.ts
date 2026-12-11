@@ -66,6 +66,20 @@ export function saveVisit(name: string, log: VisitLog): void {
   }
 }
 
+/** The stops with a visit kept in this tab, to offer carrying on from where it was. */
+export function keptStops(): string[] {
+  try {
+    const stops: string[] = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const name = sessionStorage.key(i);
+      if (name?.startsWith('errata-visit:stop:')) stops.push(name.slice('errata-visit:stop:'.length));
+    }
+    return stops;
+  } catch {
+    return [];
+  }
+}
+
 /** Which visit is open in this tab, so that a reload comes back to it instead of to the start. */
 export const OPEN_VISIT = 'errata-open-visit';
 
@@ -73,6 +87,24 @@ export const OPEN_VISIT = 'errata-open-visit';
 export function forgetOpenVisit(): void {
   try {
     sessionStorage.removeItem(OPEN_VISIT);
+  } catch {
+    // Nothing to clear.
+  }
+}
+
+/**
+ * Every visit and class check kept in this tab, and the open one. Erasing progress has to take
+ * these too: a tester erased, reopened the same stop, and the kept visit played back and brought
+ * the erased bug back to life.
+ */
+export function forgetAllVisits(): void {
+  try {
+    const names: string[] = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const name = sessionStorage.key(i);
+      if (name && (name.startsWith('errata-visit:') || name.startsWith('errata-class:') || name === OPEN_VISIT)) names.push(name);
+    }
+    for (const name of names) sessionStorage.removeItem(name);
   } catch {
     // Nothing to clear.
   }

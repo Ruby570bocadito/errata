@@ -6,6 +6,7 @@ import { STAGES, stageById, stageSkills, type StageId } from '../packs/curriculu
 import { familyById, ruleById } from '../packs/index';
 import { betFamily } from './bet';
 import { Envelope } from './Envelope';
+import { keptStops } from './resume';
 import { examPlanOf, leftText } from './examPlan';
 import { Erra } from './Erra';
 import type { Progress, SkillStatus } from './storage';
@@ -65,6 +66,9 @@ interface TodayProps {
 export function TodayScreen({ progress, onOpen, onStage, onFool, onMistake, onExam, onPath }: TodayProps) {
   const { stage, skills, statusOf, alive, visited, fromBet, plan, next, unit } = whereOf(progress);
   const aliveBug = alive ? ruleById(progress.skills[alive.id]?.bugId ?? '') : undefined;
+  // A visit left halfway, kept in this tab, and every bug still alive, not only the first.
+  const [kept] = useState(() => keptStops().map((id) => skills.find((f) => f.id === id)).find((f): f is Family => !!f));
+  const otherAlive = skills.filter((f) => statusOf(f) === 'alive' && f !== next);
   // Erra greets whoever comes back with what it remembers of them: the bug that is still alive,
   // by name; how many they have patched; the hour. One greeting per day, so it does not change
   // while the screen is open.
@@ -99,6 +103,16 @@ export function TodayScreen({ progress, onOpen, onStage, onFool, onMistake, onEx
       </section>
 
       <main className="content with-tabs">
+        {kept && (
+          <button className="bring" onClick={() => onOpen(kept.id)}>
+            <span className="bring-mark" aria-hidden="true">↺</span>
+            <span className="grow">
+              <strong>{t('today.continue')}</strong>
+              <span className="small">{tx(kept.title)}</span>
+            </span>
+            <span className="arrow" aria-hidden="true">›</span>
+          </button>
+        )}
         {next && (
           <section className="today rise" aria-label={t('today.title')}>
             <div className="today-text">
@@ -109,6 +123,18 @@ export function TodayScreen({ progress, onOpen, onStage, onFool, onMistake, onEx
             <div className="today-envelope" aria-hidden="true"><Envelope state="sealed" size="s" animate={false} caption={false} /></div>
             <button className="btn primary" onClick={() => onOpen(next.id)}>{t(next === alive ? 'bugs.patch' : 'today.start')}</button>
           </section>
+        )}
+        {otherAlive.length > 0 && (
+          <div className="stack-s">
+            <span className="small muted">{t('today.alsoAlive')}</span>
+            <div className="looks">
+              {otherAlive.map((family) => {
+                const record = progress.skills[family.id];
+                const rule = record?.bugId ? ruleById(record.bugId) : undefined;
+                return <button key={family.id} type="button" className="look-chip" onClick={() => onOpen(family.id)}>{rule ? tx(rule.name) : t('bug.ownRule')} · {tx(family.title)}</button>;
+              })}
+            </div>
+          </div>
         )}
         {skills.length === 0 && stage.id !== 'secondary' && <button className="btn primary" onClick={() => onStage('secondary')}>{t('path.emptyGo')}</button>}
 
@@ -181,6 +207,11 @@ export function PathScreen({ progress, onOpen, onStage }: PathProps) {
           </div>
         )}
         {skills.length === 0 && <p className="note">{t('path.empty')}</p>}
+        {skills.length > 0 && (
+          <p className="path-legend tiny muted">
+            <span className="sticker mini new" aria-hidden="true"><Sticker status="new" /></span> {t('path.envelope')}
+          </p>
+        )}
 
         {/* One unit open at a time by default: the one you are in. The rest are a tap away. */}
         {stage.units.map((unit) => {
