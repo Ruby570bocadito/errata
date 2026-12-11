@@ -534,6 +534,12 @@ export function QuestionCard(props: {
             autoCorrect="off"
             autoComplete="off"
             spellCheck={false}
+            enterKeyHint="send"
+            // The phone's keyboard takes half the screen: once it is up, the button goes back into view.
+            onFocus={(event) => {
+              const button = event.currentTarget.closest('.card')?.querySelector('.btn.primary');
+              setTimeout(() => button?.scrollIntoView({ block: 'nearest' }), 350);
+            }}
           />
         </form>
       )}

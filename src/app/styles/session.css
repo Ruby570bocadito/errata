@@ -3,7 +3,7 @@
 .prompt { font-size: var(--t-36); font-weight: 900; text-align: center; letter-spacing: .5px; padding: 8px 0 12px; line-height: 1.1; overflow-wrap: anywhere; }
 .prompt.wordy { font-size: var(--t-28); }
 .answer-box { min-height: 60px; display: grid; place-items: center; padding: 8px 12px; background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r-m); font-size: var(--t-28); font-weight: 900; letter-spacing: 1px; }
-.answer-box.empty { color: #A69F93; font-weight: 700; font-size: var(--t-16); letter-spacing: 0; }
+.answer-box.empty { color: var(--muted); font-weight: 700; font-size: var(--t-16); letter-spacing: 0; }
 .text-answer { width: 100%; min-height: 60px; padding: 8px 12px; background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r-m); font: 900 var(--t-28)/1.2 var(--font); text-align: center; color: var(--ink); }
 .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
 .key { min-height: 50px; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-s); box-shadow: 0 3px 0 var(--ink); font-weight: 900; font-size: var(--t-22); cursor: pointer; touch-action: manipulation; }
@@ -25,7 +25,7 @@
 .proof .tick { color: var(--green-ink); font-weight: 900; }
 .proof .cross { color: var(--muted); }
 details.verify { font-size: var(--t-14); }
-details.verify summary { cursor: pointer; font-weight: 800; color: var(--muted); padding: 6px 0; }
+details.verify summary { cursor: pointer; font-weight: 800; color: var(--muted); padding: 12px 0; }
 details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-break: break-all; background: var(--cream); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-top: 6px; }
 
 .option { display: block; width: 100%; text-align: left; padding: 14px 16px; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-m); box-shadow: 0 4px 0 var(--ink); font-weight: 800; font-size: var(--t-16); line-height: 1.3; cursor: pointer; }
@@ -45,11 +45,11 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 .bug-row:first-child { border-top: 0; }
 .bug-mark { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 2px solid var(--ink); font-weight: 900; }
 .bug-mark.alive { background: var(--red); color: #fff; }
-.bug-mark.patched { background: var(--green); color: #fff; }
+.bug-mark.patched { background: var(--green); color: var(--ink); }
 
 /* ---------- a question that fits on a small phone ---------- */
 .q-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.q-skip { flex: none; min-height: 36px; padding: 4px 12px; background: none; border: 2px solid var(--line); border-radius: 99px; color: var(--muted); font-weight: 800; font-size: var(--t-12); cursor: pointer; }
+.q-skip { flex: none; min-height: 44px; padding: 4px 14px; background: none; border: 2px solid var(--muted); border-radius: 99px; color: var(--muted); font-weight: 800; font-size: var(--t-12); cursor: pointer; }
 .question { gap: 10px; }
 .question .prompt { padding: 4px 0 6px; }
 .question .error:empty { display: none; }
@@ -82,3 +82,21 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 details.proof-fold > summary { color: var(--ink); font-size: var(--t-14); }
 details.proof-fold[open] > summary { margin-bottom: 8px; }
 .no-guess { display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 800; font-size: var(--t-14); text-align: start; }
+
+/* Short screens (a small phone with the browser's bars showing): the question, the keypad and
+   the answer button have to fit without scrolling. Keys stay at 44 px, the least a thumb needs. */
+@media (max-height: 620px) {
+  .stage.side .erra { width: 60px; height: auto; }
+  .stage.side .bubble { min-height: 44px; padding: 8px 12px; font-size: var(--t-14); }
+  .content:has(> .question) { gap: 10px; padding-bottom: 12px; }
+  .question { gap: 6px; padding: 12px 14px; }
+  .question .prompt { font-size: var(--t-28); padding: 2px 0 4px; }
+  .question .answer-box { min-height: 48px; font-size: var(--t-22); }
+  .question .keypad { gap: 6px; margin-top: 6px; }
+  .question .key { min-height: 44px; }
+  /* With a seal on the table there is one row more: the envelope and Erra shrink a little. */
+  .stage.sealing { gap: 6px 12px; }
+  .stage.sealing .bubble { min-height: 44px; padding: 8px 12px; font-size: var(--t-14); }
+  .stage.sealing .erra { width: 64px; height: auto; }
+  .stage.sealing .env-wrap.env-s { --w: 104px; margin-bottom: 4px; }
+}

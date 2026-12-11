@@ -18,7 +18,7 @@
 .unit { display: flex; flex-direction: column; }
 .unit-title { margin: 14px 0 2px; padding: 0 4px 4px; font-size: var(--t-12); font-weight: 800; text-transform: uppercase; letter-spacing: .9px; color: var(--muted); border-bottom: 2px solid var(--red-soft); }
 /* A unit folds: its title is what you tap. */
-summary.unit-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin: 6px 0 0; cursor: pointer; list-style: none; }
+summary.unit-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 6px 0 0; cursor: pointer; list-style: none; }
 summary.unit-title::-webkit-details-marker { display: none; }
 summary.unit-title::after { content: "▾"; font-size: var(--t-14); }
 details.unit[open] > summary.unit-title::after { content: "▴"; }
@@ -53,12 +53,12 @@ details.unit[open] > summary.unit-title::after { content: "▴"; }
 .bring-mark { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--red-soft); border: 2px solid var(--ink); border-radius: 12px; font-size: var(--t-22); font-weight: 800; transform: rotate(-6deg); }
 .unit-title.plain { margin-top: 6px; border-bottom: 0; }
 .looks { display: flex; flex-wrap: wrap; gap: 8px; }
-.look-chip { min-height: 40px; padding: 4px 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; font-weight: 800; font-size: var(--t-14); cursor: pointer; }
+.look-chip { min-height: 44px; padding: 4px 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; font-weight: 800; font-size: var(--t-14); cursor: pointer; }
 .look-chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .boxes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 3px; padding: 10px 0; font-size: var(--t-22); font-weight: 800; white-space: pre-wrap; }
 .box { width: 52px; min-height: 48px; padding: 2px; text-align: center; font: 800 var(--t-22)/1.1 var(--font); color: var(--ink); background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r-s); }
-.box::placeholder { color: #C9C2B4; }
-.box.raised { width: 34px; min-height: 34px; font-size: var(--t-16); align-self: flex-start; }
+.box::placeholder { color: #757079; font-weight: 600; }
+.box.raised { width: 44px; min-height: 44px; font-size: var(--t-16); align-self: flex-start; }
 
 /* ---------- exam ---------- */
 .bring.exam-on { border-style: solid; background: var(--sun-soft); }
@@ -67,13 +67,13 @@ details.unit[open] > summary.unit-title::after { content: "▴"; }
 .date, .paste { width: 100%; padding: 10px 12px; font: 700 var(--t-16)/1.4 var(--font); color: var(--ink); background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r-s); }
 .date { min-height: 50px; }
 .paste { resize: vertical; min-height: 104px; }
-.paste::placeholder { color: #8E877A; font-weight: 400; }
+.paste::placeholder { color: var(--muted); font-weight: 400; }
 .exam-head { display: flex; flex-direction: column; gap: 8px; background: var(--sun); }
 .exam-head .eyebrow { color: var(--ink); opacity: .75; }
 .watch { display: flex; gap: 12px; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); }
 .watch:first-of-type { border-top: 0; padding-top: 0; }
 details.pick { display: flex; flex-direction: column; }
-details.pick > summary { cursor: pointer; padding: 2px 0; }
+details.pick > summary { cursor: pointer; padding: 13px 0; }
 details.pick[open] > summary { margin-bottom: 10px; }
 details.pick > .stack-s + .stack-s { margin-top: 10px; }
 .review details.verify summary { color: var(--ink); }

@@ -158,8 +158,13 @@ export function Erra({ shape = 'x', pose = 'idle', size = 200, hop = 0, look = n
     };
   }, [hop]);
 
+  // Whatever happens to Erra starts its breathing again (see erra.css).
+  const happening = `${pose}|${face ?? ''}|${shape}|${sweat}|${poked}|${hop}`;
+  const beat = useRef({ happening, count: 0 });
+  if (beat.current.happening !== happening) beat.current = { happening, count: beat.current.count + 1 };
+
   const className = [
-    'erra', `pose-${pose}`, `face-${shape === 'check' ? 'grin' : face ?? FACE_OF[pose]}`,
+    'erra', `pose-${pose}`, beat.current.count % 2 ? 'beat-b' : '', `face-${shape === 'check' ? 'grin' : face ?? FACE_OF[pose]}`,
     shape === 'check' ? 'is-check' : '', hopping ? (poked % 2 ? 'hopping again' : 'hopping') : '', spinning ? 'spinning' : '',
     sweat ? 'sweating' : '', lostArm ? 'lost-arm' : '',
   ].filter(Boolean).join(' ');

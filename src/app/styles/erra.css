@@ -1,17 +1,31 @@
 /* ---------- Erra ---------- */
 .erra { display: block; -webkit-tap-highlight-color: transparent; }
 .erra g { transform-box: view-box; }
-.erra .bob  { transform-origin: 120px 214px; animation: breathe 1.7s ease-in-out infinite; }
+.erra .bob  { transform-origin: 120px 214px; animation: breathe 1.7s ease-in-out 8; }
 .erra .tilt { transform-origin: 120px 214px; transition: transform var(--base) var(--ease); }
 .erra .jump { transform-origin: 120px 214px; }
-.erra .arm-l { transform-origin: 92px 110px; transition: transform 300ms cubic-bezier(.3, 1.6, .5, 1); animation: sway-l 1.7s ease-in-out infinite; }
-.erra .arm-r { transform-origin: 148px 108px; transition: transform 300ms cubic-bezier(.3, 1.6, .5, 1); animation: sway-r 1.7s ease-in-out infinite; }
+.erra .arm-l { transform-origin: 92px 110px; transition: transform 300ms cubic-bezier(.3, 1.6, .5, 1); animation: sway-l 1.7s ease-in-out 8; }
+.erra .arm-r { transform-origin: 148px 108px; transition: transform 300ms cubic-bezier(.3, 1.6, .5, 1); animation: sway-r 1.7s ease-in-out 8; }
 .erra .eyes { transition: transform var(--base) var(--ease); }
-.erra .dot  { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+.erra .dot  { transform-box: fill-box; transform-origin: center; animation: blink 4.2s 6; }
 .erra .arc  { opacity: 0; fill: none; stroke: var(--ink); stroke-width: 3.6; stroke-linecap: round; }
 .erra.is-check .dot { opacity: 0; }
 .erra.is-check .arc { opacity: 1; }
-.erra .shadow { transform-box: fill-box; transform-origin: center; animation: shadow 1.7s ease-in-out infinite; }
+.erra .shadow { transform-box: fill-box; transform-origin: center; animation: shadow 1.7s ease-in-out 8; }
+/* Erra breathes for a while and then keeps still: a figure that never stops moving wears down a
+   cheap phone's battery and pulls the eye away from the exercise. Anything that happens (a new
+   pose, a poke) starts it again; the same movement under a second name is how a running
+   animation is restarted without touching the page. */
+.erra.beat-b .bob { animation-name: breathe-b; }
+.erra.beat-b .arm-l { animation-name: sway-l-b; }
+.erra.beat-b .arm-r { animation-name: sway-r-b; }
+.erra.beat-b .dot { animation-name: blink-b; }
+.erra.beat-b .shadow { animation-name: shadow-b; }
+@keyframes breathe-b { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(.975, 1.035); } }
+@keyframes shadow-b  { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.94); } }
+@keyframes sway-l-b  { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(5deg); } }
+@keyframes sway-r-b  { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-5deg); } }
+@keyframes blink-b   { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(.975, 1.035); } }
 @keyframes shadow  { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.94); } }
 @keyframes sway-l  { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(5deg); } }
@@ -26,7 +40,7 @@
   72% { transform: translateY(0) scale(1.12, .86); }
   100% { transform: translateY(0) scale(1, 1); }
 }
-.erra.pose-wave  .arm-r { animation: wave 320ms ease-in-out infinite alternate; }
+.erra.pose-wave  .arm-r { animation: wave 320ms ease-in-out 12 alternate; }
 .erra.pose-smug  .tilt  { animation: wiggle 420ms ease-in-out 3; }
 .erra.pose-smug  .arm-l { animation: none; transform: rotate(-38deg); }
 .erra.pose-smug  .arm-r { animation: none; transform: rotate(38deg); }
@@ -47,7 +61,7 @@
 .erra.pose-surprise .arm-r { animation: none; transform: rotate(-34deg); }
 .erra.pose-point .eyes  { transform: translate(3px, 5px); }
 .erra.pose-point .arm-l { animation: none; transform: rotate(-58deg); }
-.erra.pose-point .arm-r { animation: point 900ms ease-in-out infinite alternate; }
+.erra.pose-point .arm-r { animation: point 900ms ease-in-out 10 alternate; }
 @keyframes startle { 0% { transform: translateY(0); } 35% { transform: translateY(-16px) scale(.97, 1.05); } 100% { transform: translateY(0); } }
 @keyframes point   { from { transform: rotate(52deg); } to { transform: rotate(62deg); } }
 
@@ -55,8 +69,8 @@
 .erra.pose-draw .stroke-a { stroke-dasharray: 1; animation: draw-stroke 420ms 120ms ease-in-out backwards; }
 .erra.pose-draw .stroke-b { stroke-dasharray: 1; animation: draw-stroke 420ms 480ms ease-in-out backwards; }
 .erra.pose-draw .legs  { animation: appear 220ms 880ms ease-out backwards; }
-.erra.pose-draw .arm-l { animation: appear 220ms 980ms ease-out backwards, sway-l 1.7s 1.2s ease-in-out infinite; }
-.erra.pose-draw .arm-r { animation: appear 220ms 980ms ease-out backwards, wave 320ms 1.2s ease-in-out infinite alternate; }
+.erra.pose-draw .arm-l { animation: appear 220ms 980ms ease-out backwards, sway-l 1.7s 1.2s ease-in-out 8; }
+.erra.pose-draw .arm-r { animation: appear 220ms 980ms ease-out backwards, wave 320ms 1.2s ease-in-out 12 alternate; }
 .erra.pose-draw .eyes  { animation: appear 160ms 1120ms ease-out backwards; }
 .erra.pose-draw .shadow { animation: appear 300ms 880ms ease-out backwards; }
 .erra.pose-draw .bob   { animation: none; }
@@ -116,9 +130,9 @@
 .erra.face-open .dot { transform: scale(1.3); animation: none; }
 
 .erra .sweat { opacity: 0; transform-box: fill-box; }
-.erra.sweating .sweat { opacity: 1; animation: sweat 1.8s ease-in infinite; }
+.erra.sweating .sweat { opacity: 1; animation: sweat 1.8s ease-in 8; }
 @keyframes sweat { 0% { transform: translateY(-4px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(22px); opacity: 0; } }
-.erra.sweating .jump { animation: tremble 2.2s ease-in-out infinite; }
+.erra.sweating .jump { animation: tremble 2.2s ease-in-out 6; }
 @keyframes tremble { 0%, 88%, 100% { transform: translateX(0); } 91% { transform: translateX(-2px); } 94% { transform: translateX(2px); } 97% { transform: translateX(-1px); } }
 /* An arm comes off and stays off. */
 .erra.lost-arm .arm-l { animation: none; transform: translate(-14px, 96px) rotate(-80deg); opacity: 0; transition: transform 420ms cubic-bezier(.5, 0, .8, .4), opacity 420ms; }
@@ -157,12 +171,12 @@
 .erra.pose-sleep .arm-r { transform: rotate(34deg); }
 .erra.pose-sleep .tilt { transform: rotate(5deg); }
 .erra.pose-sleep .zzz { opacity: 1; }
-.erra.pose-sleep .zzz text { animation: zzz 3s ease-in-out infinite; }
+.erra.pose-sleep .zzz text { animation: zzz 3s ease-in-out 20; }
 .erra.pose-sleep .zzz text:nth-child(2) { animation-delay: .5s; }
 .erra.pose-sleep .zzz text:nth-child(3) { animation-delay: 1s; }
 @keyframes zzz { 0%, 100% { opacity: .25; transform: translateY(3px); } 50% { opacity: 1; transform: translateY(-3px); } }
 /* Bugs that are still alive blink; the patched ones rest. */
-.bug-face.alive .bug-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+.bug-face.alive .bug-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s 6; }
 @media (prefers-reduced-motion: reduce) { .erra.pose-sleep .zzz text, .bug-face.alive .bug-eyes { animation: none !important; } }
 .calm .erra.pose-sleep .zzz text, .calm .bug-face.alive .bug-eyes { animation: none !important; }
 

@@ -5,13 +5,13 @@
 @media (prefers-reduced-motion: reduce) { .intro-wordmark { animation: none; } }
 .calm .intro-wordmark { animation: none; }
 
-.lang-chip { width: auto; min-height: 40px; padding: 4px 10px; font-size: var(--t-14); border-radius: 99px; background: var(--paper); }
+.lang-chip { width: auto; min-height: 44px; padding: 4px 10px; font-size: var(--t-14); border-radius: 99px; background: var(--paper); }
 .top .first-dots { margin-inline-start: 8px; }
 
 .how-picture { min-height: 150px; display: grid; place-items: center; }
 .how-notes { width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: var(--sun-soft); border: 2px dashed var(--ink); border-radius: var(--r-m); transform: rotate(-1.5deg); }
 .how-slip { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--t-22); font-weight: 800; }
-.how-slip i { font-style: normal; font-weight: 800; color: var(--red); }
+.how-slip i { font-style: normal; font-weight: 800; color: var(--red-ink); }
 .how-notes.fixed { background: var(--green-soft); transform: rotate(1.2deg); }
 .how-notes.fixed .how-slip i { color: var(--green-ink); }
 .how-notes.fixed .how-slip { animation-delay: 0ms !important; }

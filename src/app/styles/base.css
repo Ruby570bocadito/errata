@@ -18,6 +18,8 @@
   --line: #EADFCB;
   --red: #E8372C;
   --red-soft: #FFE2DF;
+  /* Red and green are for shapes. Small text on them, or in them, uses these darker inks (4.5:1 or more). */
+  --red-ink: #CF2A20;
   --green: #12B076;
   --green-ink: #0B7A51;
   --green-soft: #D9F7EA;
@@ -93,7 +95,7 @@ h1, h2, h3, p { margin: 0; }
 .btn { display: block; width: 100%; min-height: 54px; padding: 12px 16px; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-m); box-shadow: 0 5px 0 var(--ink); font-weight: 900; font-size: var(--t-18); cursor: pointer; transition: transform 80ms, box-shadow 80ms, background-color var(--base); }
 .btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 var(--ink); }
 .btn.primary { background: var(--ink); color: #fff; box-shadow: 0 5px 0 #000; }
-.btn.go { background: var(--green); color: #fff; border-color: var(--green-ink); box-shadow: 0 5px 0 var(--green-ink); }
+.btn.go { background: var(--green); color: var(--ink); border-color: var(--green-ink); box-shadow: 0 5px 0 var(--green-ink); }
 .btn:disabled { opacity: .45; cursor: default; }
 .link { background: none; border: 0; padding: 12px; color: var(--muted); font-weight: 800; font-size: var(--t-14); text-decoration: underline; cursor: pointer; align-self: center; }
 
@@ -117,7 +119,7 @@ h1, h2, h3, p { margin: 0; }
 .tabbar-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; padding: 6px 4px; background: none; border: 2px solid transparent; border-radius: var(--r-s); font-weight: 900; font-size: var(--t-12); color: var(--muted); cursor: pointer; }
 .tabbar-btn { position: relative; }
 .tabbar-btn.on { color: var(--ink); background: var(--cream-deep); border-color: var(--ink); }
-.tab-badge { position: absolute; top: 2px; inset-inline-start: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; background: var(--red); color: #fff; border-radius: 99px; font-size: 11px; font-weight: 800; line-height: 1; }
+.tab-badge { position: absolute; top: 2px; inset-inline-start: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; background: var(--red-ink); color: #fff; border-radius: 99px; font-size: 11px; font-weight: 800; line-height: 1; }
 .icon-btn svg { display: block; }
 /* ---------- first time and settings ---------- */
 .first-dots { width: 84px; margin: 0; }
@@ -129,10 +131,10 @@ h1, h2, h3, p { margin: 0; }
 .field.row { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
 .field-label { display: block; font-weight: 900; font-size: var(--t-16); }
 select { width: 100%; min-height: 50px; padding: 8px 12px; font: 800 var(--t-16) var(--font); color: var(--ink); background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r-s); }
-.switch { flex: none; width: 60px; height: 34px; padding: 3px; background: var(--cream-deep); border: 2px solid var(--ink); border-radius: 99px; cursor: pointer; }
-.switch i { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); transition: transform var(--base) var(--ease); }
+.switch { flex: none; width: 76px; height: 44px; padding: 4px; background: var(--cream-deep); border: 2px solid var(--ink); border-radius: 99px; cursor: pointer; }
+.switch i { display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); transition: transform var(--base) var(--ease); }
 .switch[aria-checked="true"] { background: var(--green); }
-.switch[aria-checked="true"] i { transform: translateX(26px); background: #fff; }
+.switch[aria-checked="true"] i { transform: translateX(32px); background: #fff; }
 [dir="rtl"] .switch[aria-checked="true"] i { transform: translateX(-26px); }
 .tab[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .grow { flex: 1; min-width: 0; }
@@ -147,7 +149,7 @@ select { width: 100%; min-height: 50px; padding: 8px 12px; font: 800 var(--t-16)
 .net-count { flex: none; min-width: 64px; padding: 6px 10px; text-align: center; font: 800 var(--t-36)/1.1 var(--mono); color: var(--green-ink); background: var(--green-soft); border: 2px solid var(--ink); border-radius: var(--r-m); }
 .net-count.bad { color: #B3261E; background: var(--red-soft); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.copy-btn { align-self: flex-start; margin-top: 6px; min-height: 36px; padding: 4px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; box-shadow: 0 2px 0 var(--ink); font-weight: 800; font-size: var(--t-12); cursor: pointer; }
+.copy-btn { align-self: flex-start; margin-top: 6px; min-height: 44px; padding: 4px 16px; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; box-shadow: 0 2px 0 var(--ink); font-weight: 800; font-size: var(--t-12); cursor: pointer; }
 .copy-btn:active { transform: translateY(2px); box-shadow: none; }
 
 /* ---------- movement of the app itself ----------
