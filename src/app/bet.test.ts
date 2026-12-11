@@ -46,6 +46,33 @@ describe('what is stored on the device', () => {
     expect(migrate(stored, 'en')).toEqual(stored);
     expect(migrate(null, 'es').onboarded).toBe(false);
     expect(migrate({ v: 99 }, 'es').settings.lang).toBe('es');
+  });
+
+  it('trusts nothing it reads: damaged entries become defaults or are left out', () => {
+    const damaged = {
+      v: 2,
+      onboarded: 'yes',
+      bet: 'won',
+      settings: { lang: 'xx', stage: 'university', calm: 'no', textSize: 9 },
+      skills: { 'frac-add': { status: 'alive', bugId: 7, day: 'tomorrow' }, 'neg-sq': 'patched', 'pow-basic': { status: 'exploded' }, 'int-mult': null },
+      exam: { date: '2026-12-15', skills: ['frac-add', 3, null], uncovered: 'none' },
+    };
+    const read = migrate(damaged, 'es');
+    expect(read.onboarded).toBe(false);
+    expect(read.bet).toBe(null);
+    expect(read.settings).toEqual({ lang: 'es', stage: 'secondary', calm: false, textSize: 1 });
+    expect(read.skills).toEqual({ 'frac-add': { status: 'alive', bugId: null, day: '1970-01-01' } });
+    expect(read.exam).toEqual({ date: '2026-12-15', skills: ['frac-add'], uncovered: [] });
+    for (const junk of [[], 'text', 12, { v: 2, skills: [], settings: 'x', exam: [] }]) expect(() => migrate(junk, 'en')).not.toThrow();
+  });
+
+  it('leaves out stops and bugs this version does not have', async () => {
+    const { knownOnly } = await import('./known');
+    const stored = migrate({ v: 2, onboarded: true, skills: { 'frac-add': { status: 'alive', bugId: 'not-a-bug', day: '2026-12-10' }, 'no-such-stop': { status: 'clean', bugId: null, day: '2026-12-10' } }, exam: { date: '2026-12-15', skills: ['no-such-stop'] } }, 'en');
+    const known = knownOnly(stored);
+    expect(Object.keys(known.skills)).toEqual(['frac-add']);
+    expect(known.skills['frac-add']).toMatchObject({ status: 'unsure', bugId: null });
+    expect(known.exam).toBe(null);
     expect(migrate('nonsense', 'en').skills).toEqual({});
     // What came before exams existed has none, and a broken one is dropped.
     expect(migrate({ v: 2, onboarded: true }, 'en').exam).toBe(null);

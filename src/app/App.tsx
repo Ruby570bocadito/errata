@@ -14,6 +14,7 @@ import { Mistake } from './Mistake';
 import { Onboarding } from './Onboarding';
 import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
+import { knownOnly } from './known';
 import { clearProgress, emptyProgress, loadProgress, saveProgress, type Progress, type Settings } from './storage';
 
 type Tab = 'today' | 'path' | 'bugs';
@@ -33,7 +34,7 @@ const TEXT_SCALE = { 1: 1, 2: 1.15, 3: 1.3 } as const;
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 export function App() {
-  const [progress, setProgress] = useState<Progress>(() => loadProgress(deviceLang()));
+  const [progress, setProgress] = useState<Progress>(() => knownOnly(loadProgress(deviceLang())));
   const [tab, setTab] = useState<Tab>('today');
   // On the morning of an exam the app opens on what will try to catch you.
   const [view, setView] = useState<View>(() => (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));

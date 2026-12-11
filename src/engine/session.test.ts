@@ -6,7 +6,7 @@ import { families } from '../packs/index';
 import { CLEAN_MIN, HUNT_MAX, HUNT_MIN, MAX_SEARCHES, SkillSession, makeSeal, verifySeal } from './session';
 import { synthesize } from './synth';
 import { sha256Hex } from './sha256';
-import type { Problem, Rule } from './types';
+import type { Family, Problem, Rule } from './types';
 
 const rule = (id: string): Rule => families.flatMap((f) => f.rules).find((r) => r.id === id)!;
 
@@ -265,3 +265,46 @@ describe('Fool Erra: a rule that is not in the library', () => {
     expect(HUNT_MAX).toBeGreaterThan(HUNT_MIN);
   });
 });
+
+describe('a skill that runs out of questions', () => {
+  // A rule that only shows on the first five exercises the skill ever makes. After those, no new
+  // question can expose it, however long the session looks.
+  const sum = (p: Problem): number => Number(p.data.a) + Number(p.data.b);
+  const scarce = (): Family => {
+    let made = 0;
+    return {
+      id: 'scarce', pack: 'math', title: 'Scarce', instruction: 'Add.', answerKind: 'number',
+      generate: (rng) => {
+        const a = 1 + Math.floor(rng() * 40);
+        const b = 1 + Math.floor(rng() * 40);
+        return { family: 'scarce', tpl: 'sum', prompt: `${a} + ${b}`, data: { a, b, early: made++ < 5 ? 1 : 0 } };
+      },
+      correct: (p) => ({ key: String(sum(p)), show: String(sum(p)) }),
+      solve: () => ['Add the two numbers.'],
+      rules: [{
+        id: 'scarce/one-more', name: 'One more', plain: 'You add one more.', code: 'a + b + 1', fix: 'Add only the two numbers.', prevalence: 1,
+        apply: (p) => (p.data.early ? { key: String(sum(p) + 1), show: String(sum(p) + 1) } : null),
+        working: (p) => `${p.data.a} + ${p.data.b} + 1`,
+      }],
+    };
+  };
+
+  it('finishes the visit instead of breaking when nothing new exposes the bug', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const family = scarce();
+      const session = new SkillSession(family, { seed });
+      const follow = (p: Problem): string => (family.rules[0].apply(p) ?? family.correct(p)).show;
+      expect(() => {
+        for (let step = 0; step < 40; step++) {
+          if (session.question) session.answer(follow(session.question.problem));
+          else if (session.phase === 'bug') session.startTeaching();
+          else if (session.phase === 'teach') session.guessRule(family.rules[0].id);
+          else if (session.phase === 'fix') session.startRetest();
+          else break;
+        }
+      }).not.toThrow();
+      expect(['patched', 'alive', 'clean', 'unsure']).toContain(session.phase);
+    }
+  });
+});
+

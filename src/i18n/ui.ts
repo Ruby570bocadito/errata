@@ -331,6 +331,11 @@ const en = {
   'erra.wait': 'No rush. I’m not going anywhere.',
   'end.noGuess': 'My prediction for next time: no idea.',
   'exam.elsewhere': 'I have these in another stage (change it in Path):',
+  'rescue.title': 'Something broke',
+  'rescue.text': 'This screen failed. It is a fault in Errata, not something you did.',
+  'rescue.retry': 'Try again',
+  'rescue.erase': 'Erase my progress and start over',
+  'rescue.note': 'Your progress is stored on this device only. Erasing it cannot be undone.',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -640,6 +645,11 @@ const es: Record<UiKey, string> = {
   'erra.wait': 'Sin prisa. No me voy a ningún sitio.',
   'end.noGuess': 'Mi predicción para la próxima: ni idea.',
   'exam.elsewhere': 'Esto lo tengo en otra etapa (cámbiala en Camino):',
+  'rescue.title': 'Algo se ha roto',
+  'rescue.text': 'Esta pantalla ha fallado. Es un fallo de Errata, no algo que hayas hecho tú.',
+  'rescue.retry': 'Probar otra vez',
+  'rescue.erase': 'Borrar mi progreso y empezar de cero',
+  'rescue.note': 'Tu progreso solo está en este dispositivo. Si lo borras, no se puede recuperar.',
 };
 
 const ui: Partial<Record<Lang, Record<UiKey, string>>> = { en, es };

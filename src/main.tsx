@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { Rescue } from './app/Rescue';
 import { watchNetwork } from './app/net';
 import { loadProgress } from './app/storage';
 import { deviceLang, loadLang } from './i18n/ui';
@@ -14,7 +15,9 @@ watchNetwork();
 const draw = () =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <Rescue>
+        <App />
+      </Rescue>
     </StrictMode>,
   );
 loadLang(loadProgress(deviceLang()).settings.lang).then(draw, draw);

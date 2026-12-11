@@ -46,21 +46,54 @@ export function emptyProgress(lang: Lang): Progress {
   return { v: 2, onboarded: false, bet: null, settings: { lang, stage: 'secondary', calm: false, textSize: 1 }, skills: {}, exam: null };
 }
 
-/** Reads what is stored, whatever version wrote it. Exported for the tests. */
+const STATUSES: SkillStatus[] = ['patched', 'alive', 'clean', 'unsure'];
+const BETS: BetOutcome[] = ['fell', 'right', 'other'];
+const STAGES: StageId[] = ['primary', 'secondary', 'upper'];
+const LANGS: Lang[] = ['en', 'es'];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []);
+
+/**
+ * Reads what is stored, whatever version wrote it. Exported for the tests.
+ * Nothing stored is trusted: every field is checked and anything of the wrong kind is replaced
+ * by its default or left out, so a damaged or hand-edited entry can never reach a screen.
+ */
 export function migrate(stored: unknown, lang: Lang): Progress {
   const fresh = emptyProgress(lang);
-  if (!stored || typeof stored !== 'object') return fresh;
-  const parsed = stored as { v?: number; onboarded?: boolean; bet?: BetOutcome | null; settings?: Partial<Settings>; skills?: Record<string, SkillRecord>; exam?: Exam | null };
-  const exam = parsed.exam && /^\d{4}-\d{2}-\d{2}$/.test(parsed.exam.date ?? '') && Array.isArray(parsed.exam.skills) ? parsed.exam : null;
-  if (parsed.v !== 1 && parsed.v !== 2) return fresh;
+  if (!isObject(stored) || (stored.v !== 1 && stored.v !== 2)) return fresh;
+  const current = stored.v === 2;
+
+  const given = isObject(stored.settings) ? stored.settings : {};
+  const settings: Settings = {
+    lang: LANGS.includes(given.lang as Lang) ? (given.lang as Lang) : fresh.settings.lang,
+    stage: STAGES.includes(given.stage as StageId) ? (given.stage as StageId) : fresh.settings.stage,
+    calm: given.calm === true,
+    textSize: given.textSize === 2 || given.textSize === 3 ? given.textSize : 1,
+  };
+
+  const skills: Record<string, SkillRecord> = {};
+  for (const [id, record] of Object.entries(isObject(stored.skills) ? stored.skills : {})) {
+    if (!isObject(record) || !STATUSES.includes(record.status as SkillStatus)) continue;
+    skills[id] = {
+      status: record.status as SkillStatus,
+      bugId: typeof record.bugId === 'string' ? record.bugId : null,
+      day: typeof record.day === 'string' && DAY.test(record.day) ? record.day : '1970-01-01',
+    };
+  }
+
+  const exam = isObject(stored.exam) && typeof stored.exam.date === 'string' && DAY.test(stored.exam.date) && strings(stored.exam.skills).length > 0
+    ? { date: stored.exam.date, skills: strings(stored.exam.skills), uncovered: strings(stored.exam.uncovered) }
+    : null;
+
   return {
     v: 2,
     // Version 1 had a different start: its users keep everything and meet the new one once.
-    onboarded: parsed.v === 2 ? parsed.onboarded ?? false : false,
-    bet: parsed.v === 2 ? parsed.bet ?? null : null,
-    settings: { ...fresh.settings, ...parsed.settings },
-    skills: parsed.skills ?? {},
-    exam: exam ? { date: exam.date, skills: exam.skills, uncovered: Array.isArray(exam.uncovered) ? exam.uncovered : [] } : null,
+    onboarded: current && stored.onboarded === true,
+    bet: current && BETS.includes(stored.bet as BetOutcome) ? (stored.bet as BetOutcome) : null,
+    settings,
+    skills,
+    exam,
   };
 }
 

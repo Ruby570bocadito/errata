@@ -223,6 +223,17 @@ export class SkillSession {
     return !!out && out.key !== this.family.correct(p).key;
   };
 
+  /**
+   * Questions on which the bug writes something wrong. New ones when there are any; if the skill
+   * has none left to offer (a rule that only shows on a rare exercise, in "Fool Erra" above all),
+   * the ones already answered where it showed. Empty only if the bug never showed at all.
+   */
+  private showing(count: number): Problem[] {
+    const found = this.fresh(count, this.exposesBug);
+    if (found.length > 0) return found;
+    return this.turns.map((turn) => turn.problem).filter(this.exposesBug).reverse().slice(0, count);
+  }
+
   private nextQuestion(): void {
     if (this.phase === 'hunt') {
       const candidates = this.fresh(12);
@@ -231,15 +242,25 @@ export class SkillSession {
       this.ask(problem, prediction.answer, prediction.kind);
     } else if (this.phase === 'call') {
       const problem = this.callProblem();
-      if (this.customRule && this.customRule.id === this.bugId) {
+      if (!problem) {
+        // Nothing on which a prediction could be checked: say so instead of sealing a guess.
+        this.bugId = null;
+        this.customRule = null;
+        this.phase = 'unsure';
+        this.question = null;
+      } else if (this.customRule && this.customRule.id === this.bugId) {
         this.ask(problem, this.customRule.apply(problem)!, 'bug');
       } else {
         const prediction = this.diagnoser.predict(problem);
         this.ask(problem, prediction.answer, prediction.kind);
       }
     } else if (this.phase === 'retest') {
-      const problem = this.fresh(1, this.exposesBug)[0];
-      this.ask(problem, this.bug!.apply(problem)!, 'bug-rule');
+      const problem = this.showing(1)[0];
+      if (problem) this.ask(problem, this.bug!.apply(problem)!, 'bug-rule');
+      else {
+        this.phase = 'alive';
+        this.question = null;
+      }
     } else {
       this.question = null;
     }
@@ -250,8 +271,8 @@ export class SkillSession {
    * running it is one where the two would write different things: then the seal itself tells
    * them apart, and a student who follows the other bug is not given this one's name.
    */
-  private callProblem(): Problem {
-    const candidates = this.fresh(8, this.exposesBug);
+  private callProblem(): Problem | undefined {
+    const candidates = this.showing(8);
     const bug = this.bug;
     if (!bug || (this.customRule && this.customRule.id === this.bugId)) return candidates[0];
     const belief = this.diagnoser.posterior();
@@ -375,8 +396,10 @@ export class SkillSession {
   /** From the "your bug" screen to teaching Erra. */
   startTeaching(): void {
     if (this.phase !== 'bug') return;
-    this.teachProblem = this.fresh(1, this.exposesBug)[0];
-    this.asked.add(this.teachProblem.prompt);
+    const shown = this.showing(1)[0];
+    if (!shown) return;
+    this.teachProblem = shown;
+    this.asked.add(shown.prompt);
     const options = [...this.family.rules, ...(this.customRule ? [this.customRule] : [])];
     for (let i = options.length - 1; i > 0; i--) {
       const j = Math.floor(this.rng() * (i + 1));
