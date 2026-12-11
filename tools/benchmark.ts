@@ -62,6 +62,10 @@ interface Tally {
   sealedBugConfidence: number; // sum of the engine's stated probability on those seals
   learnerBugBets: number; // times the learning baseline bet on a wrong answer
   learnerBugBetsRight: number; // ...and the student wrote exactly that
+  strict: number; // wrong answers the counter that keeps quiet bet on exactly
+  strictBugBets: number; // times it bet on a wrong answer
+  strictBugBetsRight: number; // ...and the student wrote exactly that
+  strictQuiet: number; // answers on which it kept quiet
   answers: number; // all answers after AFTER observations
   nextRight: number; // sealed prediction (right or wrong answer) matched
   unsure: number; // times it refused to commit
@@ -74,7 +78,7 @@ interface Tally {
 }
 const emptyTally = (): Tally => ({
   wrong: 0, exact: 0, baseline: 0, learner: 0, sealedBug: 0, sealedBugRight: 0, sealedBugConfidence: 0,
-  learnerBugBets: 0, learnerBugBetsRight: 0, answers: 0, nextRight: 0, unsure: 0,
+  learnerBugBets: 0, learnerBugBetsRight: 0, strict: 0, strictBugBets: 0, strictBugBetsRight: 0, strictQuiet: 0, answers: 0, nextRight: 0, unsure: 0,
   binCount: Array(BINS).fill(0), binConfidence: Array(BINS).fill(0), binHits: Array(BINS).fill(0), brier: 0,
 });
 function addTally(into: Tally, from: Tally): void {
@@ -123,6 +127,22 @@ function learnerBet(family: Family, rules: Rule[], history: Array<{ problem: Pro
     .filter((s) => s.points === best)
     .sort((a, b) => (a.here !== right ? 0 : 1) - (b.here !== right ? 0 : 1) || b.rule.prevalence - a.rule.prevalence || a.index - b.index)[0];
   return top.here;
+}
+
+/**
+ * The same counter, made to keep quiet like the engine (a reviewer's fair comparison for "knowing
+ * when it does not know"): it bets only on a candidate that reproduces every earlier answer
+ * exactly, with the same ties, and abstains otherwise.
+ */
+function strictBet(family: Family, rules: Rule[], history: Array<{ problem: Problem; answer: string }>, problem: Problem): string | null {
+  if (history.length === 0) return null;
+  const right = family.correct(problem).key;
+  if (history.every((h) => h.answer === family.correct(h.problem).key)) return right;
+  const all = rules
+    .map((rule, index) => ({ rule, index, here: answerOf(family, rule, problem) }))
+    .filter((s) => history.every((h) => answerOf(family, s.rule, h.problem) === h.answer));
+  if (!all.length) return null;
+  return all.sort((a, b) => (a.here !== right ? 0 : 1) - (b.here !== right ? 0 : 1) || b.rule.prevalence - a.rule.prevalence || a.index - b.index)[0].here;
 }
 
 interface Students {
@@ -176,6 +196,7 @@ function simulateStudent(family: Family, firstBug: Rule | null, noise: number, r
 
     const prediction = diagnoser.predict(problem);
     const bet = learnerBet(family, library, history, problem);
+    const strict = strictBet(family, library, history, problem);
     if (k >= AFTER) {
       tally.answers++;
       if (prediction.kind === 'unsure') tally.unsure++;
@@ -189,11 +210,17 @@ function simulateStudent(family: Family, firstBug: Rule | null, noise: number, r
         tally.learnerBugBets++;
         if (bet === answer) tally.learnerBugBetsRight++;
       }
+      if (strict === null) tally.strictQuiet++;
+      else if (strict !== right) {
+        tally.strictBugBets++;
+        if (strict === answer) tally.strictBugBetsRight++;
+      }
       if (answer !== right) {
         tally.wrong++;
         if (prediction.kind === 'bug' && prediction.answer.key === answer) tally.exact++;
         if (mostCommonBugAnswer(family, problem) === answer) tally.baseline++;
         if (bet === answer) tally.learner++;
+        if (strict === answer) tally.strict++;
       }
       // Calibration: the probability the engine gives its most likely answer, sealed or not.
       const hit = prediction.answer.key === answer ? 1 : 0;
@@ -242,7 +269,12 @@ function run(noise: number, leaveOut: boolean, seed: number, kind: Students = MA
     meanUnknownBelief: Math.round((1000 * unknownBelief) / students) / 1000,
     studentsWhoKnowIt: leaveOut
       ? null
-      : { answers: knowers.answers, bugSealedPct: pct(knowers.sealedBug, knowers.answers), learnerBugBetPct: pct(knowers.learnerBugBets, knowers.answers) },
+      : {
+          answers: knowers.answers,
+          bugSealedPct: pct(knowers.sealedBug, knowers.answers),
+          learnerBugBetPct: pct(knowers.learnerBugBets, knowers.answers),
+          strictBugBetPct: pct(knowers.strictBugBets, knowers.answers),
+        },
   };
 }
 
@@ -256,6 +288,10 @@ function summarise(t: Tally) {
     sealedBugPrecisionPct: pct(t.sealedBugRight, t.sealedBug),
     learnerBugBets: t.learnerBugBets,
     learnerBugPrecisionPct: pct(t.learnerBugBetsRight, t.learnerBugBets),
+    strictPct: pct(t.strict, t.wrong),
+    strictBugBets: t.strictBugBets,
+    strictBugPrecisionPct: pct(t.strictBugBetsRight, t.strictBugBets),
+    strictQuietPct: pct(t.strictQuiet, t.answers),
     anyNextAnswerPct: pct(t.nextRight, t.answers),
     unsurePct: pct(t.unsure, t.answers),
   };
@@ -295,6 +331,7 @@ const results = {
     noiseMeaning: 'noise n: n/2 near-miss slips, n/2 answers from a different bug, n right answers despite the bug',
     mismatchedMeaning: 'bugs drawn uniformly; noise n: n slips that always go the same way for that student (one more, one less, or the last letter dropped), n right answers; a third of the students switch to another bug after their fourth answer',
     learnerMeaning: 'one point per earlier answer reproduced exactly, for "knows it" and each rule; bets the answer of the best; ties: knows it, a rule wrong here, prevalence, library order; no points: the most common bug',
+    strictMeaning: 'the same counter, betting only on a candidate that reproduces every earlier answer exactly, and keeping quiet otherwise',
     randomQuestionsMeaning: 'the matched students at 10% noise, each question taken as it comes instead of the one the engine picks',
   },
   libraryBugs: [0.05, 0.1, 0.2].map((noise) => run(noise, false, SEED)),
@@ -320,6 +357,11 @@ console.log('\nAgainst the baseline that learns (the rule that explains most of 
 console.log('students        noise | exact: engine / learner / most common | precision on a wrong answer: engine / learner | bets a bug on students who know it: engine / learner');
 for (const r of [...results.libraryBugs, ...results.mismatchedStudents, ...results.randomQuestions]) {
   console.log(`${r.students.padEnd(16)} ${String(r.noise * 100).padStart(4)}% | ${r.all.exactWrongAnswerPct}% / ${r.all.learnerPct}% / ${r.all.baselinePct}% | ${r.all.sealedBugPrecisionPct}% / ${r.all.learnerBugPrecisionPct}% | ${r.studentsWhoKnowIt?.bugSealedPct}% / ${r.studentsWhoKnowIt?.learnerBugBetPct}%`);
+}
+console.log('\nAgainst a counter that keeps quiet unless one candidate explains every earlier answer');
+console.log('students          noise | exact: engine / quiet counter | precision on a wrong answer: engine / quiet counter | quiet: engine / quiet counter | bets a bug on students who know it: engine / quiet counter');
+for (const r of [...results.libraryBugs, ...results.mismatchedStudents, ...results.leftOutBugs]) {
+  console.log(`${(r.leaveOut ? 'bug left out' : r.students).padEnd(16)} ${String(r.noise * 100).padStart(4)}% | ${r.all.exactWrongAnswerPct}% / ${r.all.strictPct}% | ${r.all.sealedBugPrecisionPct}% / ${r.all.strictBugPrecisionPct}% | ${r.all.unsurePct}% / ${r.all.strictQuietPct}% | ${r.studentsWhoKnowIt?.bugSealedPct ?? '-'}% / ${r.studentsWhoKnowIt?.strictBugBetPct ?? '-'}%`);
 }
 console.log('\nCalibration (every answer after 3: stated probability of the most likely answer vs how often it came)');
 for (const r of [...results.libraryBugs, ...results.mismatchedStudents]) {
