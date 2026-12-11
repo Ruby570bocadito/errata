@@ -62,45 +62,43 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 .stage.sealing .env-wrap { align-self: flex-end; margin-bottom: 8px; }
 .stage.sealing .env-hash { position: absolute; z-index: 6; top: 100%; left: 16px; right: 16px; width: auto; }
 
-@media (max-height: 700px) {
-  .top { min-height: 52px; padding: 10px 16px 4px; }
-  .question { padding: 12px 14px; }
-  .question .prompt { font-size: var(--t-28); }
-  .question .answer-box { min-height: 50px; font-size: var(--t-22); }
-  .question .key { min-height: 44px; }
-  .question .keypad { gap: 6px; }
-  .question .btn { min-height: 50px; }
-  .stage.sealing .bubble, .stage.side .bubble { min-height: 48px; padding: 8px 14px; font-size: var(--t-14); }
-  .stage.sealing .env-wrap.env-m { --w: 148px; }
-  .stage.sealing { gap: 4px 12px; padding-top: 0; }
-  .stage.sealing .env-wrap { margin-bottom: 2px; }
-  .stage.sealing + .content, .stage.side + .content { padding-top: 6px; }
-}
-.bug-head { display: flex; align-items: center; gap: 10px; }
-/* The last card lets the tick have its moment first. */
-.card.late { animation-delay: 750ms; }
-details.proof-fold > summary { color: var(--ink); font-size: var(--t-14); }
-details.proof-fold[open] > summary { margin-bottom: 8px; }
-.no-guess { display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 800; font-size: var(--t-14); text-align: start; }
+/* ---------- a question always fits the screen ----------
+   Found on a real phone: the first screen, the bet, did not fit, and the keypad was cut. A phone
+   browser leaves between 560 and 780 px of height, and no fixed size suits all of them. So the
+   parts of a question screen take their size from the height there is: the keys never go under
+   44 px, the least a thumb needs, and everything else gives way first. */
+:root { --vh: 1vh; }
+@supports (height: 1dvh) { :root { --vh: 1dvh; } }
 
-/* Short screens (a small phone with the browser's bars showing): the question, the keypad and
-   the answer button have to fit without scrolling. Keys stay at 44 px, the least a thumb needs. */
-@media (max-height: 620px) {
-  .stage.side .erra { width: 60px; height: auto; }
-  .stage.side .bubble { min-height: 44px; padding: 8px 12px; font-size: var(--t-14); }
-  .content:has(> .question) { gap: 10px; padding-bottom: 12px; }
-  .question { gap: 6px; padding: 12px 14px; }
-  .question .prompt { font-size: var(--t-28); padding: 2px 0 4px; }
-  .question .answer-box { min-height: 48px; font-size: var(--t-22); }
-  .question .keypad { gap: 6px; margin-top: 6px; }
-  .question .key { min-height: 44px; }
-  /* With a seal on the table there is one row more: the envelope and Erra shrink a little. */
-  .stage.sealing { gap: 6px 12px; }
-  .stage.sealing .bubble { min-height: 44px; padding: 8px 12px; font-size: var(--t-14); }
-  .stage.sealing .erra { width: 64px; height: auto; }
-  .stage.sealing .env-wrap.env-s { --w: 104px; margin-bottom: 4px; }
-}
+.top { min-height: clamp(48px, calc(7.6 * var(--vh)), 60px); padding-block: clamp(6px, calc(1.6 * var(--vh)), 16px) clamp(2px, calc(.8 * var(--vh)), 8px); }
+.stage.side, .stage.sealing { padding-top: 0; }
+.stage.side .erra, .stage.sealing .erra { width: clamp(52px, calc(10 * var(--vh)), 96px); height: auto; }
+.stage.side .bubble, .stage.sealing .bubble { min-height: 44px; padding: clamp(6px, calc(1.3 * var(--vh)), 12px) 14px; font-size: calc(clamp(14px, calc(2.1 * var(--vh)), 16px) * var(--scale)); }
+.stage.sealing { gap: clamp(4px, calc(.8 * var(--vh)), 10px) 12px; }
+.stage.sealing .env-wrap, .stage.sealing .env-wrap.env-m, .stage.sealing .env-wrap.env-s { --w: clamp(84px, calc(15.5 * var(--vh)), 180px); margin-bottom: 2px; }
+.stage.sealing + .content, .stage.side + .content { padding-top: clamp(4px, calc(1.1 * var(--vh)), 12px); }
+.content:has(> .question) { gap: 10px; padding-bottom: 12px; }
+.question { gap: clamp(6px, calc(1.1 * var(--vh)), 10px); padding: clamp(10px, calc(1.9 * var(--vh)), 16px) 14px; }
+.question .prompt { font-size: calc(clamp(24px, calc(4.6 * var(--vh)), 36px) * var(--scale)); padding: 2px 0 4px; }
+.question .answer-box { min-height: clamp(46px, calc(7 * var(--vh)), 60px); font-size: calc(clamp(20px, calc(3.4 * var(--vh)), 28px) * var(--scale)); }
+.question .keypad { gap: clamp(6px, calc(1 * var(--vh)), 8px); margin-top: clamp(4px, calc(1 * var(--vh)), 10px); }
+.question .key { min-height: clamp(44px, calc(6.4 * var(--vh)), 54px); }
+.question .btn { min-height: clamp(50px, calc(7.4 * var(--vh)), 56px); }
+
+/* Screens that are for reading (the opened envelope, your bug, the fix) can be longer than the
+   screen. Their main button stays in reach at the bottom while the rest scrolls behind it. */
+main .card > .btn.primary:last-child, main .card > .btn.go:last-child { position: sticky; bottom: 12px; z-index: 4; }
 
 /* Leaving in the middle of a visit: a sheet that says what leaving means. */
 .sheet-back { position: fixed; inset: 0; z-index: 20; display: grid; align-items: end; justify-items: center; padding: 16px; background: rgba(30, 27, 34, .45); }
 .sheet { width: 100%; max-width: 428px; }
+
+/* The shortest screens (an old 360 × 640 phone with the browser's bars showing). */
+@media (max-height: 610px) {
+  .stage.side .bubble, .stage.sealing .bubble { padding: 6px 12px; font-size: calc(13px * var(--scale)); line-height: 1.25; }
+  .stage.sealing .env-wrap, .stage.sealing .env-wrap.env-m, .stage.sealing .env-wrap.env-s { --w: 76px; margin-bottom: 0; }
+  .stage.side .erra, .stage.sealing .erra { width: 48px; }
+  .question { padding: 8px 12px; gap: 5px; }
+  .question .prompt { font-size: calc(22px * var(--scale)); padding: 0 0 2px; }
+  .question .btn { min-height: 48px; }
+}

@@ -5,7 +5,7 @@
 @media (prefers-reduced-motion: reduce) { .intro-wordmark { animation: none; } }
 .calm .intro-wordmark { animation: none; }
 
-.lang-chip { width: auto; min-height: 44px; padding: 4px 10px; font-size: var(--t-14); border-radius: 99px; background: var(--paper); }
+.lang-chip { width: auto; min-height: 44px; padding: 4px 10px; font-size: var(--t-16); border-radius: 99px; background: var(--paper); }
 .top .first-dots { margin-inline-start: 8px; }
 
 .how-picture { min-height: 150px; display: grid; place-items: center; }
