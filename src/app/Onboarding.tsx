@@ -4,6 +4,7 @@ import type { Lang } from '../i18n/tr';
 import { LANGS, t, type UiKey } from '../i18n/ui';
 import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
 import { betFamily, betOutcome, betQuestion, betTurn } from './bet';
+import { randomSalt } from './salt';
 import { Envelope } from './Envelope';
 import { Erra, Mark, type ErraPose } from './Erra';
 import { Ltr, QuestionCard, Reveal, glanceAt, useNumberKeys } from './Session';
@@ -15,13 +16,6 @@ import type { BetOutcome, Settings } from './storage';
 //   better than any description of it.
 
 type Step = 'draw' | 'bet' | 'how' | 'stage';
-
-const randomSalt = (): string => {
-  const bytes = new Uint8Array(4);
-  if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(bytes);
-  else bytes.forEach((_, i) => (bytes[i] = Math.floor(Math.random() * 256)));
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-};
 
 const OUTCOME: Record<BetOutcome, { pose: ErraPose; line: UiKey }> = {
   fell: { pose: 'smug', line: 'intro.fell' },

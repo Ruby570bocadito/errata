@@ -155,10 +155,13 @@ Errata has no server, no accounts and no analytics. That is enforced and shown, 
   is in the repository.
 - **A counter in Settings** shows the requests made to other servers since the app was opened, as
   counted by the browser's own Resource Timing list. It reads 0.
-- **The seal can be checked outside the app.** The fingerprint (SHA-256) of each prediction can be
-  copied before answering. Afterwards the app shows the exact sealed text and a one-line command
-  (`printf '%s' '…' | sha256sum`) that gives the same fingerprint on any computer. A test runs
-  that command in a real shell.
+- **The seal can be checked outside the app.** What is sealed is `secret|question|predicted answer`,
+  where the secret is 128 random bits from the browser's cryptographic source, so the envelope
+  cannot be opened early by trying every possible answer. Its fingerprint (SHA-256) can be copied
+  before answering. Afterwards the app shows the exact sealed text and a one-line command for
+  Windows (PowerShell), Mac (`shasum`) or Linux (`sha256sum`) that gives the same fingerprint.
+  Tests run the commands in a real shell and in PowerShell. The green "fingerprint matches" line
+  inside the app is the app checking itself: the proof is the fingerprint you copied beforehand.
 - **It works with no connection** once opened: a small service worker keeps the app's own files.
   Progress stays on the device; what is typed is never stored.
 - **Threat model in one line:** the only thing Errata reads from outside is what the student

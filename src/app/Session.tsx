@@ -6,7 +6,8 @@ import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } fr
 import type { Family, Problem, Rule } from '../engine/types';
 import { contentLang, tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
-import { CopyButton, sealCommand } from './Copy';
+import { CopyButton, sealCommand, systemHere, SYSTEMS, type System } from './Copy';
+import { randomSalt } from './salt';
 import { Envelope } from './Envelope';
 import { BugFace, Confetti, Erra, bugColor, type ErraFace, type ErraPose } from './Erra';
 import { usePoke } from './usePoke';
@@ -17,13 +18,6 @@ const decimals = (text: string): string => (contentLang() === 'es' ? text.replac
 
 /** Typographic minus and the language's decimal mark, for anything shown to people. */
 export const pretty = (text: string): string => decimals(text.replace(/-(?=\d)/g, '−'));
-
-const randomSalt = (): string => {
-  const bytes = new Uint8Array(4);
-  if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(bytes);
-  else bytes.forEach((_, i) => (bytes[i] = Math.floor(Math.random() * 256)));
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-};
 
 const TERMINAL: Partial<Record<Phase, SkillStatus>> = { patched: 'patched', alive: 'alive', clean: 'clean', unsure: 'unsure' };
 const count = (n: number): string => n.toLocaleString('en-US');
@@ -445,7 +439,8 @@ function SealedAnswer({ turn }: { turn: Question }) {
 
 function VerifySeal({ turn }: { turn: Turn }) {
   const valid = verifySeal(turn.seal, turn.problem, turn.sealed);
-  const command = sealCommand(turn.seal.text);
+  const [system, setSystem] = useState<System>(systemHere);
+  const command = sealCommand(turn.seal.text, system);
   return (
     <details className="verify">
       <summary>{t('seal.why')}</summary>
@@ -455,6 +450,13 @@ function VerifySeal({ turn }: { turn: Turn }) {
       <p>{t('seal.outside')}</p>
       <code dir="ltr">{turn.seal.text}</code>
       <p>{t('seal.command')}</p>
+      <div className="looks" role="group" aria-label={t('seal.system')}>
+        {SYSTEMS.map((name) => (
+          <button key={name} type="button" className="look-chip" aria-pressed={name === system} onClick={() => setSystem(name)}>
+            {t(`seal.on.${name}`)}
+          </button>
+        ))}
+      </div>
       <code dir="ltr">{command}</code>
       <CopyButton text={command} />
     </details>

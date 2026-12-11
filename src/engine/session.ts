@@ -85,7 +85,11 @@ export interface ProofLine {
 
 export interface SessionOptions {
   seed?: number;
-  /** Source of salts for the seals. Defaults to the session's own random stream. */
+  /**
+   * Source of the secret in each seal. The app passes 128 bits from the browser's cryptographic
+   * source (`src/app/salt.ts`). The default below is the session's own seeded stream: predictable
+   * on purpose, so that tests and benchmarks repeat, and never used on a student's screen.
+   */
   salt?: () => string;
   /**
    * "Fool Erra": the player invents a wrong rule on purpose. Erra decides after HUNT_MIN answers
