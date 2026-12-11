@@ -2,6 +2,8 @@
 
 **An app that knows your wrong answer before you write it.**
 
+**Try it: https://errata-two.vercel.app** (best on a phone; add `#demo` for a clean start)
+
 Students rarely fail at random. They repeat one hidden rule, such as adding the tops and the
 bottoms of two fractions, and nobody tells them which. A red cross on a test says *that* you
 were wrong, never *how*.
@@ -16,8 +18,8 @@ run time: everything happens on the phone.
 
 ## Check it yourself in two minutes
 
-You do not have to trust this page. Run `npm install` and `npm run dev`, open
-http://localhost:5173 at phone width, and:
+You do not have to trust this page. Open https://errata-two.vercel.app on a phone (or run
+`npm install` and `npm run dev` and open http://localhost:5173 at phone width), and:
 
 1. **Take the opening bet.** Erra seals what it thinks you will answer to one question, before it
    knows anything about you.
