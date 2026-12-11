@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { execSync } from 'node:child_process';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 // `npm run build` makes the site in dist/.
@@ -95,8 +96,24 @@ function securityHeaders(): Record<string, string> {
   return Object.fromEntries((all?.headers ?? []).filter((h) => h.key !== 'Strict-Transport-Security').map((h) => [h.key, h.value]));
 }
 
+/**
+ * Which version this is, shown in Settings, so that before filming or a class it is easy to see
+ * that a phone has the newest one: the build's date and time, and the commit when git is at hand.
+ */
+function buildVersion(): string {
+  let commit = '';
+  try {
+    commit = execSync('git rev-parse --short HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    // Built without git (Vercel's builder gets the files, not the history).
+  }
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  return commit ? `${stamp} UTC · ${commit}` : `${stamp} UTC`;
+}
+
 export default defineConfig(({ mode }) => ({
   base: './',
+  define: { __ERRATA_VERSION__: JSON.stringify(buildVersion()) },
   plugins: [react(), ...(mode === 'single' ? [viteSingleFile()] : [serviceWorker()])],
   build: { outDir: mode === 'single' ? 'dist-single' : 'dist', target: 'es2020' },
   preview: { headers: securityHeaders() },

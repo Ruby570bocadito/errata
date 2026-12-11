@@ -411,5 +411,6 @@
   "today.alsoAlive": "También siguen vivos:",
   "path.envelope": "Un sobre es una parada que aún no has hecho: allí Erra sella tu respuesta equivocada antes de que la escribas.",
   "intro.how3.cap": "Las mismas sumas, ya bien",
-  "fool.clean": "Todas esas respuestas están bien, así que no había ninguna regla equivocada que pillar. Invéntate una e intenta engañarme."
+  "fool.clean": "Todas esas respuestas están bien, así que no había ninguna regla equivocada que pillar. Invéntate una e intenta engañarme.",
+  "settings.version": "Versión {0}"
 }

@@ -91,6 +91,7 @@ export function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIn
           {t(armed ? 'settings.eraseSure' : 'settings.erase')}
         </button>
         <p className="small center" role="status">{erased ? t('settings.erased') : ''}</p>
+        <p className="tiny muted center" dir="ltr">{t('settings.version', typeof __ERRATA_VERSION__ === 'string' ? __ERRATA_VERSION__ : '?')}</p>
       </main>
     </>
   );

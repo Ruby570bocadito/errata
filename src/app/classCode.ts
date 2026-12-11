@@ -250,6 +250,31 @@ export interface CheckLink {
  * check's number in two hexadecimal digits, as one more dot-separated piece. The app published
  * before the number existed skips any piece it does not know, so it still opens these links.
  */
+/** The week a day falls in, as "2026-W50" (ISO weeks: Monday to Sunday), in the device's own calendar. */
+export function weekOf(day: Date): string {
+  const date = new Date(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()));
+  const weekday = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - weekday);
+  const start = Date.UTC(date.getUTCFullYear(), 0, 1);
+  return `${date.getUTCFullYear()}-W${Math.ceil(((date.getTime() - start) / 86_400_000 + 1) / 7)}`;
+}
+
+/**
+ * The number of a check, from its stops and its week, 1 to 255. A teacher who opens the screen
+ * again and picks the same stops in the same week gets the same check, so the codes of the class
+ * are counted (three reviewers fell into that: with a random number the class's codes showed as
+ * "from another check"). Next week's check on the same stops is another one, as it should be.
+ */
+export function checkNumberFor(skills: string[], day: Date = new Date()): number {
+  const key = `${[...skills].sort().join('.')}|${weekOf(day)}`;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return 1 + (hash % 255);
+}
+
 export function checkLinkText(skills: string[], check: number): string {
   return [...skills, `c${(check & 0xff).toString(16).padStart(2, '0')}`].join('.');
 }

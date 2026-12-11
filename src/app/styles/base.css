@@ -226,3 +226,6 @@ main:focus, main:focus-visible, .card[tabindex="-1"]:focus, .card[tabindex="-1"]
 /* The line read out to screen readers lives outside the page's flow: left where it falls, it made
    every screen one pixel taller than the phone, and so scrollable. */
 #say { position: fixed; top: 0; left: 0; }
+
+/* Shown only while the app's files arrive on a slow network; the app replaces it. */
+.boot { margin: 40vh 0 0; text-align: center; font: 800 var(--t-18, 18px) var(--font, sans-serif); color: var(--muted, #6b6570); }

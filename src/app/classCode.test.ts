@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../engine/rng';
 import { families } from '../packs/index';
-import { CODE_TABLE_V1, checkLinkText, decodeClassCode, encodeClassCode, findClassCodes, oneCheck, readCheckLink, readTeacherLink, type StopResult } from './classCode';
+import { CODE_TABLE_V1, checkLinkText, checkNumberFor, decodeClassCode, encodeClassCode, findClassCodes, oneCheck, readCheckLink, readTeacherLink, weekOf, type StopResult } from './classCode';
 
 const rng = makeRng(42);
 const pick = <T,>(list: readonly T[]): T => list[Math.floor(rng() * list.length)];
@@ -170,6 +170,26 @@ describe('the link of a class check', () => {
     expect(readTeacherLink('#profe')).toEqual({ skills: [], check: null });
     expect(readTeacherLink('#teacher')).toEqual({ skills: [], check: null });
     expect(readTeacherLink('#clase=frac-add')).toBe(null);
+  });
+
+  it('gives the same check to the same stops in the same week, and another one next week', () => {
+    // Saturday and Sunday of one week, in any order of stops: the same check.
+    const saturday = new Date(2026, 11, 12, 18, 0);
+    const sunday = new Date(2026, 11, 13, 9, 30);
+    const monday = new Date(2026, 11, 14, 10, 0);
+    expect(weekOf(saturday)).toBe('2026-W50');
+    expect(weekOf(monday)).toBe('2026-W51');
+    expect(checkNumberFor(['frac-add', 'area-units'], saturday)).toBe(checkNumberFor(['area-units', 'frac-add'], sunday));
+    expect(checkNumberFor(['frac-add', 'area-units'], monday)).not.toBe(checkNumberFor(['frac-add', 'area-units'], sunday));
+    expect(checkNumberFor(['frac-add'], saturday)).not.toBe(checkNumberFor(['frac-sub'], saturday));
+    // Always a number the link can carry: 1 to 255 (0 means "a link without one").
+    for (let i = 0; i < 400; i++) {
+      const n = checkNumberFor([CODE_TABLE_V1[i % 42][0]], new Date(2026, 0, 1 + i));
+      expect(n).toBeGreaterThanOrEqual(1);
+      expect(n).toBeLessThanOrEqual(255);
+    }
+    // Weeks that cross a new year follow the ISO rule.
+    expect(weekOf(new Date(2027, 0, 1))).toBe('2026-W53');
   });
 
   it('still opens in the app published before the number existed', () => {

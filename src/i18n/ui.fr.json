@@ -411,5 +411,6 @@
   "today.alsoAlive": "Encore vivants aussi :",
   "path.envelope": "Une enveloppe, c’est une étape que tu n’as pas encore faite : là, Erra scelle ta mauvaise réponse avant que tu l’écrives.",
   "intro.how3.cap": "Les mêmes calculs, corrigés",
-  "fool.clean": "Ce sont toutes de bonnes réponses, donc il n’y avait aucune règle fausse à trouver. Invente-en une et essaie de me piéger."
+  "fool.clean": "Ce sont toutes de bonnes réponses, donc il n’y avait aucune règle fausse à trouver. Invente-en une et essaie de me piéger.",
+  "settings.version": "Version {0}"
 }

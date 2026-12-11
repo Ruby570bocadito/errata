@@ -3,7 +3,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const BUDGET_KB = { script: 160, style: 12, total: 230 };
+// The first-visit line moved once, from 230 to 240 KB, on December 11: below it, the code was
+// being split into more files only to fit, and each new file is one more thing a stale tab can
+// fail to fetch. 10 KB is about 0.2 s on a slow 3G connection.
+const BUDGET_KB = { script: 160, style: 12, total: 240 };
 const kb = (bytes: number): number => Math.round(bytes / 102.4) / 10;
 const gzip = (file: string): number => gzipSync(readFileSync(file)).length;
 

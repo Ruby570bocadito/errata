@@ -453,6 +453,7 @@ const en = {
   'path.envelope': "An envelope is a stop you haven’t done yet: there, Erra seals your wrong answer before you write it.",
   'intro.how3.cap': "The same sums, now right",
   'fool.clean': "Those are all right answers, so there was no wrong rule to find. Invent one and try to fool me.",
+  'settings.version': "Version {0}",
 } as const;
 
 export type UiKey = keyof typeof en;

@@ -212,8 +212,8 @@ Errata has no server, no accounts and no analytics. That is enforced and shown, 
 - **Stored data is not trusted.** What the app reads back from the device is checked field by
   field, and an error while drawing a screen leads to a rescue screen, not a blank page.
 - Every push runs types, tests, a search for keys and tokens, `npm audit`, the build and a size
-  budget (first visit 194 KB compressed in English, 226 KB in Spanish, 229 KB at most; budget
-  230 KB):
+  budget (first visit 194 KB compressed in English, 230 KB at most in any language; budget
+  240 KB):
   `.github/workflows/ci.yml`.
 
 ### Threat model

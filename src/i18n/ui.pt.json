@@ -411,5 +411,6 @@
   "today.alsoAlive": "Também ainda vivos:",
   "path.envelope": "Um envelope é uma parada que você ainda não fez: lá, a Erra sela sua resposta errada antes de você escrever.",
   "intro.how3.cap": "As mesmas contas, agora certas",
-  "fool.clean": "Todas essas respostas estão certas, então não havia nenhuma regra errada para achar. Invente uma e tente me enganar."
+  "fool.clean": "Todas essas respostas estão certas, então não havia nenhuma regra errada para achar. Invente uma e tente me enganar.",
+  "settings.version": "Versão {0}"
 }

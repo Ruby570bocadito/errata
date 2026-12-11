@@ -4,7 +4,7 @@ import { tx } from '../i18n/tr';
 import { t, type UiKey } from '../i18n/ui';
 import { stageById, type StageId } from '../packs/curriculum';
 import { familyById, ruleById } from '../packs/index';
-import { CODE_TABLE_V1, checkLinkText, encodeClassCode, findClassCodes, oneCheck, type CheckLink, type Recognised, type StopResult } from './classCode';
+import { CODE_TABLE_V1, checkLinkText, checkNumberFor, encodeClassCode, findClassCodes, oneCheck, type CheckLink, type Recognised, type StopResult } from './classCode';
 import { CopyButton } from './Copy';
 import { BugFace, Erra } from './Erra';
 import { Bubble } from './Say';
@@ -30,12 +30,6 @@ function randomTag(): number {
   return word[0];
 }
 
-/** A random number from 1 to 255 for a new check (0 means a link that carried none). */
-function randomCheck(): number {
-  const byte = new Uint8Array(1);
-  crypto.getRandomValues(byte);
-  return 1 + (byte[0] % 255);
-}
 
 /**
  * A check in progress survives a reload of the page (a phone short of memory reloads a tab the
@@ -280,8 +274,13 @@ function outcomeText(stop: StopResult): string {
 export function ClassRoom({ stage: startStage, prepared, onExit }: { stage: StageId; prepared?: CheckLink; onExit: () => void }) {
   const [stage, setStage] = useState<StageId>(startStage);
   const [chosen, setChosen] = useState<string[]>(prepared?.skills ?? []);
-  // The check's number travels in the link and comes back in every code.
-  const [check] = useState(() => prepared?.check ?? randomCheck());
+  // The check's number travels in the link and comes back in every code. It comes from the stops
+  // and the week, so picking the same stops again this week is the same check; a link kept from
+  // before keeps its own number while its stops are the ones picked.
+  const check = useMemo(() => {
+    const same = !!prepared && prepared.check !== null && [...prepared.skills].sort().join('.') === [...chosen].sort().join('.');
+    return same && prepared?.check ? prepared.check : checkNumberFor(chosen);
+  }, [prepared, chosen]);
   const [pasted, setPasted] = useState('');
   const toggle = (id: string) => setChosen((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length >= 3 ? now : [...now, id]));
   const link = chosen.length ? `${location.href.split('#')[0]}#clase=${checkLinkText(chosen, check)}` : '';
