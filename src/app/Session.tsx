@@ -17,13 +17,14 @@ import { usePoke } from './usePoke';
 import type { SkillStatus } from './storage';
 
 /** Spanish writes 3,6 and English 3.6. What is stored, sealed and parsed always uses the point. */
-const decimals = (text: string): string => (langInfo(contentLang()).comma ? text.replace(/(\d)\.(?=\d)/g, '$1,') : text);
+export const decimals = (text: string): string => (langInfo(contentLang()).comma ? text.replace(/(\d)\.(?=\d)/g, '$1,') : text);
 
 /** Typographic minus and the language's decimal mark, for anything shown to people. */
 export const pretty = (text: string): string => decimals(text.replace(/-(?=\d)/g, '−'));
 
 const TERMINAL: Partial<Record<Phase, SkillStatus>> = { patched: 'patched', alive: 'alive', clean: 'clean', unsure: 'unsure' };
-const count = (n: number): string => n.toLocaleString('en-US');
+/** A large number as the language writes it (19,844 or 19.844), always with Western digits. */
+const count = (n: number): string => n.toLocaleString(contentLang() === 'ar' ? 'ar-u-nu-latn' : contentLang());
 /** Maths and exercises always read left to right, also inside a right-to-left language. */
 export const Ltr = ({ children }: { children: ReactNode }) => {
   // An exercise told in words in a right-to-left language reads right to left; the maths inside
@@ -342,7 +343,7 @@ export function Session({ family, fool = false, brought, known, back, onExit, on
                     refresh();
                   }}
                 >
-                  {tx(option.plain)}
+                  {decimals(tx(option.plain))}
                 </button>
               ))}
             </div>
@@ -353,7 +354,7 @@ export function Session({ family, fool = false, brought, known, back, onExit, on
           <div className="card stack">
             <div className="stack-s">
               <span className="eyebrow">{t('fix.title')}</span>
-              <p className="subtitle">{tx(bug.fix)}</p>
+              <p className="subtitle">{decimals(tx(bug.fix))}</p>
             </div>
             <div className="stack-s">
               <span className="eyebrow">{t('fix.rightWay', session.teachProblem.prompt)}</span>
@@ -381,7 +382,7 @@ export function Session({ family, fool = false, brought, known, back, onExit, on
           <div className="card stack">
             <span className="eyebrow">{t('end.alive')}</span>
             <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
-            <p className="subtitle">{tx(bug.fix)}</p>
+            <p className="subtitle">{decimals(tx(bug.fix))}</p>
             <Review family={family} turns={session.retestTurns} />
             <button className="btn primary" onClick={onRestart}>{t('end.again')}</button>
             <button className="link" onClick={onExit}>{backLabel}</button>
@@ -725,7 +726,7 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
             <BugFace id={bug.id} size={54} />
             <h1 className="title">{custom ? t('bug.ownRule') : tx(bug.name)}</h1>
           </div>
-          {!custom && <p className="subtitle">{tx(bug.plain)} <Listen text={tx(bug.plain)} /></p>}
+          {!custom && <p className="subtitle">{decimals(tx(bug.plain))} <Listen text={tx(bug.plain)} /></p>}
         </div>
         <div className="stack-s">
           <span className="eyebrow">{t(custom ? 'bug.wroteCode' : 'bug.asCode')}</span>
@@ -790,7 +791,8 @@ function Review({ family, turns, slips = false }: { family: Family; turns: Turn[
               <td><Ltr>{turn.problem.prompt}</Ltr></td>
               <td><Ltr>{turn.raw === '' ? '?' : pretty(turn.raw)}</Ltr></td>
               <td><Ltr>{pretty(turn.right.show)}</Ltr></td>
-              <td className={turn.isRight ? 'tick' : 'cross'}>{turn.isRight ? '✓' : '✗'}</td>
+              {/* "I don't know" is not a mistake, and is not marked as one. */}
+              <td className={turn.isRight ? 'tick' : 'cross'}>{turn.isRight ? '✓' : turn.raw === '' ? '·' : '✗'}</td>
             </tr>
           ))}
         </tbody>
@@ -802,7 +804,7 @@ function Review({ family, turns, slips = false }: { family: Family; turns: Turn[
             <summary><Ltr>{turn.problem.prompt}</Ltr>: {t('review.why')}</summary>
             {suspect && (
               <p>
-                {t('review.looks')} <strong>{tx(suspect.name)}</strong>. {tx(suspect.plain)}
+                {t('review.looks')} <strong>{tx(suspect.name)}</strong>. {decimals(tx(suspect.plain))}
                 {slips && wrong.length === 1 && <> {t('review.slip')}</>}
               </p>
             )}

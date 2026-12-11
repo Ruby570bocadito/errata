@@ -138,6 +138,17 @@ export const UPPER_HELD_OUT: ExamText[] = [
   },
 ];
 
+/** Found by a simulated user: the longer name has to win over the topic inside it. */
+export const REPORTED_TEXTS: ExamText[] = [
+  {
+    name: 'upper, a class message with "derivadas de polinomios"',
+    stage: 'upper',
+    text: 'Mañana entra: logaritmos, notación científica, identidades notables y derivadas de polinomios',
+    skills: ['log-basic', 'sci-notation', 'binomial-square', 'derivative-power'],
+    uncovered: [],
+  },
+];
+
 export const PRIMARY_HELD_OUT: ExamText[] = [
   {
     name: 'primary, a message between classmates',

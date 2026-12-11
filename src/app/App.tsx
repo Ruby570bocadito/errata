@@ -3,7 +3,7 @@ import { makeRng } from '../engine/rng';
 import type { Family, Problem } from '../engine/types';
 import { setContentLang, tx, type Lang } from '../i18n/tr';
 import { LANGS, deviceLang, langInfo, loadLang, t, type UiKey } from '../i18n/ui';
-import { STAGES, stageSkills, type StageId } from '../packs/curriculum';
+import { stageSkills, type StageId } from '../packs/curriculum';
 import { familyById } from '../packs/index';
 import { Erra, Mark } from './Erra';
 import { useNetCount } from './net';
@@ -133,7 +133,7 @@ export function App() {
       />
     );
   } else if (view.name === 'fool') {
-    screen = <FoolScreen onBack={() => setView({ name: 'tabs' })} onOpen={(familyId) => setView({ name: 'session', familyId, visit: 0, fool: true, from: 'fool' })} />;
+    screen = <FoolScreen stage={settings.stage} onBack={() => setView({ name: 'tabs' })} onOpen={(familyId) => setView({ name: 'session', familyId, visit: 0, fool: true, from: 'fool' })} />;
   } else if (view.name === 'mistake') {
     screen = (
       <Mistake
@@ -204,7 +204,7 @@ export function App() {
 
 // ---------- fool Erra ----------
 
-function FoolScreen({ onOpen, onBack }: { onOpen: (familyId: string) => void; onBack: () => void }) {
+function FoolScreen({ stage, onOpen, onBack }: { stage: StageId; onOpen: (familyId: string) => void; onBack: () => void }) {
   return (
     <>
       <header className="top">
@@ -218,7 +218,8 @@ function FoolScreen({ onOpen, onBack }: { onOpen: (familyId: string) => void; on
       <main className="content">
         <h2 className="subtitle">{t('fool.pick')}</h2>
         <div className="stack list">
-          {STAGES.flatMap((stage) => stageSkills(stage.id)).map((family) => <SkillRow key={family.id} family={family} onOpen={() => onOpen(family.id)} />)}
+          {/* The student's own stage: a 13-year-old asked to pick among logarithms and derivatives is being scared, not invited. */}
+          {stageSkills(stage).map((family) => <SkillRow key={family.id} family={family} onOpen={() => onOpen(family.id)} />)}
         </div>
       </main>
     </>
@@ -308,11 +309,9 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
 
         <button className="btn" onClick={onIntro}>{t('intro.again')}</button>
 
-        {hasProgress && (
-          <button className="link" onClick={() => (armed ? (onErase(), setArmed(false), setErased(true)) : setArmed(true))}>
-            {t(armed ? 'settings.eraseSure' : 'settings.erase')}
-          </button>
-        )}
+        <button className="link" onClick={() => (armed ? (onErase(), setArmed(false), setErased(true)) : setArmed(true))}>
+          {t(armed ? 'settings.eraseSure' : 'settings.erase')}
+        </button>
         <p className="small center" role="status">{erased ? t('settings.erased') : ''}</p>
       </main>
     </>

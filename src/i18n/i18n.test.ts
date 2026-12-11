@@ -20,7 +20,7 @@ describe('translating content', () => {
     expect(tr`Add only the tops: ${3} + ${4} = ${7}, so ${7}/${12}`).toBe('Add only the tops: 3 + 4 = 7, so 7/12');
     setContentLang('es');
     expect(tx('Adding fractions')).toBe('Sumar fracciones');
-    expect(tr`Same bottom for both: ${12}`).toBe('Mismo denominador para las dos: 12');
+    expect(tr`Same bottom for both: ${12}`).toBe('Mismo denominador para las dos (su m.c.m.): 12');
   });
 
   it('falls back to English for a phrase that has no translation yet', () => {

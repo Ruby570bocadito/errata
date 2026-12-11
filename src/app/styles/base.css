@@ -211,3 +211,13 @@ main:focus, main:focus-visible, .card[tabindex="-1"]:focus, .card[tabindex="-1"]
   .wing-facts li { padding-inline-start: 26px; position: relative; }
   .wing-facts li::before { content: "✓"; position: absolute; inset-inline-start: 0; color: var(--green-ink); font-weight: 900; }
 }
+.listen.on { color: var(--red-ink); animation: listening 900ms ease-in-out infinite alternate; }
+@keyframes listening { from { transform: scale(1); } to { transform: scale(1.18); } }
+.calm .listen.on { animation: none; }
+@media (prefers-reduced-motion: reduce) { .listen.on { animation: none; } }
+
+/* Comfortable reading, after a reader with dyslexia tried it: no capitals anywhere, an exercise
+   never broken across two lines, and room for the longest option of a drop-down. */
+[data-easy="1"] * { text-transform: none !important; }
+[data-easy="1"] .prompt:not(.wordy) { white-space: nowrap; letter-spacing: .02em; font-size: var(--t-28); }
+[data-easy="1"] select { font-size: var(--t-14); letter-spacing: 0; word-spacing: 0; padding-inline: 8px; }

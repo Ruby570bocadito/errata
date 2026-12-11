@@ -109,7 +109,7 @@ export const TOPICS: Record<string, Topic> = {
     patterns: [/\(\s*\d*x\s*[+-]\s*\d+\s*\)\s*\^2/],
   },
   'sci-notation': { terms: { es: ['notacion cientifica', 'potencias de 10', 'potencias de base 10'], en: ['scientific notation', 'standard form'] }, patterns: [/\d\s*[*x]\s*10\s*(?:\^|⁻)/] },
-  'derivative-power': { terms: { es: ['derivadas', 'derivada', 'derivar', 'reglas de derivacion', 'derivada de una potencia'], en: ['derivatives', 'derivative', 'differentiation', 'power rule'] }, patterns: [/f\s*[′']\s*\(/] },
+  'derivative-power': { terms: { es: ['derivadas', 'derivada', 'derivar', 'reglas de derivacion', 'derivada de una potencia', 'derivadas de polinomios', 'derivada de un polinomio', 'derivadas de funciones polinomicas'], en: ['derivatives', 'derivative', 'differentiation', 'power rule', 'derivatives of polynomials', 'differentiating polynomials'] }, patterns: [/f\s*[′']\s*\(/] },
   'mole-calc': { terms: { es: ['moles', 'mol', 'el mol', 'masa molar', 'cantidad de sustancia'], en: ['moles', 'mole', 'molar mass', 'amount of substance'] }, patterns: [/\bg\/mol\b/] },
   'eng-second-conditional': { terms: { es: ['second conditional', 'segundo condicional', 'conditionals', 'condicionales'], en: ['second conditional', 'conditionals'] }, patterns: [] },
   'eng-verb-patterns': {

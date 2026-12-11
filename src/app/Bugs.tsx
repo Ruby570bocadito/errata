@@ -4,6 +4,7 @@ import { t } from '../i18n/ui';
 import { families, ruleById } from '../packs/index';
 import { BugFace, Erra } from './Erra';
 import type { Progress } from './storage';
+import { decimals } from './Session';
 
 // The bugs Erra has caught you with, as a sheet of stickers: the ones still alive first.
 // Tapping one opens it. Nothing here is a score: there is no total to reach.
@@ -64,7 +65,7 @@ export function BugsScreen({ progress, onOpen, onToday, onFool }: Props) {
                   <div className="tiny muted">{tx(open.family!.title)} · {t(open.record.status === 'patched' ? 'bugs.patched' : 'bugs.alive')} · {shortDay(open.record.day, progress.settings.lang)}</div>
                 </div>
               </div>
-              <p>{tx(open.rule!.plain)}</p>
+              <p>{decimals(tx(open.rule!.plain))}</p>
               <details className="verify">
                 <summary>{t('bugs.code')}</summary>
                 <div className="code" dir="ltr">{open.rule!.code}</div>

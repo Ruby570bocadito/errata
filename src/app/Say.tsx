@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { contentLang } from '../i18n/tr';
 import { t } from '../i18n/ui';
 import { speak, useCanSpeak } from './speak';
@@ -41,9 +41,16 @@ export function Bubble({ text }: { text: string }) {
 export function Listen({ text }: { text: string }) {
   const lang = contentLang();
   const can = useCanSpeak(lang);
+  // While the voice is reading, the button shows it: on a phone with the sound off, a button
+  // that seems to do nothing looks broken.
+  const [speaking, setSpeaking] = useState(false);
   if (!can) return null;
+  const read = () => {
+    setSpeaking(true);
+    speak(text, lang, () => setSpeaking(false));
+  };
   return (
-    <button type="button" className="listen" aria-label={t('listen')} onClick={(event) => { event.stopPropagation(); speak(text, lang); }}>
+    <button type="button" className={`listen${speaking ? ' on' : ''}`} aria-label={t('listen')} aria-pressed={speaking} onClick={(event) => { event.stopPropagation(); read(); }}>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
         <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" />
         <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />

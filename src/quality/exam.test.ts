@@ -3,7 +3,7 @@ import { addDays, daysBetween, localDay, planExam, readExam, type SkillState } f
 import { families } from '../packs/index';
 import { TOPICS, UNCOVERED } from '../packs/topics';
 import { stageSkills } from '../packs/curriculum';
-import { DEV_TEXTS, HELD_OUT_TEXTS, PRIMARY_HELD_OUT, PRIMARY_TEXTS, UPPER_HELD_OUT, UPPER_TEXTS, type ExamText } from './exam-texts';
+import { DEV_TEXTS, HELD_OUT_TEXTS, PRIMARY_HELD_OUT, PRIMARY_TEXTS, REPORTED_TEXTS, UPPER_HELD_OUT, UPPER_TEXTS, type ExamText } from './exam-texts';
 
 // The gate of the exam mode: of the skills it says are on the exam, at least 7 in 10 must be
 // (precision), and of those that are, it must find at least 85 in 100 (coverage).
@@ -47,7 +47,7 @@ describe('reading what is on an exam', () => {
   });
 
   it('passes the gate on the texts it was written with', () => {
-    const result = measure([...DEV_TEXTS, ...PRIMARY_TEXTS, ...UPPER_TEXTS]);
+    const result = measure([...DEV_TEXTS, ...PRIMARY_TEXTS, ...UPPER_TEXTS, ...REPORTED_TEXTS]);
     console.log(`texts used while writing: precision ${(result.precision * 100).toFixed(0)}%, coverage ${(result.coverage * 100).toFixed(0)}%, uncovered topics recognised ${(result.topics * 100).toFixed(0)}%\n  ${result.notes.join('\n  ')}`);
     expect(result.precision).toBeGreaterThanOrEqual(PRECISION);
     expect(result.coverage).toBeGreaterThanOrEqual(COVERAGE);

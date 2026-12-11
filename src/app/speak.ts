@@ -34,7 +34,7 @@ export function useCanSpeak(lang: Lang): boolean {
   return can;
 }
 
-export function speak(text: string, lang: Lang): void {
+export function speak(text: string, lang: Lang, onEnd?: () => void): void {
   const engine = synth();
   if (!engine) return;
   const voice = pickVoice(engine.getVoices(), lang);
@@ -44,6 +44,10 @@ export function speak(text: string, lang: Lang): void {
   line.voice = voice;
   line.lang = voice.lang;
   line.rate = 0.95;
+  if (onEnd) {
+    line.onend = onEnd;
+    line.onerror = onEnd;
+  }
   engine.speak(line);
 }
 

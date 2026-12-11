@@ -8,7 +8,7 @@ import { t, type UiKey } from '../i18n/ui';
 import { stageById, type StageId } from '../packs/curriculum';
 import { familyById } from '../packs/index';
 import { BugFace, Erra, type ErraPose } from './Erra';
-import { Ltr, QuestionCard, Steps, pretty, useNumberKeys } from './Session';
+import { Ltr, QuestionCard, Steps, pretty, useNumberKeys, decimals } from './Session';
 import { usePoke } from './usePoke';
 import { Bubble } from './Say';
 
@@ -278,7 +278,7 @@ function Read({ family, problem, raw, reading, onConfirm, onAnother }: {
             <BugFace id={rule.id} size={48} />
             <h2 className="subtitle">{tx(rule.name)}</h2>
           </div>
-          <p>{tx(rule.plain)}</p>
+          <p>{decimals(tx(rule.plain))}</p>
           <p className="small muted">{t('mistake.withRule')}</p>
           <div className="working"><Ltr>{pretty(rule.working(problem))}</Ltr></div>
         </div>

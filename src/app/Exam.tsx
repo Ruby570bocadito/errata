@@ -9,6 +9,7 @@ import { BugFace, Erra, type ErraPose } from './Erra';
 import type { Progress } from './storage';
 import { usePoke } from './usePoke';
 import { Bubble } from './Say';
+import { decimals } from './Session';
 
 // Exam mode. The student says when the exam is and what is on it (by pasting the teacher's
 // words, or by tapping topics). Errata answers honestly: these I have, these I don't. Then a
@@ -218,7 +219,7 @@ function Plan({ exam, plan, progress, onOpen, onMistake, onChange, onRemove }: {
               <div>
                 <strong>{tx(rule.name)}</strong> <span className="tiny muted">· {t(patched ? 'exam.watch.patched' : 'exam.watch.alive')}</span>
               </div>
-              <p className="small">{tx(rule.fix)}</p>
+              <p className="small">{decimals(tx(rule.fix))}</p>
             </div>
           </div>
         );
