@@ -95,6 +95,7 @@ export function App() {
       <Onboarding
         settings={settings}
         onSettings={setSettings}
+        replay={progress.onboarded}
         onDone={(bet) => {
           // Seeing the intro again keeps the first bet, unless this time there was one.
           update((p) => ({ ...p, onboarded: true, bet: bet ?? p.bet }));
@@ -351,8 +352,10 @@ const PathIcon = () => <svg {...iconProps}><rect x="5" y="3.5" width="14" height
 const BugIcon = () => <svg {...iconProps}><path d="M6 6l12 12M18 6L6 18" strokeWidth="4.2" /><path d="M9.6 9.2v.1M14.4 9.2v.1" stroke="var(--paper)" strokeWidth="1.8" /></svg>;
 const Gear = () => (
   <svg {...iconProps}>
-    <circle cx="12" cy="12" r="3.2" />
-    <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" />
+    {/* A cog: a ring, a hub and eight teeth. Thin rays around a circle read as a sun. */}
+    <circle cx="12" cy="12" r="6.2" />
+    <circle cx="12" cy="12" r="2.1" />
+    <path strokeWidth="3.4" strokeLinecap="butt" d="M19 12h2.8M5 12H2.2M12 19v2.8M12 5V2.2M16.95 16.95l1.98 1.98M7.05 16.95l-1.98 1.98M7.05 7.05L5.07 5.07M16.95 7.05l1.98-1.98" />
   </svg>
 );
 

@@ -68,7 +68,7 @@ const en = {
   'path.emptyGo': 'Go to Secondary',
   'path.private': 'No account. Nothing you type leaves this device.',
   'path.change': 'Change stage',
-  'path.count': '{0} of {1} stops checked',
+  'path.count': '{0} of {1} stops visited',
   'today.title': 'Today',
   'today.patch': 'Patch {0}',
   'today.first': 'Your first stop: the bug I just caught you with',

@@ -37,7 +37,7 @@
   "path.emptyGo": "Ir para o Fundamental II",
   "path.private": "Sem conta. Nada do que você digita sai deste aparelho.",
   "path.change": "Mudar de etapa",
-  "path.count": "{0} de {1} paradas revisadas",
+  "path.count": "{0} de {1} paradas visitadas",
   "today.title": "Hoje",
   "today.patch": "Corrigir {0}",
   "today.first": "Sua primeira parada: o bug com que acabei de te pegar",

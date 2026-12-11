@@ -37,7 +37,7 @@
   "path.emptyGo": "Ir a Secundaria",
   "path.private": "Sin cuenta. Nada de lo que escribes sale de este dispositivo.",
   "path.change": "Cambiar de etapa",
-  "path.count": "{0} de {1} paradas revisadas",
+  "path.count": "{0} de {1} paradas visitadas",
   "today.title": "Hoy",
   "today.patch": "Parchea a {0}",
   "today.first": "Tu primera parada: el bug con el que te acabo de pillar",

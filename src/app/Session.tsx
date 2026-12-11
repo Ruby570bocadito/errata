@@ -1,6 +1,6 @@
 import { Children, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { parseAnswer } from '../engine/answers';
-import { HUNT_MAX, HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase, type Question, type Turn } from '../engine/session';
+import { HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase, type Question, type Turn } from '../engine/session';
 import { readMistake } from '../engine/entry';
 import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } from '../engine/synth';
 import type { Family, Problem, Rule } from '../engine/types';
@@ -224,9 +224,13 @@ export function Session({ family, fool = false, brought, known, back, onExit, on
   if (phase === 'hunt' || phase === 'call') {
     // One mark for each answer and one for the question on screen. Erra watches for as long as
     // it needs, so the row does not promise a number of questions that may never be asked.
+    // In "Fool Erra" the deal is three examples. Otherwise Erra watches for as long as it needs:
+    // one mark for each answer given and one for the question on screen, and no total to promise.
+    // Once it has sealed a prediction the row says so.
     const answered = session.turns.length;
-    const total = fool ? HUNT_MIN : Math.min(HUNT_MAX, Math.max(HUNT_MIN, answered + (question ? 1 : 0)));
-    meter = <Meter label={t(fool ? 'meter.invented' : 'meter.watching')} total={total} on={Math.min(answered, total)} />;
+    const total = fool && phase === 'hunt' ? HUNT_MIN : answered + (question ? 1 : 0);
+    const label = phase === 'call' ? t('seal.sealed') : t(fool ? 'meter.invented' : 'meter.watching');
+    meter = <Meter label={label} total={total} on={Math.min(answered, total)} spoken={fool && phase === 'hunt' ? undefined : `${label}: ${total}`} />;
   } else if (phase === 'retest' || (reveal && reveal.phase === 'retest')) {
     meter = <Meter label={t('meter.strength')} total={PATCH_STREAK} on={session.bugStrength} bug />;
   } else if (bug) {
@@ -443,11 +447,11 @@ export function useNumberKeys(active: boolean, setValue: (change: (value: string
   }, [active]);
 }
 
-function Meter({ label, total, on, bug = false }: { label: string; total: number; on: number; bug?: boolean }) {
+function Meter({ label, total, on, bug = false, spoken }: { label: string; total: number; on: number; bug?: boolean; spoken?: string }) {
   return (
     <div className="meter">
       <div className="meter-label">{label}</div>
-      <div className={`dots${bug ? ' bug' : ''}`} role="img" aria-label={`${label}: ${on} / ${total}`}>
+      <div className={`dots${bug ? ' bug' : ''}`} role="img" aria-label={spoken ?? `${label}: ${on} / ${total}`}>
         {Array.from({ length: total }, (_, i) => <i key={i} className={i < on ? 'on' : bug ? 'gone' : ''} />)}
       </div>
     </div>

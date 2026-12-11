@@ -28,10 +28,12 @@ interface Props {
   settings: Settings;
   onSettings: (patch: Partial<Settings>) => void;
   /** `bet` is null when the bet was skipped. */
+  /** The intro is being seen again: the stage is already chosen and can be kept. */
+  replay?: boolean;
   onDone: (bet: BetOutcome | null) => void;
 }
 
-export function Onboarding({ settings, onSettings, onDone }: Props) {
+export function Onboarding({ settings, onSettings, replay = false, onDone }: Props) {
   const [step, setStep] = useState<Step>('draw');
   const [bet, setBet] = useState<BetOutcome | null>(null);
 
@@ -69,7 +71,7 @@ export function Onboarding({ settings, onSettings, onDone }: Props) {
 
       {step === 'bet' && <Bet onDone={(outcome) => { setBet(outcome); setStep('how'); }} />}
       {step === 'how' && <How onDone={() => setStep('stage')} />}
-      {step === 'stage' && <StagePick onPick={(stage) => { onSettings({ stage }); onDone(bet); }} />}
+      {step === 'stage' && <StagePick onPick={(stage) => { onSettings({ stage }); onDone(bet); }} onKeep={replay ? () => onDone(bet) : undefined} />}
     </>
   );
 }
@@ -188,7 +190,7 @@ function How({ onDone }: { onDone: () => void }) {
 
 // ---------- your stage ----------
 
-function StagePick({ onPick }: { onPick: (stage: StageId) => void }) {
+function StagePick({ onPick, onKeep }: { onPick: (stage: StageId) => void; onKeep?: () => void }) {
   return (
     <>
       <section className="stage"><Erra pose="wave" size={130} /></section>
@@ -206,6 +208,7 @@ function StagePick({ onPick }: { onPick: (stage: StageId) => void }) {
           ))}
         </div>
         <p className="small muted center">{t('first.stageHint')}</p>
+        {onKeep && <button className="link" onClick={onKeep}>{t('intro.skip')}</button>}
       </main>
     </>
   );
