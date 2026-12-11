@@ -3,6 +3,7 @@
 // It answers the question a student would ask: when Erra says "this is your bug", is it?
 // Run: npm run bench:visits
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { provenance } from './provenance';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRng, type Rng } from '../src/engine/rng';
@@ -126,5 +127,5 @@ const here = dirname(fileURLToPath(import.meta.url));
 const date = new Date().toISOString().slice(0, 10);
 const file = join(here, '..', 'benchmarks', `visits-${date}.json`);
 mkdirSync(dirname(file), { recursive: true });
-writeFileSync(file, JSON.stringify({ date, seed: SEED, skills: families.length, studentsPerSkillAndKind: STUDENTS, rows, wrongByFamily }, null, 2) + '\n');
+writeFileSync(file, JSON.stringify({ date, ranOn: provenance(), seed: SEED, skills: families.length, studentsPerSkillAndKind: STUDENTS, rows, wrongByFamily }, null, 2) + '\n');
 console.log(`Saved: ${file}`);

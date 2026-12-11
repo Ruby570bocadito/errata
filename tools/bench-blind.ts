@@ -9,6 +9,7 @@
 // The students are still simulated. What is independent is the list of mistakes.
 // Run: npm run bench:blind
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { provenance } from './provenance';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAnswer } from '../src/engine/answers';
@@ -153,7 +154,7 @@ const date = new Date().toISOString().slice(0, 10);
 const file = join(here, '..', 'benchmarks', `blind-${process.env.BLIND_TAG ?? date}.json`);
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, JSON.stringify({
-  date, seed: SEED, studentsPerMistakeAndKind: STUDENTS, sameMistakeAt: SAME_AT,
+  date, ranOn: provenance(), seed: SEED, studentsPerMistakeAndKind: STUDENTS, sameMistakeAt: SAME_AT,
   mistakes: rows.length, tested: tested.length, inLibrary: known.length, notInLibrary: unknown.length,
   summary: { knownAlways: line(known, 'always'), knownOften: line(known, 'often'), unknownAlways: line(unknown, 'always'), unknownOften: line(unknown, 'often') },
   rows,
