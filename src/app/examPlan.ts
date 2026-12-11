@@ -1,4 +1,4 @@
-import { localDay, planExam, type ExamPlan } from '../engine/exam';
+import { localDay, planExam, type ExamPlan } from '../engine/examPlan';
 import { t } from '../i18n/ui';
 import type { Progress } from './storage';
 

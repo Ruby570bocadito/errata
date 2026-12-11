@@ -4,6 +4,7 @@ import { HUNT_MAX, HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase,
 import type { StopOutcome } from './classCode';
 import { readMistake } from '../engine/entry';
 import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } from '../engine/synth';
+import { clearVisit, forgetOpenVisit, loadVisit, newVisitLog, replayVisit, saveVisit, type VisitLog, type VisitStep } from './resume';
 import type { Family, Problem, Rule } from '../engine/types';
 import { contentLang, hasRtl, tx } from '../i18n/tr';
 import { langInfo, t, type UiKey } from '../i18n/ui';
@@ -71,7 +72,14 @@ interface Props {
   /** What the way out is called, when it does not lead to the path. */
   back?: string;
   onExit: () => void;
-  onResult: (status: SkillStatus, bugId: string | null) => void;
+  /** `own` is the code of a rule Erra worked out, when the bug is not in the library. */
+  onResult: (status: SkillStatus, bugId: string | null, own?: string) => void;
+  /**
+   * Keep this visit, under this name, for this tab: a reload goes on from where it was (see
+   * resume.ts). With `keepOnExit`, leaving the stop keeps it too, to carry on later.
+   */
+  resumeKey?: string;
+  keepOnExit?: boolean;
   onRestart: () => void;
   /** Told, as the visit is left, what came of it (a class check collects these). */
   onSummary?: (summary: VisitSummary) => void;
@@ -104,15 +112,63 @@ export function summarize(session: SkillSession): VisitSummary {
   return { outcome: 'unfinished', bugId: null, sealed, matched };
 }
 
-export function Session({ family, fool = false, brought, known, back, onExit: exitTo, onResult, onRestart, onSummary, moveOnFromBug = false, leaving: leavingText }: Props) {
+export function Session({ family, fool = false, brought, known, back, onExit: exitTo, onResult, onRestart: restartTo, onSummary, moveOnFromBug = false, leaving: leavingText, resumeKey, keepOnExit = false }: Props) {
   const backLabel = back ?? t('end.back');
   const ref = useRef<SkillSession | null>(null);
-  if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool, brought, known, seed: demoSeed });
+  const log = useRef<VisitLog | null>(null);
+  /** Rules picked wrongly while correcting Erra, before a reload. */
+  const replayedWrong = useRef<string[]>([]);
+  /** This visit was going on before, and goes on now from where it was. */
+  const continued = useRef(false);
+  if (!ref.current) {
+    const make = (kept: VisitLog) => {
+      let next = 0;
+      // The secrets of the seals already made come back from the log; new ones are fresh, and kept.
+      const salt = () => {
+        const secret = next < kept.salts.length ? kept.salts[next] : randomSalt();
+        if (next >= kept.salts.length) kept.salts.push(secret);
+        next++;
+        return secret;
+      };
+      return new SkillSession(family, { salt, fool, brought, known, seed: kept.seed });
+    };
+    const saved = resumeKey && !fool && !brought && demoSeed === undefined ? loadVisit(resumeKey, family.id, known ?? null) : null;
+    let session = null;
+    if (saved) {
+      session = make(saved);
+      const wrong = replayVisit(session, family, saved.steps);
+      if (wrong) {
+        log.current = saved;
+        replayedWrong.current = wrong;
+        continued.current = saved.steps.length > 0;
+      } else session = null;
+    }
+    if (!session) {
+      log.current = newVisitLog(family.id, known ?? null, demoSeed);
+      session = make(log.current);
+      if (resumeKey) clearVisit(resumeKey);
+    }
+    ref.current = session;
+  }
   const session = ref.current;
+  /** Each step the student takes is kept, so the visit can be played again after a reload. */
+  const keep = (step: VisitStep) => {
+    if (!resumeKey || !log.current || fool || brought || demoSeed !== undefined) return;
+    log.current.steps.push(step);
+    saveVisit(resumeKey, log.current);
+  };
+  const forget = () => {
+    if (resumeKey) clearVisit(resumeKey);
+  };
   // Every way out of the visit says first what came of it.
   const onExit = () => {
     onSummary?.(summarize(session));
+    if (!keepOnExit) forget();
     exitTo();
+  };
+  const onRestart = () => {
+    forget();
+    restartTo();
   };
 
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -122,7 +178,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
   const [reveal, setReveal] = useState<Turn | null>(null);
   /** The way out was tapped in the middle of a visit: say what leaving means before leaving. */
   const [leaving, setLeaving] = useState(false);
-  const [wrongGuesses, setWrongGuesses] = useState<string[]>([]);
+  const [wrongGuesses, setWrongGuesses] = useState<string[]>(() => replayedWrong.current);
   const [hop, setHop] = useState(0);
   /** Erra says, once in a visit, that there is no hurry. */
   const [waiting, setWaiting] = useState(false);
@@ -160,7 +216,12 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
   const midVisit = !done && !fool && (session.turns.length > 0 || session.resumed);
 
   useEffect(() => {
-    if (done && !fool) onResult(done, custom ? null : session.bugId);
+    // A finished visit is not kept: there is nothing left to carry on.
+    if (done) {
+      forget();
+      if (resumeKey) forgetOpenVisit();
+    }
+    if (done && !fool) onResult(done, custom ? null : session.bugId, custom ? bug?.code : undefined);
     if (done === 'patched' || done === 'clean') setHop((n) => n + 1);
     // The patch is felt, on phones that can and once the page has been touched.
     if (done === 'patched' && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && document.documentElement.dataset.calm !== '1') {
@@ -187,10 +248,11 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
     return () => clearTimeout(stop);
   }, [waiting]);
 
-  // A bug belongs to the student from the moment it is found, even if they leave before patching it.
-  const found = phase === 'bug' && !fool && !custom ? session.bugId : null;
+  // A bug belongs to the student from the moment it is found, even if they leave before patching
+  // it. So does a rule of their own that Erra worked out: a tester left from its card and lost it.
+  const found = phase === 'bug' && !fool && bug ? (custom ? `own:${bug.code}` : session.bugId) : null;
   useEffect(() => {
-    if (found) onResult('alive', found);
+    if (found && bug) onResult('alive', custom ? null : session.bugId, custom ? bug.code : undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [found]);
 
@@ -208,6 +270,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
       return;
     }
     const turn = session.answer(raw);
+    keep(['answer', raw]);
     setValue('');
     setError(null);
     if (asked === 'retest' || (asked === 'call' && session.phase !== 'bug')) setReveal(turn);
@@ -247,6 +310,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
     pose = 'think';
     if (fool) line = (['erra.fool.0', 'erra.fool.1', 'erra.fool.2'] as const)[Math.min(turn, 2)];
     else if (!last) line = 'erra.hunt.0';
+    else if (continued.current && turn === log.current?.steps.filter((step) => step[0] === 'answer').length) [pose, line] = ['wave', 'erra.continued'];
     else if (session.startedFromMistake && turn === 1) line = 'erra.brought';
     else if (last.raw === '') [pose, face, line] = ['oops', 'flat', 'erra.react.skip'];
     else {
@@ -257,7 +321,8 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
       line = turn >= HUNT_MAX - 1 ? 'erra.hunt.5' : (['erra.hunt.1', 'erra.hunt.2', 'erra.hunt.3'] as const)[(turn - 1) % 3];
     }
   } else if (phase === 'call') {
-    [pose, line] = ['smug', custom ? 'erra.call.custom' : fool ? 'erra.call.fool' : 'erra.call'];
+    // In "Fool Erra" a rule it worked out is announced, and shown once the seal comes true.
+    [pose, line] = ['smug', custom ? (fool ? 'erra.call.foolCustom' : 'erra.call.custom') : fool ? 'erra.call.fool' : 'erra.call'];
   } else if (phase === 'bug') {
     [pose, line] = unmasked ? ['smug', custom ? 'erra.bug.custom' : 'erra.bug'] : ['cheer', 'erra.caught'];
   } else if (phase === 'teach') {
@@ -290,8 +355,10 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
     // Once it has sealed a prediction the row says so.
     const answered = session.turns.length;
     const total = fool && phase === 'hunt' ? HUNT_MIN : answered + (question ? 1 : 0);
-    const label = phase === 'call' ? t('seal.sealed') : t(fool ? 'meter.invented' : 'meter.watching');
-    meter = <Meter label={label} total={total} on={Math.min(answered, total)} spoken={fool && phase === 'hunt' ? undefined : `${label}: ${total}`} count={!(fool && phase === 'hunt')} />;
+    // No total is promised, because Erra asks for as long as it needs; but the student is told
+    // which question this is and how long a visit usually takes (testers asked for it).
+    const label = phase === 'call' ? t('seal.sealed') : fool ? t('meter.invented') : t('meter.question', answered + (question ? 1 : 0));
+    meter = <Meter label={label} total={total} on={Math.min(answered, total)} spoken={fool && phase === 'hunt' ? undefined : label} count={!(fool && phase === 'hunt')} />;
   } else if (phase === 'retest' || (reveal && reveal.phase === 'retest')) {
     meter = <Meter label={t('meter.strength')} total={PATCH_STREAK} on={session.bugStrength} bug />;
   } else if (bug) {
@@ -350,6 +417,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
             onDone={(outcome) => {
               if (outcome.rule) session.adoptRule(outcome.rule, outcome.tried);
               else session.searchFailed(outcome.tried);
+              keep(['search']);
               refresh();
             }}
           />
@@ -380,7 +448,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
             moveOn={moveOnFromBug}
             unmasked={unmasked}
             onUnmask={() => { setUnmasked(true); setHop((n) => n + 1); window.scrollTo(0, 0); }}
-            onNext={() => { session.startTeaching(); refresh(); }}
+            onNext={() => { session.startTeaching(); keep(['teach']); refresh(); }}
             onRestart={onRestart}
             onExit={onExit}
           />
@@ -395,7 +463,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
             </div>
             <p className="subtitle">{t('teach.ask')}</p>
             <div className="stack-s">
-              {session.teachOptions.map((option) => (
+              {session.teachOptions.map((option, place) => (
                 <button
                   key={option.id}
                   className={`option${wrongGuesses.includes(option.id) ? ' wrong' : ''}`}
@@ -403,6 +471,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
                   onClick={() => {
                     if (session.guessRule(option.id)) setWrongGuesses([]);
                     else setWrongGuesses((list) => [...list, option.id]);
+                    keep(['guess', String(place)]);
                     refresh();
                   }}
                 >
@@ -423,7 +492,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
               <span className="eyebrow">{t('fix.rightWay', session.teachProblem.prompt)}</span>
               <Steps family={family} problem={session.teachProblem} />
             </div>
-            <button className="btn primary" onClick={() => { session.startRetest(); refresh(); }}>{t('fix.try')}</button>
+            <button className="btn primary" onClick={() => { session.startRetest(); keep(['retest']); refresh(); }}>{t('fix.try')}</button>
           </div>
         )}
 
@@ -485,7 +554,7 @@ export function Session({ family, fool = false, brought, known, back, onExit: ex
         <div className="sheet-back" onClick={() => setLeaving(false)}>
           <div className="sheet card stack" role="dialog" aria-modal="true" aria-label={t('exit.title')} onClick={(event) => event.stopPropagation()}>
             <h2 className="subtitle">{t('exit.title')}</h2>
-            <p>{leavingText ? leavingText.text : bug && phase !== 'hunt' && phase !== 'call' ? t('exit.bug', custom ? t('bug.ownRule') : tx(bug.name)) : t('exit.hunt')}</p>
+            <p>{leavingText ? leavingText.text : bug && phase !== 'hunt' && phase !== 'call' ? t('exit.bug', custom ? t('bug.ownRule') : tx(bug.name)) : t(keepOnExit && resumeKey ? 'exit.keep' : 'exit.hunt')}</p>
             <button type="button" className="btn primary" autoFocus onClick={() => setLeaving(false)}>{t('exit.stay')}</button>
             <button type="button" className="btn" onClick={onExit}>{leavingText ? leavingText.button : t('exit.leave')}</button>
           </div>
@@ -789,7 +858,8 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
 }) {
   const proof = session.proof();
   const called = session.turns[session.turns.length - 1];
-  const wrong = proof.filter((line) => !line.turn.isRight);
+  // Only the answers the rule speaks about: a rule Erra worked out covers one kind of exercise.
+  const wrong = proof.filter((line) => !line.turn.isRight && line.applies);
   const reproduced = wrong.filter((line) => line.reproduces).length;
   if (!unmasked) {
     return (
@@ -829,7 +899,7 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
         </div>
         {/* The proof is one tap away, with its result always in sight. */}
         <details className="verify proof-fold">
-          <summary><strong>{t('bug.reproduces', reproduced, wrong.length)}</strong></summary>
+          <summary><strong>{t(custom ? 'bug.reproducesKind' : 'bug.reproduces', reproduced, wrong.length)}</strong></summary>
           <span className="eyebrow">{t('bug.proof')}</span>
           <table className="proof">
             <thead><tr><th>{t('table.question')}</th><th>{t('table.you')}</th><th>{t('table.rule')}</th><th /></tr></thead>
@@ -838,7 +908,7 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
                 <tr key={line.turn.problem.prompt}>
                   <td><Ltr>{line.turn.problem.prompt}</Ltr></td>
                   <td><Ltr>{line.turn.raw === '' ? '?' : pretty(line.turn.raw)}</Ltr></td>
-                  <td><Ltr>{pretty(line.bugAnswer.show)}</Ltr></td>
+                  <td>{line.applies ? <Ltr>{pretty(line.bugAnswer.show)}</Ltr> : <span className="muted" aria-label={t('bug.otherKind')}>—</span>}</td>
                   <td className={line.reproduces ? 'tick' : 'cross'}>{line.reproduces ? '✓' : '·'}</td>
                 </tr>
               ))}

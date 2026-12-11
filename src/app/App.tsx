@@ -3,13 +3,14 @@ import { makeRng } from '../engine/rng';
 import type { Family, Problem } from '../engine/types';
 import { setContentLang, tx, type Lang } from '../i18n/tr';
 import { LANGS, deviceLang, langInfo, loadLang, t, type UiKey } from '../i18n/ui';
-import { stageSkills, type StageId } from '../packs/curriculum';
-import { familyById } from '../packs/index';
+import { stageById, type StageId } from '../packs/curriculum';
+import { families, familyById } from '../packs/index';
 import { Erra, Mark } from './Erra';
 import { useNetCount } from './net';
 import { BugsScreen, aliveCount } from './Bugs';
 import { examPlanOf } from './examPlan';
 import { canReloadForUpdate, reloadForUpdate, updateLoaded } from './update';
+import { OPEN_VISIT } from './resume';
 
 // Screens most visits never open are fetched when they are opened, so the first download stays
 // small. Once the app has been opened they are kept on the device like everything else.
@@ -35,6 +36,17 @@ const Mistake = lazy(loadScreen(() => import('./Mistake').then((m) => ({ default
 const Gallery = lazy(loadScreen(() => import('./Gallery').then((m) => ({ default: m.Gallery }))));
 const ClassCheck = lazy(loadScreen(() => import('./Class').then((m) => ({ default: m.ClassCheck }))));
 const ClassRoom = lazy(loadScreen(() => import('./Class').then((m) => ({ default: m.ClassRoom }))));
+
+/** The visit that was open in this tab before a reload, if it is one this version has. */
+function openVisit(): View | null {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(OPEN_VISIT) ?? 'null') as { familyId?: unknown; from?: unknown } | null;
+    if (!kept || typeof kept.familyId !== 'string' || !families.some((family) => family.id === kept.familyId)) return null;
+    return { name: 'session', familyId: kept.familyId, visit: 0, fool: false, ...(kept.from === 'exam' ? { from: 'exam' as const } : {}) };
+  } catch {
+    return null;
+  }
+}
 
 /** Where a shared link points: a class check (#clase=…) or the teacher's screen (#profe). */
 function linkedView(): View | null {
@@ -83,7 +95,16 @@ export function App() {
   const [progress, setProgress] = useState<Progress>(() => (DEMO ? emptyProgress(demoLang) : knownOnly(loadProgress(deviceLang()))));
   const [tab, setTab] = useState<Tab>('today');
   // On the morning of an exam the app opens on what will try to catch you.
-  const [view, setView] = useState<View>(() => linkedView() ?? (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));
+  const [view, setView] = useState<View>(() => linkedView() ?? openVisit() ?? (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));
+  // A reload in the middle of a visit comes back to it, not to the start (see resume.ts).
+  useEffect(() => {
+    try {
+      if (view.name === 'session' && !view.fool && !view.brought && !DEMO) sessionStorage.setItem(OPEN_VISIT, JSON.stringify({ familyId: view.familyId, from: view.from ?? null }));
+      else sessionStorage.removeItem(OPEN_VISIT);
+    } catch {
+      // No storage: a reload starts at the beginning, as it always did.
+    }
+  }, [view]);
   const { settings } = progress;
 
   // Set before anything is drawn, so every phrase of this render comes out in the right language.
@@ -175,7 +196,7 @@ export function App() {
       <ClassCheck
         skills={view.skills}
         check={view.check ?? 0}
-        onResult={(familyId, status, bugId) => update((p) => ({ ...p, skills: { ...p.skills, [familyId]: remember(p.skills[familyId], status, bugId, today()) } }))}
+        onResult={(familyId, status, bugId, own) => update((p) => ({ ...p, skills: { ...p.skills, [familyId]: remember(p.skills[familyId], status, bugId, today(), own) } }))}
         onDone={() => {
           forgetLink();
           setTab('today');
@@ -214,7 +235,11 @@ export function App() {
         onExit={() => setView(view.from === 'exam' ? { name: 'exam' } : view.from === 'fool' ? { name: 'fool' } : { name: 'tabs' })}
         // Going again is a fresh visit: the mistake from class has already been looked at.
         onRestart={() => setView({ ...view, brought: undefined, visit: view.visit + 1 })}
-        onResult={(status, bugId) => update((p) => ({ ...p, skills: { ...p.skills, [family.id]: remember(p.skills[family.id], status, bugId, today()) } }))}
+        onResult={(status, bugId, own) => update((p) => ({ ...p, skills: { ...p.skills, [family.id]: remember(p.skills[family.id], status, bugId, today(), own) } }))}
+        // A visit to a stop is kept for the tab: a reload, a change of language, or leaving for a
+        // while and coming back to the same stop goes on from where it was.
+        resumeKey={view.fool || view.brought ? undefined : `stop:${family.id}`}
+        keepOnExit
       />
     );
   } else if (view.name === 'exam') {
@@ -249,7 +274,8 @@ export function App() {
         langFailed={langFailed}
         onErase={() => {
           if (!DEMO) clearProgress();
-          update((p) => ({ ...emptyProgress(p.settings.lang), onboarded: true, bet: p.bet, settings: p.settings }));
+          // The bet is progress too: after erasing, nothing may say "I just caught you".
+          update((p) => ({ ...emptyProgress(p.settings.lang), onboarded: true, bet: null, settings: p.settings }));
         }}
       />
     );
@@ -303,7 +329,17 @@ export function App() {
 
 // ---------- fool Erra ----------
 
+/** Text compared without case or accents, so "fraccion" finds "Fracciones". */
+const folded = (text: string): string => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
 function FoolScreen({ stage, onOpen, onBack }: { stage: StageId; onOpen: (familyId: string) => void; onBack: () => void }) {
+  // The stops of the student's stage, by unit as on the path, so maths and English are not mixed;
+  // and a box to find one by name (testers asked for both).
+  const [query, setQuery] = useState('');
+  const wanted = folded(query.trim());
+  const units = stageById(stage).units
+    .map((unit) => ({ unit, skills: unit.skills.map((id) => familyById(id)).filter((family) => !wanted || folded(tx(family.title)).includes(wanted)) }))
+    .filter((entry) => entry.skills.length > 0);
   return (
     <>
       <header className="top">
@@ -316,10 +352,17 @@ function FoolScreen({ stage, onOpen, onBack }: { stage: StageId; onOpen: (family
       </section>
       <main className="content">
         <h2 className="subtitle">{t('fool.pick')}</h2>
-        <div className="stack list">
-          {/* The student's own stage: a 13-year-old asked to pick among logarithms and derivatives is being scared, not invited. */}
-          {stageSkills(stage).map((family) => <SkillRow key={family.id} family={family} onOpen={() => onOpen(family.id)} />)}
-        </div>
+        <input className="paste search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('fool.search')} aria-label={t('fool.search')} maxLength={40} />
+        {/* The student's own stage: a 13-year-old asked to pick among logarithms and derivatives is being scared, not invited. */}
+        {units.map(({ unit, skills }) => (
+          <div key={unit.id} className="stack-s">
+            <span className="eyebrow">{tx(unit.title)}</span>
+            <div className="stack list">
+              {skills.map((family) => <SkillRow key={family.id} family={family} onOpen={() => onOpen(family.id)} />)}
+            </div>
+          </div>
+        ))}
+        {units.length === 0 && <p className="muted">{t('fool.none')}</p>}
       </main>
     </>
   );

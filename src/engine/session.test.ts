@@ -239,6 +239,63 @@ describe('Fool Erra: a rule that is not in the library', () => {
     expect(session.rulesTried).toBe(first.tried + 1234);
   });
 
+  it('counts its proof only over the kind of exercise a worked-out rule covers', () => {
+    // A tester saw "it reproduces 4 of your 7" for a rule that reproduced every answer of its
+    // kind: the other three were another kind of exercise, about which the rule says nothing.
+    const multiply = families.find((f) => f.id === 'frac-mult')!;
+    // Multiply the tops, add the bottoms: not in the library.
+    const student = (p: Problem) => `${n(p, 'a') * n(p, 'c')}/${n(p, 'b') + n(p, 'd')}`;
+    let checked = 0;
+    for (let seed = 1; seed < 300 && checked < 5; seed++) {
+      const session = new SkillSession(multiply, { seed });
+      play(session, student, 8);
+      const examples = session.searchExamples();
+      if (!examples) continue;
+      const found = synthesize(multiply, examples);
+      if (!found.rule) continue;
+      session.adoptRule(found.rule, found.tried);
+      if (!session.question) continue;
+      session.answer(student(session.question.problem));
+      if (session.phase !== 'bug') continue;
+      const lines = session.proof();
+      if (!lines.some((line) => !line.applies)) continue;
+      checked++;
+      for (const line of lines) {
+        if (line.turn.problem.tpl === lines[lines.length - 1].turn.problem.tpl) expect(line.applies).toBe(true);
+        else expect(line.applies, line.turn.problem.prompt).toBe(false);
+        if (!line.applies) expect(line.reproduces).toBe(false);
+      }
+      // Every wrong answer the rule speaks about, it reproduces.
+      expect(lines.filter((line) => line.applies && !line.turn.isRight).every((line) => line.reproduces)).toBe(true);
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('seals a question that changes a number its examples never changed, and so finds the whole rule', () => {
+    // A tester's rule was "a × c / (b + d)". On examples that all had 1 on top, the simplest rule
+    // that fits is "c / (b + d)". The question Erra seals then has another number on top, the
+    // seal fails, and the second search has the example it needs.
+    const multiply = families.find((f) => f.id === 'frac-mult')!;
+    const student = (p: Problem) => `${n(p, 'a') * n(p, 'c')}/${n(p, 'b') + n(p, 'd')}`;
+    let checked = 0;
+    for (let seed = 1; seed < 4000 && checked < 3; seed++) {
+      const session = new SkillSession(multiply, { seed, fool: true });
+      play(session, student, HUNT_MIN);
+      if (!session.turns.every((turn) => n(turn.problem, 'a') === 1)) continue;
+      const first = synthesize(multiply, session.searchExamples()!);
+      if (!first.rule || first.rule.code.includes('a')) continue;
+      checked++;
+      session.adoptRule(first.rule, first.tried);
+      const sealed = session.question!.problem;
+      expect(n(sealed, 'a'), sealed.prompt).not.toBe(1);
+      session.answer(student(sealed));
+      expect(session.phase).toBe('unsure');
+      const second = synthesize(multiply, session.searchExamples()!);
+      expect(second.rule?.code).toContain('a');
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
   it('keeps to one kind of exercise so the rule can be worked out', () => {
     const session = new SkillSession(orderOfOperations, { seed: 23, fool: true });
     play(session, () => '1');

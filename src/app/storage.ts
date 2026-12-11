@@ -1,6 +1,6 @@
 import type { Lang } from '../i18n/tr';
 import { LANGS } from '../i18n/ui';
-import type { Exam } from '../engine/exam';
+import type { Exam } from '../engine/examPlan';
 import type { StageId } from '../packs/curriculum';
 
 // What Errata remembers, and where: only on this device, with no account.
@@ -12,6 +12,8 @@ export interface SkillRecord {
   status: SkillStatus;
   /** The bug that was found, when there was one. */
   bugId: string | null;
+  /** A rule of the student's own that Erra worked out (its code), when the bug was not in the library. */
+  own?: string;
   /** Day of the last visit, as YYYY-MM-DD. */
   day: string;
 }
@@ -33,12 +35,12 @@ export interface Settings {
  * What a visit leaves on record. A bug that was found is never forgotten: a later visit where it
  * no longer shows counts as having patched it, and a visit that could not tell changes nothing.
  */
-export function remember(before: SkillRecord | undefined, status: SkillStatus, bugId: string | null, day: string): SkillRecord {
-  if (bugId === null && before?.bugId) {
-    if (status === 'clean') return { status: 'patched', bugId: before.bugId, day };
+export function remember(before: SkillRecord | undefined, status: SkillStatus, bugId: string | null, day: string, own?: string): SkillRecord {
+  if (bugId === null && !own && before && (before.bugId || before.own)) {
+    if (status === 'clean') return { status: 'patched', bugId: before.bugId, ...(before.own ? { own: before.own } : {}), day };
     if (status === 'unsure') return before;
   }
-  return { status, bugId, day };
+  return { status, bugId, ...(own ? { own } : {}), day };
 }
 
 /** How the bet of the first visit went: the student wrote what Erra had sealed, the right answer, or something else. */
@@ -97,6 +99,8 @@ export function migrate(stored: unknown, lang: Lang): Progress {
       status: record.status as SkillStatus,
       bugId: typeof record.bugId === 'string' ? record.bugId : null,
       day: typeof record.day === 'string' && DAY.test(record.day) ? record.day : '1970-01-01',
+      // A rule's code is short; anything else is not one.
+      ...(typeof record.own === 'string' && record.own.length > 0 && record.own.length <= 200 && typeof record.bugId !== 'string' ? { own: record.own } : {}),
     };
   }
 

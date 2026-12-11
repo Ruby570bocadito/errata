@@ -59,6 +59,26 @@ describe('what is stored on the device', () => {
     expect(remember(undefined, 'clean', null, '2026-12-12')).toEqual({ status: 'clean', bugId: null, day: '2026-12-12' });
   });
 
+  it('keeps a rule of the student’s own by its code, and never forgets it either', () => {
+    // A tester left a visit from the card of a rule Erra had worked out, and it was lost.
+    const own = remember(undefined, 'alive', null, '2026-12-11', 'a * c / (b + d)');
+    expect(own).toEqual({ status: 'alive', bugId: null, own: 'a * c / (b + d)', day: '2026-12-11' });
+    expect(remember(own, 'clean', null, '2026-12-12')).toEqual({ status: 'patched', bugId: null, own: 'a * c / (b + d)', day: '2026-12-12' });
+    expect(remember(own, 'unsure', null, '2026-12-12')).toBe(own);
+    // Read back from the device: a short code is kept; anything else is not a code.
+    const read = migrate({
+      v: 2, onboarded: true, bet: null, settings: {}, exam: null,
+      skills: {
+        'frac-mult': { status: 'alive', bugId: null, own: 'a * c / (b + d)', day: '2026-12-11' },
+        'frac-add': { status: 'alive', bugId: null, own: 'x'.repeat(500), day: '2026-12-11' },
+        'frac-sub': { status: 'alive', bugId: 'frac-sub/tops-and-bottoms', own: 'a', day: '2026-12-11' },
+      },
+    }, 'en');
+    expect(read.skills['frac-mult'].own).toBe('a * c / (b + d)');
+    expect(read.skills['frac-add'].own).toBeUndefined();
+    expect(read.skills['frac-sub'].own).toBeUndefined();
+  });
+
   it('trusts nothing it reads: damaged entries become defaults or are left out', () => {
     const damaged = {
       v: 2,

@@ -77,8 +77,9 @@ mistyped one is turned away (`src/app/classCode.ts`, tests in `classCode.test.ts
 - **Five languages.** English and Spanish, and French, Portuguese and Arabic marked as beta:
   those three were translated by AI and have not been read by a native speaker yet. Arabic is
   drawn right to left, with the maths inside each sentence kept in its own order.
-- **Nothing to sign up for and nothing leaves the phone.** Progress is stored on the device;
-  what you type is never stored.
+- **Nothing to sign up for and nothing leaves the phone.** Progress is stored on the device.
+  What you type is kept only while a visit is in progress, in the open tab, so that a reload
+  does not lose it, and it is deleted when the visit ends or the tab is closed.
 
 ## Numbers, and what they are
 
@@ -121,6 +122,8 @@ figure was made, its command, seed, commit and saved file: [RESULTS.md](RESULTS.
 - Checked in a desktop browser at phone sizes (Lighthouse 13.8, first screen: accessibility 100,
   best practices 100). Not yet on a range of real phones, and not yet with a real screen reader.
 - Three decimal skills cannot take an exercise typed by the student.
+- In subtracting fractions every result is positive, so a rule that takes the smaller fraction
+  from the larger writes the right answer there and cannot be caught (a tester found this).
 - French, Portuguese and Arabic are machine translations nobody has reviewed. Exam mode reads
   notes written in English or Spanish only. Reading aloud depends on the voices a device has.
 
@@ -203,7 +206,9 @@ Errata has no server, no accounts and no analytics. That is enforced and shown, 
   Tests run the commands in a real shell and in PowerShell. The green "fingerprint matches" line
   inside the app is the app checking itself: the proof is the fingerprint you copied beforehand.
 - **It works with no connection** once opened: a small service worker keeps the app's own files.
-  Progress stays on the device; what is typed is never stored.
+  Progress stays on the device. The answers of a visit in progress are kept in the tab's own
+  storage (`sessionStorage`, `src/app/resume.ts`), checked when read back like everything else,
+  and deleted when the visit ends or the tab is closed.
 - **Stored data is not trusted.** What the app reads back from the device is checked field by
   field, and an error while drawing a screen leads to a rescue screen, not a blank page.
 - Every push runs types, tests, a search for keys and tokens, `npm audit`, the build and a size

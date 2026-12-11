@@ -117,3 +117,5 @@ details.pick > .stack-s + .stack-s { margin-top: 10px; }
 .room-bar { height: 12px; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); overflow: hidden; }
 .room-bar i { display: block; height: 100%; background: var(--red); }
 .wing-teacher { margin-top: 10px; color: var(--muted); }
+/* A one-line search box, in the same style as the pasted-text box. */
+.paste.search { min-height: 0; resize: none; }

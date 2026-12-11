@@ -91,7 +91,7 @@ export function ClassCheck({ skills, check, onResult, onDone }: {
   skills: string[];
   /** The check's number, from the teacher's link (0 when it had none). */
   check: number;
-  onResult: (familyId: string, status: SkillStatus, bugId: string | null) => void;
+  onResult: (familyId: string, status: SkillStatus, bugId: string | null, own?: string) => void;
   onDone: () => void;
 }) {
   const [saved] = useState(() => (skills.length ? loadCheck(skills, check) : null));
@@ -150,13 +150,14 @@ export function ClassCheck({ skills, check, onResult, onDone }: {
         family={familyById(id)}
         back={t(step.index === last ? 'class.toCode' : 'class.next')}
         moveOnFromBug
+        resumeKey={`class:${skills.join('.')}:${check}:${step.index}:${step.run}`}
         leaving={{ text: t('class.leave.text'), button: t(step.index === last ? 'class.toCode' : 'class.leave.button') }}
         onSummary={(summary) => {
           summaries.current[step.index] = summary;
           saveCheck(skills, check, { step, results, summaries: summaries.current, tag });
         }}
         onExit={() => afterVisit(step.index)}
-        onResult={(status, bugId) => onResult(id, status, bugId)}
+        onResult={(status, bugId, own) => onResult(id, status, bugId, own)}
         onRestart={() => setStep({ name: 'visit', index: step.index, run: step.run + 1 })}
       />
     );

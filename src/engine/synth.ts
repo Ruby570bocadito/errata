@@ -134,6 +134,8 @@ function atoms(profile: SynthProfile, envs: Env[]): Node[] {
 }
 
 const vectorKey = (vals: Q[]): string => vals.map(keyOf).join('|');
+/** How many different numbers of the question a formula uses (its one-letter names). */
+const numbersIn = (code: string): number => new Set(code.match(/\b[a-z]\b/g) ?? []).size;
 
 interface Found {
   node: Node;
@@ -159,8 +161,13 @@ function* search(envs: Env[], targets: Q[], profile: SynthProfile): Generator<nu
     const key = vectorKey(node.vals);
     const known = seen.get(key);
     if (known) {
-      // Same results as an earlier formula: keep the new one only if it is as small and reads better.
-      if (known.size !== size || levels[size][known.index].cost <= node.cost) return;
+      // Same results as an earlier formula: keep the new one only if it is as small and reads
+      // better, or reads as well and uses more of the question's numbers. On exercises whose two
+      // bottoms are equal, "b + b" and "b + d" give the same results; a tester was shown the
+      // first, which reads like a different rule.
+      const current = levels[size][known.index];
+      if (known.size !== size) return;
+      if (!(node.cost < current.cost || (node.cost === current.cost && numbersIn(node.code) > numbersIn(current.code)))) return;
       levels[size][known.index] = node;
     } else {
       seen.set(key, { size, index: levels[size].length });

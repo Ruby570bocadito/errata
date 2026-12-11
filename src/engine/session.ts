@@ -81,6 +81,11 @@ export interface ProofLine {
   bugAnswer: Out;
   /** The bug reproduces exactly what the student wrote. */
   reproduces: boolean;
+  /**
+   * The bug says something about this exercise. A rule Erra worked out itself covers only the
+   * kind of exercise it learned from; on another kind it says nothing, which is not a miss.
+   */
+  applies: boolean;
 }
 
 export interface SessionOptions {
@@ -208,8 +213,10 @@ export class SkillSession {
     return this.turns
       .filter((t) => t.phase === 'hunt' || t.phase === 'call')
       .map((turn) => {
-        const bugAnswer = bug.apply(turn.problem) ?? turn.right;
-        return { turn, bugAnswer, reproduces: bugAnswer.key === turn.key };
+        const out = bug.apply(turn.problem);
+        const applies = out !== null || bug !== this.customRule;
+        const bugAnswer = out ?? turn.right;
+        return { turn, bugAnswer, applies, reproduces: applies && bugAnswer.key === turn.key };
       });
   }
 
@@ -233,6 +240,20 @@ export class SkillSession {
   }
 
   /** In "Fool Erra" every question is of the same kind as the first one. */
+  /**
+   * For a rule Erra worked out itself, the question it seals changes a number that never changed
+   * in the answers it learned from. A rule found on examples that all had 1 on top may have left
+   * that number out ("c / (b + d)" for "a × c / (b + d)"): here the seal catches it, and the next
+   * search has the example it needs. Found by a tester.
+   */
+  private unlikeItsExamples(candidates: Problem[]): Problem | undefined {
+    const rule = this.customRule!;
+    const seen = this.turns.filter((t) => rule.apply(t.problem) !== null).map((t) => t.problem.data);
+    if (seen.length === 0) return candidates[0];
+    const fixed = Object.keys(seen[0]).filter((key) => seen.every((data) => data[key] === seen[0][key]));
+    return candidates.find((p) => fixed.some((key) => key in p.data && p.data[key] !== seen[0][key])) ?? candidates[0];
+  }
+
   private sameKind(p: Problem): boolean {
     return !this.fool || this.turns.length === 0 || p.tpl === this.turns[0].problem.tpl;
   }
@@ -293,7 +314,8 @@ export class SkillSession {
   private callProblem(): Problem | undefined {
     const candidates = this.showing(8);
     const bug = this.bug;
-    if (!bug || (this.customRule && this.customRule.id === this.bugId)) return candidates[0];
+    if (!bug) return candidates[0];
+    if (this.customRule && this.customRule.id === this.bugId) return this.unlikeItsExamples(candidates);
     const belief = this.diagnoser.posterior();
     const rivals = this.family.rules.filter((rule) => rule.id !== bug.id && (belief[rule.id] ?? 0) >= 0.02);
     if (rivals.length === 0) return candidates[0];

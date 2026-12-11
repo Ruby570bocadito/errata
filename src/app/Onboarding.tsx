@@ -178,11 +178,12 @@ function How({ onDone }: { onDone: () => void }) {
             )}
           </div>
           <p className="subtitle center">{t(HOW[page].line)}</p>
+          {page === 2 && <p className="small muted center">{t('intro.colors')}</p>}
           {page === 2 && <p className="note center">{t('first.calm')}</p>}
           <div className="dots how-dots" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i <= page ? 'on' : ''} />)}</div>
           <button className="btn primary" onClick={next}>{t('first.next')}</button>
         </div>
-        {page < 2 && <button className="link" onClick={onDone}>{t('intro.skip')}</button>}
+        <button className="link" onClick={onDone}>{t('intro.skip')}</button>
       </main>
     </>
   );

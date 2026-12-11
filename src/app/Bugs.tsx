@@ -23,14 +23,26 @@ interface Props {
 }
 
 export function BugsScreen({ progress, onOpen, onToday, onFool }: Props) {
+  // A library bug, or a rule of the student's own that Erra worked out (kept as its code).
   const bugs = Object.entries(progress.skills)
-    .filter(([, record]) => record.bugId)
-    .map(([familyId, record]) => ({ family: families.find((f) => f.id === familyId), record, rule: ruleById(record.bugId!) }))
-    .filter((entry) => entry.family && entry.rule)
+    .filter(([, record]) => record.bugId || record.own)
+    .map(([familyId, record]) => {
+      const rule = record.bugId ? ruleById(record.bugId) : undefined;
+      return {
+        id: rule?.id ?? `${familyId}/own`,
+        family: families.find((f) => f.id === familyId),
+        record,
+        name: rule ? tx(rule.name) : t('bug.ownRule'),
+        plain: rule ? decimals(tx(rule.plain)) : t('bugs.ownPlain'),
+        code: rule?.code ?? record.own ?? '',
+        known: !!rule,
+      };
+    })
+    .filter((entry) => entry.family && (entry.known || entry.code))
     .sort((a, b) => Number(a.record.status === 'patched') - Number(b.record.status === 'patched'));
   const patched = bugs.filter((b) => b.record.status === 'patched').length;
   const [openId, setOpenId] = useState<string | null>(null);
-  const open = bugs.find((b) => b.rule!.id === openId) ?? bugs[0];
+  const open = bugs.find((b) => b.id === openId) ?? bugs[0];
 
   return (
     <main className="content with-tabs">
@@ -49,26 +61,26 @@ export function BugsScreen({ progress, onOpen, onToday, onFool }: Props) {
       ) : (
         <>
           <div className="stickers">
-            {bugs.map(({ record, rule }, i) => (
-              <button key={rule!.id} className={`bug-sticker${open?.rule === rule ? ' on' : ''}`} style={{ ['--tilt' as string]: `${[-3, 2, -1, 3, -2][i % 5]}deg` }} onClick={() => setOpenId(rule!.id)} aria-pressed={open?.rule === rule}>
-                <BugFace id={rule!.id} patched={record.status === 'patched'} size={56} />
-                <span>{tx(rule!.name)}</span>
+            {bugs.map(({ id, record, name }, i) => (
+              <button key={id} className={`bug-sticker${open?.id === id ? ' on' : ''}`} style={{ ['--tilt' as string]: `${[-3, 2, -1, 3, -2][i % 5]}deg` }} onClick={() => setOpenId(id)} aria-pressed={open?.id === id}>
+                <BugFace id={id} patched={record.status === 'patched'} size={56} />
+                <span>{name}</span>
               </button>
             ))}
           </div>
           {open && (
-            <div className="card stack-s" key={open.rule!.id}>
+            <div className="card stack-s" key={open.id}>
               <div className="bug-head">
-                <BugFace id={open.rule!.id} patched={open.record.status === 'patched'} size={48} />
+                <BugFace id={open.id} patched={open.record.status === 'patched'} size={48} />
                 <div>
-                  <h2 className="subtitle">{tx(open.rule!.name)}</h2>
+                  <h2 className="subtitle">{open.name}</h2>
                   <div className="tiny muted">{tx(open.family!.title)} · {t(open.record.status === 'patched' ? 'bugs.patched' : 'bugs.alive')} · {shortDay(open.record.day, progress.settings.lang)}</div>
                 </div>
               </div>
-              <p>{decimals(tx(open.rule!.plain))}</p>
-              <details className="verify">
+              <p>{open.plain}</p>
+              <details className="verify" open={!open.known}>
                 <summary>{t('bugs.code')}</summary>
-                <div className="code" dir="ltr">{open.rule!.code}</div>
+                <div className="code" dir="ltr">{open.code}</div>
               </details>
               <button className={open.record.status === 'patched' ? 'btn' : 'btn primary'} onClick={() => onOpen(open.family!.id)}>
                 {t(open.record.status === 'patched' ? 'bugs.rematch' : 'bugs.patch')}
@@ -91,5 +103,5 @@ export function BugsScreen({ progress, onOpen, onToday, onFool }: Props) {
 }
 
 /** Used by the tab bar: how many bugs are still alive. */
-export const aliveCount = (progress: Progress): number => Object.values(progress.skills).filter((record) => record.bugId && record.status === 'alive').length;
+export const aliveCount = (progress: Progress): number => Object.values(progress.skills).filter((record) => (record.bugId || record.own) && record.status === 'alive').length;
 
