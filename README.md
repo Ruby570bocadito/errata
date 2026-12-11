@@ -37,6 +37,21 @@ You do not have to trust this page. Open https://errata-two.vercel.app on a phon
 
 Add `#demo` to the address for a clean start with the same questions every time.
 
+## For a whole class, without collecting anything
+
+A teacher opens `#profe` (or "Prepare a class check" in Settings), picks one to three stops and
+shares a link or a QR. Each student does the stops on their own phone and, when Erra names a bug,
+says whether they recognise it. At the end they get a short code, such as `65RG-GTAG-06C`, which
+holds the results and nothing else: which skill, what Erra concluded, how many predictions it
+sealed and whether one came true, and whether the student recognised the rule. No name, no
+answers, no device. The student sends it only if they want, by whatever the class already uses.
+The teacher pastes the codes, or the whole class chat, and sees the class: which bugs, how many
+students, what to explain again, and how many of Erra's sealed predictions came true in that room.
+
+Nothing is stored and nothing is sent. The check is in the part of the address after `#`, which
+browsers never send to a server. Codes have a checksum, so a mistyped one is turned away
+(`src/app/classCode.ts`, tests in `classCode.test.ts`).
+
 ## Three numbers, and what they are
 
 | | | |
@@ -215,7 +230,7 @@ The table above looks at one prediction. This one plays the whole visit (`npm ru
   the question Erra seals is chosen so that the other bugs still in the running would write
   something else. Results: `benchmarks/visits-2026-12-11.json`.
 
-## Mistakes Errata was never shown (December 12, 2026)
+## Mistakes Errata was never shown (December 11, 2026)
 
 Every number above uses students who follow rules from Errata's own library, so it can only show
 that Errata finds what it already knows. For this test, the author of the second answer key, who
@@ -294,6 +309,9 @@ Errata has no server, no accounts and no analytics. That is enforced and shown, 
   build and the development server do not have it.
 - **The build:** dependencies are locked and audited by the CI workflow. Only two ship to the
   browser, React and React DOM, and the app's own code calls no other server.
+- **Class codes:** made on the student's phone, sent only by the student, and holding only results
+  (skill, outcome, bug, number of sealed predictions, whether the rule was recognised) plus a random
+  8-bit tag. Anyone who sees a code learns those results, so it carries no name.
 - **Not protected:** a shared or unlocked phone (anyone holding it can read the progress), a
   hostile browser extension, and a student who looks up the answer. The seal proves when the
   prediction was made, not that it was clever.

@@ -101,3 +101,19 @@ details.pick > .stack-s + .stack-s { margin-top: 10px; }
 .bug-sticker { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; background: var(--paper); border: 2px solid var(--line); border-radius: var(--r-m); font-weight: 800; font-size: var(--t-12); line-height: 1.15; text-align: center; cursor: pointer; transform: rotate(var(--tilt, 0deg)); transition: transform 120ms var(--ease); }
 .bug-sticker.on { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); transform: rotate(0deg); }
 .bug-sticker:active { transform: scale(.96); }
+
+/* ---------- class check ---------- */
+.class-code { font: 800 calc(30px * var(--scale)) / 1.1 var(--mono); letter-spacing: .06em; text-align: center; padding: 14px 8px; background: var(--sun-soft); border: 2px dashed var(--ink); border-radius: var(--r-m); overflow-wrap: anywhere; user-select: all; }
+.class-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.class-actions .copy-btn { align-self: auto; margin-top: 0; }
+.class-says, .class-stops { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; }
+.class-stops li { font-weight: 800; font-size: var(--t-18); }
+.qr { width: min(100%, 260px); height: auto; align-self: center; border: 2px solid var(--ink); border-radius: var(--r-s); }
+.room-link { font: 700 var(--t-12) var(--mono); overflow-wrap: anywhere; color: var(--muted); text-align: center; }
+.room-record { display: flex; flex-direction: column; gap: 4px; padding: 12px; background: var(--green-soft); border: 2px solid var(--green-ink); border-radius: var(--r-m); }
+.room-skill { padding-top: 10px; border-top: 2px solid var(--line); }
+.room-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 30% auto; align-items: center; gap: 8px; }
+.room-name { font-weight: 800; overflow-wrap: anywhere; }
+.room-bar { height: 12px; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); overflow: hidden; }
+.room-bar i { display: block; height: 100%; background: var(--red); }
+.wing-teacher { margin-top: 10px; color: var(--muted); }

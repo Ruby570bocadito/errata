@@ -1,6 +1,7 @@
 import { Children, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { parseAnswer } from '../engine/answers';
 import { HUNT_MIN, PATCH_STREAK, SkillSession, verifySeal, type Phase, type Question, type Turn } from '../engine/session';
+import type { StopOutcome } from './classCode';
 import { readMistake } from '../engine/entry';
 import { MAX_NUMBERS, synthesizeSteps, type SynthExample, type SynthOutcome } from '../engine/synth';
 import type { Family, Problem, Rule } from '../engine/types';
@@ -72,13 +73,45 @@ interface Props {
   onExit: () => void;
   onResult: (status: SkillStatus, bugId: string | null) => void;
   onRestart: () => void;
+  /** Told, as the visit is left, what came of it (a class check collects these). */
+  onSummary?: (summary: VisitSummary) => void;
+  /** Once the bug is named, offer to move on as well as to fix it (a class check is short). */
+  moveOnFromBug?: boolean;
 }
 
-export function Session({ family, fool = false, brought, known, back, onExit, onResult, onRestart }: Props) {
+/** What a visit came to, for a class check: the outcome and Erra's sealed predictions. */
+export interface VisitSummary {
+  outcome: StopOutcome;
+  bugId: string | null;
+  /** Predictions of a wrong answer sealed while diagnosing (the 'call' questions). */
+  sealed: number;
+  matched: boolean;
+}
+
+export function summarize(session: SkillSession): VisitSummary {
+  const calls = session.turns.filter((turn) => turn.phase === 'call');
+  const sealed = calls.length;
+  const matched = calls.some((turn) => turn.matched && !turn.isRight);
+  const custom = !!session.customRule && session.bugId === session.customRule.id;
+  const phase = session.phase;
+  if (custom && phase !== 'hunt' && phase !== 'call' && phase !== 'unsure') return { outcome: 'own', bugId: null, sealed, matched };
+  if (phase === 'patched') return { outcome: 'patched', bugId: session.bugId, sealed, matched };
+  if (phase === 'bug' || phase === 'teach' || phase === 'fix' || phase === 'retest' || phase === 'alive') return { outcome: 'bug', bugId: session.bugId, sealed, matched };
+  if (phase === 'clean') return { outcome: 'clean', bugId: null, sealed, matched };
+  if (phase === 'unsure') return { outcome: 'unsure', bugId: null, sealed, matched };
+  return { outcome: 'unfinished', bugId: null, sealed, matched };
+}
+
+export function Session({ family, fool = false, brought, known, back, onExit: exitTo, onResult, onRestart, onSummary, moveOnFromBug = false }: Props) {
   const backLabel = back ?? t('end.back');
   const ref = useRef<SkillSession | null>(null);
   if (!ref.current) ref.current = new SkillSession(family, { salt: randomSalt, fool, brought, known, seed: demoSeed });
   const session = ref.current;
+  // Every way out of the visit says first what came of it.
+  const onExit = () => {
+    onSummary?.(summarize(session));
+    exitTo();
+  };
 
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   const [value, setValue] = useState('');
@@ -341,6 +374,7 @@ export function Session({ family, fool = false, brought, known, back, onExit, on
             fool={fool}
             family={family}
             backLabel={backLabel}
+            moveOn={moveOnFromBug}
             unmasked={unmasked}
             onUnmask={() => { setUnmasked(true); setHop((n) => n + 1); window.scrollTo(0, 0); }}
             onNext={() => { session.startTeaching(); refresh(); }}
@@ -717,7 +751,7 @@ function Thinking({ family, examples, onDone }: { family: Family; examples: Synt
   );
 }
 
-function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUnmask, onNext, onRestart, onExit }: {
+function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUnmask, onNext, onRestart, onExit, moveOn = false }: {
   session: SkillSession;
   bug: Rule;
   custom: boolean;
@@ -730,6 +764,7 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
   onNext: () => void;
   onRestart: () => void;
   onExit: () => void;
+  moveOn?: boolean;
 }) {
   const proof = session.proof();
   const called = session.turns[session.turns.length - 1];
@@ -804,6 +839,7 @@ function BugCard({ session, bug, custom, fool, family, backLabel, unmasked, onUn
           <>
             <p className="note">{t('bug.notYou')}</p>
             <button className="btn primary" onClick={onNext}>{t('bug.fix')}</button>
+            {moveOn && <button className="link" onClick={onExit}>{backLabel}</button>}
           </>
         )}
       </div>

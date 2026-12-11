@@ -15,11 +15,27 @@ import { examPlanOf } from './examPlan';
 const ExamScreen = lazy(() => import('./Exam').then((m) => ({ default: m.ExamScreen })));
 const Mistake = lazy(() => import('./Mistake').then((m) => ({ default: m.Mistake })));
 const Gallery = lazy(() => import('./Gallery').then((m) => ({ default: m.Gallery })));
+const ClassCheck = lazy(() => import('./Class').then((m) => ({ default: m.ClassCheck })));
+const ClassRoom = lazy(() => import('./Class').then((m) => ({ default: m.ClassRoom })));
+
+/** Where a shared link points: a class check (#clase=…) or the teacher's screen (#profe). */
+function linkedView(): View | null {
+  if (typeof location === 'undefined') return null;
+  const skills = readCheckLink(location.hash);
+  if (skills) return { name: 'class', skills };
+  if (location.hash === '#profe' || location.hash === '#teacher') return { name: 'teacher' };
+  return null;
+}
+/** Once a shared link has been used, it is taken off the address, so reopening the app does not start it again. */
+const forgetLink = () => {
+  if (typeof history !== 'undefined' && location.hash) history.replaceState(null, '', location.pathname + location.search);
+};
 import { Onboarding } from './Onboarding';
 import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
 import { DEMO, demoLang } from './demo';
 import { useInstall } from './install';
+import { readCheckLink } from './classCode';
 import { knownOnly } from './known';
 import { setSound } from './sound';
 import { Bubble, focusMain } from './Say';
@@ -35,6 +51,9 @@ type View =
   | { name: 'mistake' }
   | { name: 'exam' }
   | { name: 'fool' }
+  /** A class check a teacher shared, and the teacher's own screen. */
+  | { name: 'class'; skills: string[] }
+  | { name: 'teacher' }
   | { name: 'session'; familyId: string; visit: number; fool: boolean; from?: From; brought?: { problem: Problem; raw: string } };
 
 const STAGE_IDS: StageId[] = ['primary', 'secondary', 'upper'];
@@ -45,7 +64,7 @@ export function App() {
   const [progress, setProgress] = useState<Progress>(() => (DEMO ? emptyProgress(demoLang) : knownOnly(loadProgress(deviceLang()))));
   const [tab, setTab] = useState<Tab>('today');
   // On the morning of an exam the app opens on what will try to catch you.
-  const [view, setView] = useState<View>(() => (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));
+  const [view, setView] = useState<View>(() => linkedView() ?? (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));
   const { settings } = progress;
 
   // Set before anything is drawn, so every phrase of this render comes out in the right language.
@@ -94,6 +113,22 @@ export function App() {
   let screen: ReactNode;
   if (typeof location !== 'undefined' && location.hash === '#erra') {
     screen = <Gallery />;
+  } else if (view.name === 'class') {
+    // A class check comes before everything else, the first-time screens included: the teacher
+    // is waiting. Whatever Erra finds is also kept in the student's own app.
+    screen = (
+      <ClassCheck
+        skills={view.skills}
+        onResult={(familyId, status, bugId) => update((p) => ({ ...p, skills: { ...p.skills, [familyId]: remember(p.skills[familyId], status, bugId, today()) } }))}
+        onDone={() => {
+          forgetLink();
+          setTab('today');
+          setView({ name: 'tabs' });
+        }}
+      />
+    );
+  } else if (view.name === 'teacher') {
+    screen = <ClassRoom stage={settings.stage} onExit={() => { forgetLink(); setView(progress.onboarded ? { name: 'settings' } : { name: 'tabs' }); }} />;
   } else if (!progress.onboarded || view.name === 'intro') {
     screen = (
       <Onboarding
@@ -154,6 +189,7 @@ export function App() {
         onSettings={setSettings}
         onBack={() => setView({ name: 'tabs' })}
         onIntro={() => setView({ name: 'intro' })}
+        onTeacher={() => setView({ name: 'teacher' })}
         onErase={() => {
           if (!DEMO) clearProgress();
           update((p) => ({ ...emptyProgress(p.settings.lang), onboarded: true, bet: p.bet, settings: p.settings }));
@@ -189,7 +225,7 @@ export function App() {
   const alive = aliveCount(progress);
   return (
     <>
-    <Sides />
+    <Sides onTeacher={() => setView({ name: 'teacher' })} />
     <div className={`app${settings.calm ? ' calm' : ''}`}>
       {/* A new screen fades in; the bar below stays where it is. */}
       <div className="screen" key={view.name === 'tabs' ? `tab-${tab}` : view.name === 'session' ? `session-${view.familyId}-${view.visit}` : view.name}>
@@ -249,12 +285,13 @@ function SkillRow({ family, onOpen }: { family: Family; onOpen: () => void }) {
 
 // ---------- settings ----------
 
-function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, onErase }: {
+function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, onTeacher, onErase }: {
   settings: Settings;
   hasProgress: boolean;
   onSettings: (patch: Partial<Settings>) => void;
   onBack: () => void;
   onIntro: () => void;
+  onTeacher: () => void;
   onErase: () => void;
 }) {
   const [armed, setArmed] = useState(false);
@@ -313,6 +350,12 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
           <details className="verify"><summary>{t('settings.about')}</summary><p>{t('settings.aboutText')}</p></details>
         </div>
 
+        <div className="card stack-s">
+          <span className="field-label">{t('room.forTeachers')}</span>
+          <span className="small muted">{t('room.hello')}</span>
+          <button className="btn" onClick={onTeacher}>{t('room.open')}</button>
+        </div>
+
         <button className="btn" onClick={onIntro}>{t('intro.again')}</button>
 
         <button className="link" onClick={() => (armed ? (onErase(), setArmed(false), setErased(true)) : setArmed(true))}>
@@ -368,7 +411,7 @@ const Gear = () => (
  * On a wide screen the app is a column in the middle, as on a phone. The space beside it says
  * what this is and that it is made for a phone. On a phone none of this exists.
  */
-function Sides() {
+function Sides({ onTeacher }: { onTeacher: () => void }) {
   const host = typeof location !== 'undefined' && location.protocol.startsWith('http') ? location.host : '';
   return (
     <>
@@ -385,6 +428,8 @@ function Sides() {
         <aside className="wing wing-end">
           <p>{t('side.phone')}</p>
           <code dir="ltr">{host}</code>
+          <p className="wing-teacher">{t('room.forTeachers')}</p>
+          <button type="button" className="btn" onClick={onTeacher}>{t('room.open')}</button>
         </aside>
       )}
     </>

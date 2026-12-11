@@ -1,0 +1,341 @@
+import { useMemo, useRef, useState } from 'react';
+import qrcode from 'qrcode-generator';
+import { tx } from '../i18n/tr';
+import { t, type UiKey } from '../i18n/ui';
+import { stageById, type StageId } from '../packs/curriculum';
+import { familyById, ruleById } from '../packs/index';
+import { CODE_TABLE_V1, encodeClassCode, findClassCodes, type Recognised, type StopResult } from './classCode';
+import { CopyButton } from './Copy';
+import { BugFace, Erra } from './Erra';
+import { Bubble } from './Say';
+import { Session, decimals, type VisitSummary } from './Session';
+import type { SkillStatus } from './storage';
+
+// A class check, on both sides.
+//
+// The student opens a link their teacher shared (#clase=skill.skill), does one visit per stop,
+// says whether they recognise the rule Erra named, and ends with a short code. The code holds the
+// results and nothing else; it leaves the phone only if the student sends it.
+//
+// The teacher picks the stops, shares the link (or shows its QR), and later pastes the codes, or
+// the whole class chat, to see the class: which bugs, how many, what to explain again, and how
+// many of Erra's sealed predictions came true. Nothing is stored and nothing is sent.
+
+const STAGE_IDS: StageId[] = ['primary', 'secondary', 'upper'];
+
+/** A random number from 0 to 255 for the code's tag, from the browser's cryptographic source. */
+function randomTag(): number {
+  const byte = new Uint8Array(1);
+  crypto.getRandomValues(byte);
+  return byte[0];
+}
+
+const share = (text: string) => {
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') void navigator.share({ text }).catch(() => {});
+};
+const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+// ---------------------------------------------------------------- the student
+
+type Step = { name: 'intro' } | { name: 'visit'; index: number; run: number } | { name: 'recognise'; index: number } | { name: 'code' };
+
+export function ClassCheck({ skills, onResult, onDone }: {
+  skills: string[];
+  onResult: (familyId: string, status: SkillStatus, bugId: string | null) => void;
+  onDone: () => void;
+}) {
+  const [step, setStep] = useState<Step>({ name: 'intro' });
+  const [results, setResults] = useState<StopResult[]>([]);
+  const summaries = useRef<Record<number, VisitSummary>>({});
+  const tag = useMemo(randomTag, []);
+  const last = skills.length - 1;
+
+  const next = (index: number) => setStep(index >= last ? { name: 'code' } : { name: 'visit', index: index + 1, run: 0 });
+  const record = (index: number, recognised: Recognised) => {
+    const summary = summaries.current[index] ?? { outcome: 'unfinished', bugId: null, sealed: 0, matched: false };
+    const result: StopResult = { skill: skills[index], outcome: summary.outcome, bugId: summary.bugId, sealed: summary.sealed, matched: summary.matched, recognised };
+    setResults((all) => {
+      const copy = [...all];
+      copy[index] = result;
+      return copy;
+    });
+    next(index);
+  };
+  const afterVisit = (index: number) => {
+    const summary = summaries.current[index];
+    // When Erra named a bug, the student says whether they recognise it: what a teacher, and
+    // the people who made Errata, most want to know.
+    if (summary && (summary.outcome === 'bug' || summary.outcome === 'patched') && summary.bugId) setStep({ name: 'recognise', index });
+    else record(index, 'not asked');
+  };
+
+  if (step.name === 'visit') {
+    const id = skills[step.index];
+    return (
+      <Session
+        key={`${id}-${step.run}`}
+        family={familyById(id)}
+        back={t(step.index === last ? 'class.toCode' : 'class.next')}
+        moveOnFromBug
+        onSummary={(summary) => (summaries.current[step.index] = summary)}
+        onExit={() => afterVisit(step.index)}
+        onResult={(status, bugId) => onResult(id, status, bugId)}
+        onRestart={() => setStep({ name: 'visit', index: step.index, run: step.run + 1 })}
+      />
+    );
+  }
+
+  const header = (
+    <header className="top">
+      <button className="icon-btn" onClick={onDone} aria-label={t('nav.close')}>✕</button>
+      <div className="meter">
+        <div className="meter-label">{t('class.title')}</div>
+        <h1 className="subtitle">{step.name === 'code' ? t('class.code.title') : step.name === 'recognise' ? tx(familyById(skills[step.index]).title) : t('class.stops', skills.length)}</h1>
+      </div>
+    </header>
+  );
+
+  if (step.name === 'recognise') {
+    const summary = summaries.current[step.index];
+    const rule = summary?.bugId ? ruleById(summary.bugId) : undefined;
+    return (
+      <>
+        {header}
+        <section className="stage side">
+          <Bubble text={t('class.recognise.erra')} />
+          <Erra pose="think" size={96} />
+        </section>
+        <main className="content">
+          <div className="card stack">
+            {rule && (
+              <div className="stack-s">
+                <span className="eyebrow">{t('class.recognise.said')}</span>
+                <div className="bug-head">
+                  <BugFace id={rule.id} size={48} />
+                  <h2 className="title">{tx(rule.name)}</h2>
+                </div>
+                <p className="subtitle">{decimals(tx(rule.plain))}</p>
+              </div>
+            )}
+            <h3 className="subtitle">{t('class.recognise.question')}</h3>
+            <div className="stack-s">
+              <button className="btn primary" onClick={() => record(step.index, 'yes')}>{t('class.recognise.yes')}</button>
+              <button className="btn" onClick={() => record(step.index, 'no')}>{t('class.recognise.no')}</button>
+              <button className="link" onClick={() => record(step.index, 'not sure')}>{t('class.recognise.unsure')}</button>
+            </div>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  if (step.name === 'code') {
+    const done = skills.map((skill, index) => results[index] ?? { skill, outcome: 'unfinished' as const, bugId: null, sealed: 0, matched: false, recognised: 'not asked' as const });
+    const code = encodeClassCode(done, tag);
+    return (
+      <>
+        {header}
+        <section className="stage side">
+          <Bubble text={t('class.code.erra')} />
+          <Erra pose="cheer" size={96} />
+        </section>
+        <main className="content">
+          <div className="card stack">
+            <span className="eyebrow">{t('class.code.yours')}</span>
+            <div className="class-code" dir="ltr">{code}</div>
+            <div className="class-actions">
+              <CopyButton text={code} />
+              {canShare && <button type="button" className="copy-btn" onClick={() => share(t('class.code.message', code))}>{t('class.code.share')}</button>}
+            </div>
+            <div className="stack-s">
+              <span className="eyebrow">{t('class.code.says')}</span>
+              <ul className="class-says">
+                {done.map((stop) => <li key={stop.skill}><strong>{tx(familyById(stop.skill).title)}</strong>: {outcomeText(stop)}</li>)}
+              </ul>
+            </div>
+            <p className="note">{t('class.code.private')}</p>
+            <button className="btn go" onClick={onDone}>{t('class.code.done')}</button>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {header}
+      <section className="stage side">
+        <Bubble text={t('class.hello')} />
+        <Erra pose="wave" size={96} />
+      </section>
+      <main className="content">
+        <div className="card stack">
+          <span className="eyebrow">{t('class.intro.title')}</span>
+          <ol className="class-stops">
+            {skills.map((id) => <li key={id}>{tx(familyById(id).title)}</li>)}
+          </ol>
+          <p className="small muted">{t('class.intro.how')}</p>
+          <button className="btn primary" onClick={() => setStep({ name: 'visit', index: 0, run: 0 })}>{t('class.intro.start')}</button>
+        </div>
+      </main>
+    </>
+  );
+}
+
+/** One stop of a code, in words. */
+function outcomeText(stop: StopResult): string {
+  const rule = stop.bugId ? ruleById(stop.bugId) : undefined;
+  const name = rule ? tx(rule.name) : '';
+  const sealed = stop.sealed === 0 ? '' : ` ${t(stop.matched ? 'class.says.hit' : 'class.says.miss', stop.sealed)}`;
+  if (stop.outcome === 'bug') return t('class.says.bug', name) + sealed;
+  if (stop.outcome === 'patched') return t('class.says.patched', name) + sealed;
+  if (stop.outcome === 'clean') return t('class.says.clean');
+  if (stop.outcome === 'own') return t('class.says.own') + sealed;
+  if (stop.outcome === 'unsure') return t('class.says.unsure') + sealed;
+  return t('class.says.unfinished');
+}
+
+// ---------------------------------------------------------------- the teacher
+
+export function ClassRoom({ stage: startStage, onExit }: { stage: StageId; onExit: () => void }) {
+  const [stage, setStage] = useState<StageId>(startStage);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [pasted, setPasted] = useState('');
+  const toggle = (id: string) => setChosen((now) => (now.includes(id) ? now.filter((x) => x !== id) : now.length >= 3 ? now : [...now, id]));
+  const link = chosen.length ? `${location.href.split('#')[0]}#clase=${chosen.join('.')}` : '';
+  const found = useMemo(() => (pasted.trim() ? findClassCodes(pasted) : null), [pasted]);
+
+  return (
+    <>
+      <header className="top">
+        <button className="icon-btn" onClick={onExit} aria-label={t('nav.close')}>✕</button>
+        <div className="meter"><h1 className="subtitle">{t('room.title')}</h1></div>
+      </header>
+      <section className="stage side">
+        <Bubble text={t('room.hello')} />
+        <Erra pose="point" size={96} />
+      </section>
+      <main className="content">
+        <div className="card stack">
+          <span className="eyebrow">{t('room.step1')}</span>
+          <div className="tabs" role="group" aria-label={t('settings.stage')}>
+            {STAGE_IDS.map((id) => (
+              <button key={id} type="button" className="tab" aria-pressed={stage === id} onClick={() => setStage(id)}>{t(`stage.${id}` as UiKey)}</button>
+            ))}
+          </div>
+          {stageById(stage).units.map((unit) => (
+            <div key={unit.id} className="stack-s">
+              <span className="tiny muted">{tx(unit.title)}</span>
+              <div className="looks">
+                {unit.skills.map((id) => (
+                  <button key={id} type="button" className="look-chip" aria-pressed={chosen.includes(id)} disabled={!chosen.includes(id) && chosen.length >= 3} onClick={() => toggle(id)}>
+                    {tx(familyById(id).title)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className="tiny muted">{t('room.pickHint')}</p>
+        </div>
+
+        {link && (
+          <div className="card stack">
+            <span className="eyebrow">{t('room.step2')}</span>
+            <Qr text={link} />
+            <code className="room-link" dir="ltr">{link}</code>
+            <div className="class-actions">
+              <CopyButton text={link} />
+              {canShare && <button type="button" className="copy-btn" onClick={() => share(t('room.shareText', link))}>{t('class.code.share')}</button>}
+            </div>
+            <p className="small muted">{t('room.step2Hint')}</p>
+          </div>
+        )}
+
+        <div className="card stack">
+          <span className="eyebrow">{t('room.step3')}</span>
+          <textarea className="paste" rows={5} value={pasted} onChange={(event) => setPasted(event.target.value)} placeholder={t('room.pastePlaceholder')} aria-label={t('room.step3')} />
+          <p className="tiny muted">{t('room.pasteHint')}</p>
+          {found && <Results found={found} />}
+        </div>
+
+        <p className="tiny muted center">{t('room.private')}</p>
+      </main>
+    </>
+  );
+}
+
+/** What a class's codes add up to. */
+function Results({ found }: { found: ReturnType<typeof findClassCodes> }) {
+  const { codes, unreadable } = found;
+  if (codes.length === 0) return <p className="subtitle">{unreadable ? t('room.noneValid', unreadable) : t('room.none')}</p>;
+
+  const stops = codes.flatMap((code) => code.stops);
+  const sealed = stops.reduce((sum, stop) => sum + stop.sealed, 0);
+  const matched = stops.filter((stop) => stop.matched).length;
+  const asked = stops.filter((stop) => stop.recognised !== 'not asked');
+  const yes = asked.filter((stop) => stop.recognised === 'yes').length;
+  // The skills in the order the table has them, which is the order of the path.
+  const skills = CODE_TABLE_V1.map(([id]) => id).filter((id) => stops.some((stop) => stop.skill === id));
+
+  return (
+    <div className="stack">
+      <p className="subtitle">{t('room.read', codes.length)}{unreadable ? ` ${t('room.unreadable', unreadable)}` : ''}</p>
+      <div className="room-record">
+        <strong>{t('room.record', sealed, matched)}</strong>
+        {asked.length > 0 && <span>{t('room.recognised', yes, asked.length)}</span>}
+        <span className="tiny muted">{t('room.recordNote')}</span>
+      </div>
+      {skills.map((skill) => {
+        const here = stops.filter((stop) => stop.skill === skill);
+        const finished = here.filter((stop) => stop.outcome !== 'unfinished');
+        const bugs = new Map<string, number>();
+        for (const stop of here) if (stop.bugId) bugs.set(stop.bugId, (bugs.get(stop.bugId) ?? 0) + 1);
+        const ranked = [...bugs].sort((a, b) => b[1] - a[1]);
+        const clean = here.filter((stop) => stop.outcome === 'clean').length;
+        const unclear = here.filter((stop) => stop.outcome === 'unsure' || stop.outcome === 'own').length;
+        const top = ranked[0] ? ruleById(ranked[0][0]) : undefined;
+        return (
+          <div key={skill} className="room-skill stack-s">
+            <h3 className="subtitle">{tx(familyById(skill).title)} <span className="tiny muted">{t('room.did', finished.length)}</span></h3>
+            {ranked.map(([bugId, count]) => {
+              const rule = ruleById(bugId);
+              return (
+                <div key={bugId} className="room-row">
+                  <BugFace id={bugId} size={28} />
+                  <span className="room-name">{rule ? tx(rule.name) : bugId}</span>
+                  <span className="room-bar" aria-hidden="true"><i style={{ width: `${Math.round((count / Math.max(1, finished.length)) * 100)}%` }} /></span>
+                  <strong>{count}</strong>
+                </div>
+              );
+            })}
+            <span className="small muted">{t('room.cleanUnclear', clean, unclear)}</span>
+            {top && (
+              <div className="note">
+                <strong>{t('room.tomorrow', tx(top.name))}</strong> {decimals(tx(top.fix))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A QR code, drawn as one SVG path from the library's grid. No image and no outside service. */
+function Qr({ text }: { text: string }) {
+  const path = useMemo(() => {
+    const code = qrcode(0, 'M');
+    code.addData(text);
+    code.make();
+    const size = code.getModuleCount();
+    let d = '';
+    for (let row = 0; row < size; row++) for (let col = 0; col < size; col++) if (code.isDark(row, col)) d += `M${col + 4} ${row + 4}h1v1h-1z`;
+    return { d, size: size + 8 };
+  }, [text]);
+  return (
+    <svg className="qr" viewBox={`0 0 ${path.size} ${path.size}`} role="img" aria-label={t('room.qr')} shapeRendering="crispEdges">
+      <rect width={path.size} height={path.size} fill="#fff" />
+      <path d={path.d} fill="#1E1B22" />
+    </svg>
+  );
+}
