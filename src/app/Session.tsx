@@ -187,13 +187,11 @@ export function Session({ family, fool = false, brought, known, back, onExit, on
     else if (!last) line = 'erra.hunt.0';
     else if (session.startedFromMistake && turn === 1) line = 'erra.brought';
     else if (last.raw === '') [pose, face, line] = ['oops', 'flat', 'erra.react.skip'];
-    else if (last.isRight) [pose, face, line] = ['idle', 'open', turn % 2 ? 'erra.react.right.0' : 'erra.react.right.1'];
-    else if (last.matched) [pose, face, line] = ['smug', 'smirk', turn % 2 ? 'erra.react.match.0' : 'erra.react.match.1'];
     else {
-      // Wrong, and not what Erra expected: how sure it already is decides how it takes it.
-      const top = session.diagnoser.top();
-      const closing = top.id !== 'correct' && top.id !== 'unknown' && top.prob >= 0.45;
-      [face, line] = closing ? ['smirk', 'erra.hunt.4'] : turn % 2 ? ['flat', 'erra.hunt.1'] : ['open', 'erra.react.other'];
+      // What Erra says while it watches never depends on whether the answer was right. Until the
+      // review the student is told nothing about that, not even by a look: ten simulated users
+      // out of ten were fine with the silence, and four were put off by lines that gave it away.
+      line = (['erra.hunt.1', 'erra.hunt.2', 'erra.hunt.3', 'erra.hunt.5'] as const)[(turn - 1) % 4];
     }
   } else if (phase === 'call') {
     [pose, line] = ['smug', custom ? 'erra.call.custom' : fool ? 'erra.call.fool' : 'erra.call'];
