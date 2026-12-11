@@ -64,8 +64,22 @@ interface TodayProps {
 
 export function TodayScreen({ progress, onOpen, onStage, onFool, onMistake, onExam, onPath }: TodayProps) {
   const { stage, skills, statusOf, alive, visited, fromBet, plan, next, unit } = whereOf(progress);
-  const hello: UiKey = skills.length === 0 ? 'path.empty' : alive ? 'path.hello.alive' : !next ? 'path.hello.done' : visited ? 'path.hello.back' : 'path.hello.first';
   const aliveBug = alive ? ruleById(progress.skills[alive.id]?.bugId ?? '') : undefined;
+  // Erra greets whoever comes back with what it remembers of them: the bug that is still alive,
+  // by name; how many they have patched; the hour. One greeting per day, so it does not change
+  // while the screen is open.
+  const patched = skills.filter((f) => statusOf(f) === 'patched').length;
+  const now = new Date();
+  const returning: string[] = [t('path.hello.back')];
+  if (patched > 0) returning.push(t('path.hello.count', patched));
+  if (now.getHours() < 9) returning.push(t('path.hello.morning'));
+  if (now.getHours() >= 20) returning.push(t('path.hello.evening'));
+  const hello: string =
+    skills.length === 0 ? t('path.empty')
+    : alive ? (aliveBug ? t('path.hello.aliveNamed', tx(aliveBug.name)) : t('path.hello.alive'))
+    : !next ? t('path.hello.done')
+    : visited ? returning[now.getDate() % returning.length]
+    : t('path.hello.first');
   const { poked, onPoke } = usePoke();
   // Late at night Erra is asleep. It does not ask you to study: it waits until you wake it.
   const [asleep, setAsleep] = useState(isNight);
@@ -75,12 +89,12 @@ export function TodayScreen({ progress, onOpen, onStage, onFool, onMistake, onEx
     setAsleep(false);
     onPoke();
   };
-  const line: UiKey = asleep ? 'erra.sleep' : poked ? (justWoke ? 'erra.woke' : poked) : hello;
+  const line: string = asleep ? t('erra.sleep') : poked ? t(justWoke ? 'erra.woke' : poked) : hello;
 
   return (
     <>
       <section className="stage side">
-        <Bubble text={t(line)} />
+        <Bubble text={line} />
         <Erra pose={asleep ? 'sleep' : poked ? 'surprise' : next ? 'point' : 'think'} size={96} onPoke={poke} />
       </section>
 

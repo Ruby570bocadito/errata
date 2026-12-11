@@ -314,5 +314,12 @@
   "install.hint": "Se abre como una app y funciona sin conexión.",
   "install.button": "Instalar",
   "install.ios": "En iPhone: Compartir y luego «Añadir a pantalla de inicio».",
-  "install.done": "Instalada en este dispositivo."
+  "install.done": "Instalada en este dispositivo.",
+  "path.hello.aliveNamed": "{0} sigue vivo. ¿Lo parcheamos?",
+  "path.hello.count": "Bugs parcheados hasta hoy: {0}. Llevo la cuenta.",
+  "path.hello.morning": "Qué pronto. Dos minutos conmigo y a lo tuyo.",
+  "path.hello.evening": "Una parada y lo dejamos por hoy.",
+  "settings.families": "Para familias y profes",
+  "settings.familiesText": "Errata busca la regla que hay detrás de los fallos de un alumno, se la enseña y practica con él hasta que desaparece. Nunca pone nota, ni cronómetro, ni compara con nadie, y distingue un despiste de una idea equivocada de verdad. No hay cuenta: el progreso se queda en este dispositivo, lo que se escribe no se guarda y no se envía nada a ningún sitio. Para empezar de cero, usa «Borrar mi progreso» aquí abajo.",
+  "exam.reads": "Por ahora leo apuntes de examen escritos en inglés o en español. En otro idioma, elige tú los temas aquí abajo."
 }

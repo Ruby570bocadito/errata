@@ -139,6 +139,7 @@ function Setup({ stage, exam, onSave }: { stage: StageId; exam: Exam | null; onS
         <textarea className="paste" rows={4} value={text} onChange={(event) => { setText(event.target.value); setReading(null); }} placeholder={t('exam.paste')} aria-label={t('exam.paste')} />
         <p className="tiny muted">{t('exam.hint')} {t('exam.private')}</p>
         <button type="button" className="btn" disabled={!text.trim()} onClick={read}>{t('exam.read')}</button>
+        {contentLang() !== 'en' && contentLang() !== 'es' && <p className="tiny muted">{t('exam.reads')}</p>}
 
         {reading && (
           <div className="stack-s" aria-live="polite">

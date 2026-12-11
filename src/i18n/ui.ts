@@ -17,6 +17,8 @@ export interface LangInfo {
 export const LANGS: LangInfo[] = [
   { id: 'en', name: 'English', dir: 'ltr', beta: false, comma: false },
   { id: 'es', name: 'Español', dir: 'ltr', beta: false, comma: true },
+  { id: 'fr', name: 'Français', dir: 'ltr', beta: true, comma: true },
+  { id: 'pt', name: 'Português', dir: 'ltr', beta: true, comma: true },
 ];
 
 const en = {
@@ -353,6 +355,13 @@ const en = {
   'install.button': "Install",
   'install.ios': "On an iPhone: Share, then “Add to Home Screen”.",
   'install.done': "Installed on this device.",
+  'path.hello.aliveNamed': "{0} is still alive. Shall we patch it?",
+  'path.hello.count': "Bugs patched so far: {0}. I’m keeping count.",
+  'path.hello.morning': "Up early. Two minutes with me and off you go.",
+  'path.hello.evening': "One stop and we call it a day.",
+  'settings.families': "For families and teachers",
+  'settings.familiesText': "Errata looks for the rule behind a student’s mistakes, shows it, and practises until it is gone. It never ranks, times or scores anyone, and it tells a slip apart from a real misconception. There is no account: progress stays on this device, what is typed is not stored, and nothing is sent anywhere. To start again, use “Erase my progress” below.",
+  'exam.reads': "For now I read exam notes written in English or Spanish. In any other language, pick the topics yourself below.",
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -387,6 +396,8 @@ export function deviceLang(): Lang {
 type Words = { default: Record<string, string> };
 const WORDS: Partial<Record<Lang, () => Promise<[Words, Words]>>> = {
   es: () => Promise.all([import('./ui.es.json'), import('./content.es.json')]),
+  fr: () => Promise.all([import('./ui.fr.json'), import('./content.fr.json')]),
+  pt: () => Promise.all([import('./ui.pt.json'), import('./content.pt.json')]),
 };
 const fetched = new Set<Lang>(['en']);
 

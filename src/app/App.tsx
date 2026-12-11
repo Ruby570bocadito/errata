@@ -298,6 +298,7 @@ function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIntro, on
         <div className="card stack">
           <details className="verify"><summary>{t('settings.seal')}</summary><p>{t('settings.sealText')}</p></details>
           <details className="verify"><summary>{t('settings.privacy')}</summary><p>{t('settings.privacyText')}</p></details>
+          <details className="verify"><summary>{t('settings.families')}</summary><p>{t('settings.familiesText')}</p></details>
           <details className="verify"><summary>{t('settings.about')}</summary><p>{t('settings.aboutText')}</p></details>
         </div>
 
