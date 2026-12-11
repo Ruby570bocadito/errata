@@ -3,13 +3,87 @@
 **An app that knows your wrong answer before you write it.**
 
 Students rarely fail at random. They repeat one hidden rule, such as adding the tops and the
-bottoms of two fractions. Errata finds that rule, writes it as code, and proves it: it seals a
-prediction of your next wrong answer before you give it. The day it can no longer predict you,
-you have learned.
+bottoms of two fractions, and nobody tells them which. A red cross on a test says *that* you
+were wrong, never *how*.
 
-Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
+Errata finds the rule. It watches three or four answers, then **seals a prediction of your next
+wrong answer in an envelope before you give it**. You answer, the envelope opens, and it shows
+your rule in words and as code, with the proof. Then you fix it, and Errata tests you until it can
+no longer predict you. That is the day you have learned it.
 
-## What is here today
+Built for Ryze Hacks 2026 by one student, with AI coding agents. No server, no accounts, no AI at
+run time: everything happens on the phone.
+
+## Check it yourself in two minutes
+
+You do not have to trust this page. Run `npm install` and `npm run dev`, open
+http://localhost:5173 at phone width, and:
+
+1. **Take the opening bet.** Erra seals what it thinks you will answer to one question, before it
+   knows anything about you.
+2. **Get caught.** Open *Adding fractions* and answer by adding tops and bottoms (1/2 + 1/3 →
+   2/5). At the fourth question an envelope is sealed. Tap its wax seal and copy the fingerprint
+   **before** you answer.
+3. **Check the seal outside the app.** After you answer, open *How do I know Erra didn't cheat?*
+   The app shows the exact text it sealed and a one-line command for Windows, Mac or Linux. Run
+   it: the fingerprint is the one you copied.
+4. **Look for a server.** Settings shows the requests made to other servers, counted by the
+   browser itself. It reads 0. Your browser's Network tab says the same.
+5. **Fool Erra.** Invent a wrong rule of your own, follow it for three answers, and watch it
+   being written as code.
+
+Add `#demo` to the address for a clean start with the same questions every time.
+
+## Three numbers, and what they are
+
+| | | |
+|---|---|---|
+| **83% against 52%** | How often the sealed answer was exactly what a simulated student wrote next, against always betting on the most common bug | Simulated |
+| **0 in 25,200** | Visits by simulated students with no bug in which Errata named one | Simulated |
+| **42 of 42** | Skills whose answers agree, on 1,000 exercises each, with a second answer key written by someone who never saw ours | Measured |
+
+**No real student has used Errata yet.** Every figure about students on this page comes from
+simulated ones, and says so where it appears. Numbers with real people will be added here,
+whatever they are.
+
+## Limits
+
+- The simulated students follow rules from our own library, so those figures are an upper bound.
+- The simple baseline beats Errata in 5 of the 42 skills.
+- A student who follows a bug only half the time is told "no bug" in about one visit in five.
+- When a student's bug is not in the library, Errata says "not sure" 60% of the time. When it
+  seals anyway, it is wrong one time in three, and the opened envelope shows it.
+- Most bugs are attributed to the teaching literature from memory. `SOURCES.md` says exactly how
+  far each reference was checked; many are marked `plausible`.
+- Checked in a desktop browser at phone sizes. Not yet on a range of real phones, and not yet
+  with a real screen reader.
+- Three decimal skills cannot take an exercise typed by the student.
+
+## Made for a student having a bad day
+
+- **The mistake belongs to the bug, not to you.** A bug has a name and a face, and bugs get
+  patched. Nothing in the app says you are bad at maths.
+- **No streaks, lives, rankings, timers or notifications.** Nothing punishes a day off. Late at
+  night Erra is asleep and does not ask you to study.
+- **One slip is called a slip.** Errata only names a bug it has predicted in advance.
+- **Calm mode** (no movement, no confetti), three text sizes, the system's reduced-motion
+  setting, English and Spanish, and headings, labels and spoken lines for screen readers.
+- **Nothing to sign up for and nothing leaves the phone.** Progress is stored on the device;
+  what you type is never stored.
+
+## Run it
+
+```
+npm install
+npm run dev       # the app, on http://localhost:5173
+npm test          # engine, session, rules, content gates and the second answer key
+npm run quality:report   # per skill: how often each bug applies, fails and differs from the others
+npm run bench     # simulated students
+npm run bench:unlisted   # rules that are not in the library
+npm run build
+```
+
+## Map of the code
 
 - `src/i18n`: languages. Content is written in English and the English phrase is the key of its
   translation, so new content never breaks a language: it shows in English until its catalog
@@ -50,18 +124,6 @@ Built for Ryze Hacks 2026 (December 10–17, 2026). Work in progress.
 - `gate/`: a 16-question test page used to try the engine with volunteers. It stores nothing
   personal: an optional age band and what was typed, on the volunteer's own device.
 
-## Run it
-
-```
-npm install
-npm run dev       # the app, on http://localhost:5173
-npm test          # engine, session, rules, content gates and the second answer key
-npm run quality:report   # per skill: how often each bug applies, fails and differs from the others
-npm run bench     # simulated students
-npm run bench:unlisted   # rules that are not in the library
-npm run build
-```
-
 ## How content is checked
 
 A wrong "right answer" is the worst thing a learning tool can show, and the content here is
@@ -85,21 +147,30 @@ code, and `SOURCES.md` says how far each reference we do cite was checked.
 
 ## First numbers (simulated students, December 11, 2026)
 
-42 skills, 1,500 simulated students per skill who follow one bug and slip now and then.
+42 skills, 1,500 simulated students per skill who follow one bug, but not always: part of their
+answers come out right, part follow a different bug that day, and part are near misses.
 After three answers, how often had the engine sealed the exact wrong answer that came next?
 
-| Slips | Errata | Always betting on the most common bug |
+| Answers that do not follow the bug | Errata | Always betting on the most common bug |
 |---|---|---|
-| 5% | 93.1% | 53.6% |
-| 10% | 83.2% | 51.9% |
-| 20% | 54.4% | 46.1% |
+| 1 in 10 | 93.1% | 53.6% |
+| 2 in 10 | 83.2% | 51.9% |
+| 4 in 10 | 54.4% | 46.1% |
 
-- In five skills the simple baseline beats the engine at 10% slips: three where one bug accounts
+Two things to keep in mind when reading this table. The engine's own settings assume about the
+middle row's amount of noise, and they were set by hand, not fitted to people: with more noise
+it is right only 59% of the times it seals, and we have not yet measured how well its stated
+confidence matches how often it is right. And the students are given bugs with the same
+frequencies the engine expects.
+
+- In five skills the simple baseline beats the engine on the middle row: three where one bug accounts
   for almost every mistake (multiplying negatives and two English spelling skills) and the two
   "which is bigger" skills, where there is only one possible wrong answer to bet on.
 - When a student's bug is left out of the library, the engine says "unsure" 60% of the time; when
   it does seal, it is right 66% of the time.
-- A bug is announced to 1.2% of students who know the skill (10% slips).
+- A bug is announced to 1.2% of students who know the skill (middle row). This counts a belief
+  that crosses the line; in whole visits, below, a bug is only named after a sealed prediction
+  comes true, and that never happened to a student with no bug.
 
 These students follow rules from our own library, so this is an upper bound. Numbers with real
 people will be added here, whatever they are. Results: `benchmarks/simulated-2026-12-11.json`
@@ -164,10 +235,28 @@ Errata has no server, no accounts and no analytics. That is enforced and shown, 
   inside the app is the app checking itself: the proof is the fingerprint you copied beforehand.
 - **It works with no connection** once opened: a small service worker keeps the app's own files.
   Progress stays on the device; what is typed is never stored.
-- **Threat model in one line:** the only thing Errata reads from outside is what the student
-  types, and it is parsed as a number or a word, never run or sent.
+- **Stored data is not trusted.** What the app reads back from the device is checked field by
+  field, and an error while drawing a screen leads to a rescue screen, not a blank page.
 - Every push runs types, tests, a search for keys and tokens, `npm audit`, the build and a size
-  budget (first visit 197 KB compressed, budget 230 KB): `.github/workflows/ci.yml`.
+  budget (first visit 196 KB compressed in English, 220 KB in Spanish; budget 230 KB):
+  `.github/workflows/ci.yml`.
+
+### Threat model
+
+- **What there is to protect:** which mistakes a child makes. It never leaves the device, so
+  there is no database to breach and nothing to subpoena.
+- **Input:** what the student types or pastes. It is parsed as a number, a word or a list of
+  topic names; it is never run, never put into the page as HTML and never sent.
+- **A cheating app:** the reason for the seal. The prediction is committed with SHA-256 over a
+  128-bit secret before the answer, and can be checked with tools the app does not control.
+- **Injected code:** the policy allows scripts only from the site itself, with no inline script
+  and no third-party code. The policy is set by the host (`vercel.json`), so the single-file
+  build and the development server do not have it.
+- **The build:** dependencies are locked and audited by the CI workflow. Only two ship to the
+  browser, React and React DOM, and the app's own code calls no other server.
+- **Not protected:** a shared or unlocked phone (anyone holding it can read the progress), a
+  hostile browser extension, and a student who looks up the answer. The seal proves when the
+  prediction was made, not that it was clever.
 
 ## How AI was used
 
@@ -176,4 +265,6 @@ author, who chose the idea, the design and the tests, and tried every step.
 
 ## License
 
-MIT
+MIT for the code. The font is Baloo 2 (SIL Open Font License, `src/app/fonts/OFL.txt`) and is
+served from this repository. The icons and every drawing of Erra are made by this project's own
+code (`tools/make-icons.ts`, `src/app/Erra.tsx`); there are no third-party images.
