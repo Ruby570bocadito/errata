@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { addDays, daysBetween, localDay, planExam, readExam, type Exam, type ExamPlan, type ExamReading } from '../engine/exam';
+import { addDays, daysBetween, localDay, readExam, type Exam, type ExamPlan, type ExamReading } from '../engine/exam';
 import { contentLang, tx } from '../i18n/tr';
 import { t } from '../i18n/ui';
 import { stageById, type StageId } from '../packs/curriculum';
@@ -7,6 +7,7 @@ import { familyById, ruleById } from '../packs/index';
 import { TOPICS, UNCOVERED } from '../packs/topics';
 import { BugFace, Erra, type ErraPose } from './Erra';
 import type { Progress } from './storage';
+import { examPlanOf, leftText } from './examPlan';
 import { usePoke } from './usePoke';
 import { Bubble } from './Say';
 import { decimals } from './Session';
@@ -23,21 +24,10 @@ interface Props {
   onExit: () => void;
 }
 
-/** The plan of the exam being prepared, if there is one. Shared with the home screen. */
-export function examPlanOf(progress: Progress): ExamPlan | null {
-  if (!progress.exam) return null;
-  return planExam(progress.exam, (skill) => progress.skills[skill], localDay());
-}
-
 export const uncoveredName = (key: string): string => {
   const topic = UNCOVERED.find((u) => u.name.en === key);
   return topic ? (contentLang() === 'es' ? topic.name.es : topic.name.en) : key;
 };
-
-/** "It's tomorrow", "3 days to go"… */
-export function leftText(daysLeft: number): string {
-  return daysLeft > 1 ? t('exam.left.days', daysLeft) : daysLeft === 1 ? t('exam.left.tomorrow') : daysLeft === 0 ? t('exam.left.today') : t('exam.left.after');
-}
 
 const dayText = (date: string): string => {
   const [y, m, d] = date.split('-').map(Number);

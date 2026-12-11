@@ -1450,3 +1450,11 @@ export const oracle: Record<string, (prompt: string) => string | null> = {
 
 /** Exposed for testing the spelling rules directly. */
 export const _internals = { regularPast, IRREGULAR };
+
+/** Exact-arithmetic and parsing helpers, shared with the blind mistake set (blind-bugs.ts). */
+export type Rational = Q;
+export const _lib = {
+  q, add, sub, mul, div, neg, fmt, gcd, pow10, powQ,
+  parseQuantity, normaliseMath, splitConversion, evalArithmetic, polyOf,
+  readVerb, bracketVerb, regularPast, thirdOf, comparativeOf, IRREGULAR,
+};

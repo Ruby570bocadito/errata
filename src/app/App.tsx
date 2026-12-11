@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { makeRng } from '../engine/rng';
 import type { Family, Problem } from '../engine/types';
 import { setContentLang, tx, type Lang } from '../i18n/tr';
@@ -8,9 +8,13 @@ import { familyById } from '../packs/index';
 import { Erra, Mark } from './Erra';
 import { useNetCount } from './net';
 import { BugsScreen, aliveCount } from './Bugs';
-import { ExamScreen, examPlanOf } from './Exam';
-import { Gallery } from './Gallery';
-import { Mistake } from './Mistake';
+import { examPlanOf } from './examPlan';
+
+// Screens most visits never open are fetched when they are opened, so the first download stays
+// small. Once the app has been opened they are kept on the device like everything else.
+const ExamScreen = lazy(() => import('./Exam').then((m) => ({ default: m.ExamScreen })));
+const Mistake = lazy(() => import('./Mistake').then((m) => ({ default: m.Mistake })));
+const Gallery = lazy(() => import('./Gallery').then((m) => ({ default: m.Gallery })));
 import { Onboarding } from './Onboarding';
 import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
@@ -188,7 +192,9 @@ export function App() {
     <Sides />
     <div className={`app${settings.calm ? ' calm' : ''}`}>
       {/* A new screen fades in; the bar below stays where it is. */}
-      <div className="screen" key={view.name === 'tabs' ? `tab-${tab}` : view.name === 'session' ? `session-${view.familyId}-${view.visit}` : view.name}>{screen}</div>
+      <div className="screen" key={view.name === 'tabs' ? `tab-${tab}` : view.name === 'session' ? `session-${view.familyId}-${view.visit}` : view.name}>
+        <Suspense fallback={<section className="stage"><Erra pose="think" size={120} /></section>}>{screen}</Suspense>
+      </div>
       {inTabs && (
         <nav className="tabbar" aria-label="Errata">
           <TabButton active={tab === 'today'} label={t('nav.today')} onClick={() => setTab('today')}><TodayIcon /></TabButton>

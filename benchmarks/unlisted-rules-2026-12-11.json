@@ -1,0 +1,264 @@
+{
+  "date": "2026-12-11",
+  "runsPerRule": 5,
+  "rules": 22,
+  "expectedReachable": {
+    "rules": 19,
+    "runs": 95,
+    "workedOutAtOnce": 90,
+    "workedOutOnSecondSearch": 3,
+    "wrongRule": 1,
+    "saidNo": 1
+  },
+  "expectedOutOfReach": {
+    "rules": 3,
+    "runs": 15,
+    "saidNo": 10,
+    "wrongRule": 0,
+    "workedOut": 5
+  },
+  "rows": [
+    {
+      "family": "frac-add",
+      "rule": "multiply tops and multiply bottoms",
+      "outOfReach": null,
+      "first": 3,
+      "second": 1,
+      "wrong": 1,
+      "none": 0,
+      "code": "a * c / (b * d)",
+      "meanTried": 64553
+    },
+    {
+      "family": "frac-add",
+      "rule": "cross-multiply, as in a division",
+      "outOfReach": null,
+      "first": 4,
+      "second": 1,
+      "wrong": 0,
+      "none": 0,
+      "code": "a * d / (b * c)",
+      "meanTried": 84594
+    },
+    {
+      "family": "frac-add",
+      "rule": "add the tops, keep the first bottom",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "(a + c) / b",
+      "meanTried": 2847
+    },
+    {
+      "family": "frac-add",
+      "rule": "add each fraction’s own numbers",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "(a + b) / (c + d)",
+      "meanTried": 76667
+    },
+    {
+      "family": "frac-add",
+      "rule": "cross-add over the sum of bottoms",
+      "outOfReach": "uses six numbers",
+      "first": 0,
+      "second": 0,
+      "wrong": 0,
+      "none": 5,
+      "code": "",
+      "meanTried": 163709
+    },
+    {
+      "family": "order-ops",
+      "rule": "multiply the first two, then add",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "c + a * b",
+      "meanTried": 493
+    },
+    {
+      "family": "order-ops",
+      "rule": "add everything",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "a + b + c",
+      "meanTried": 493
+    },
+    {
+      "family": "neg-sq",
+      "rule": "triple and keep the minus",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "-(a + a + a)",
+      "meanTried": 132
+    },
+    {
+      "family": "pow-basic",
+      "rule": "add base and exponent",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "a + e",
+      "meanTried": 85
+    },
+    {
+      "family": "int-sub-neg",
+      "rule": "multiply the two numbers",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "a * b",
+      "meanTried": 16
+    },
+    {
+      "family": "int-mult",
+      "rule": "add and make it negative",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "-(a + b)",
+      "meanTried": 16
+    },
+    {
+      "family": "linear-eq",
+      "rule": "multiply instead of dividing",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "a * (c - b)",
+      "meanTried": 497
+    },
+    {
+      "family": "linear-eq",
+      "rule": "subtract the product",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "c - a * b",
+      "meanTried": 497
+    },
+    {
+      "family": "area-units",
+      "rule": "length factor times ten",
+      "outOfReach": null,
+      "first": 3,
+      "second": 1,
+      "wrong": 0,
+      "none": 1,
+      "code": "v * k * 10",
+      "meanTried": 837
+    },
+    {
+      "family": "area-units",
+      "rule": "add the factor",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "v + k",
+      "meanTried": 47
+    },
+    {
+      "family": "speed-units",
+      "rule": "divide by ten",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "v / 10",
+      "meanTried": 120
+    },
+    {
+      "family": "speed-units",
+      "rule": "minutes and metres mixed up",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "v * 60 / 1000",
+      "meanTried": 3570
+    },
+    {
+      "family": "speed-units",
+      "rule": "divide by 3.6 and round down",
+      "outOfReach": "rounding is not in the search",
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "(v - 3.6) / 3.6",
+      "meanTried": 3570
+    },
+    {
+      "family": "eng-irregular-past",
+      "rule": "add -en",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "verb + \"en\"",
+      "meanTried": 11
+    },
+    {
+      "family": "eng-irregular-past",
+      "rule": "irregular form plus -s",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "past + \"s\"",
+      "meanTried": 11
+    },
+    {
+      "family": "eng-irregular-past",
+      "rule": "drop the last letter, add -ed",
+      "outOfReach": null,
+      "first": 5,
+      "second": 0,
+      "wrong": 0,
+      "none": 0,
+      "code": "verb.slice(0, -1) + \"ed\"",
+      "meanTried": 9
+    },
+    {
+      "family": "eng-irregular-past",
+      "rule": "write it backwards",
+      "outOfReach": "not a stem plus an ending",
+      "first": 0,
+      "second": 0,
+      "wrong": 0,
+      "none": 5,
+      "code": "",
+      "meanTried": 0
+    }
+  ]
+}

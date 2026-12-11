@@ -13,8 +13,9 @@ wrong answer in an envelope before you give it**. You answer, the envelope opens
 your rule in words and as code, with the proof. Then you fix it, and Errata tests you until it can
 no longer predict you. That is the day you have learned it.
 
-Built for Ryze Hacks 2026 by one student, with AI coding agents. No server, no accounts, no AI at
-run time: everything happens on the phone.
+Built for Ryze Hacks 2026 by one student, with AI coding agents. No server, no accounts, and no
+chatbot or language model: the diagnosis is classical AI (models of wrong rules, Bayesian
+inference, a search for small programs) and all of it runs on the phone.
 
 ## Check it yourself in two minutes
 
@@ -110,7 +111,7 @@ npm run build
   skill as a state machine, and `sha256.ts` is the seal: the prediction is hashed before you
   answer and opened afterwards.
 - `src/engine/synth.ts`: working out a bug nobody wrote down. When the answers fit no rule in the
-  library, a plain search (no AI, no network) builds small formulas over the numbers of the
+  library, a plain search (no language model, no network) builds small formulas over the numbers of the
   question, runs each one on the answers already given and keeps the simplest that reproduces
   all of them. Then it has to pass a sealed prediction, like any other bug. "Fool Erra" in the
   app is this: invent a wrong rule and watch it being written as code.
@@ -122,7 +123,7 @@ npm run build
   second answer key in every shape of every skill (`src/quality/entry.test.ts`).
 - `src/engine/exam.ts` and `src/packs/topics.ts`: exam mode. The student pastes what the teacher
   said is on the exam (a chat message, a syllabus, a sheet of exercises). Word lists and exercise
-  patterns, on the device and with no AI, say which skills are in it and show the piece of text
+  patterns, on the device and with no language model, say which skills are in it and show the piece of text
   that gave each one away; a list of topics Errata does not have lets it say "these I can't help
   with yet" instead of keeping quiet. Then a short plan (a few stops a day, or twenty minutes the
   night before) and, on the day, the bugs to watch. The pasted text is never stored.
@@ -214,6 +215,33 @@ The table above looks at one prediction. This one plays the whole visit (`npm ru
   the question Erra seals is chosen so that the other bugs still in the running would write
   something else. Results: `benchmarks/visits-2026-12-11.json`.
 
+## Mistakes Errata was never shown (December 12, 2026)
+
+Every number above uses students who follow rules from Errata's own library, so it can only show
+that Errata finds what it already knows. For this test, the author of the second answer key, who
+has never seen the library, wrote 66 student mistakes from scratch for the 42 skills
+(`src/quality/blind-bugs.ts`). Simulated students then made those mistakes, and we watched what
+Errata did (`npm run bench:blind`, `benchmarks/blind-2026-12-11.json`).
+
+- **59 of the 66 were already in the library** under another name (the same answers on at least
+  90% of exercises). For those, Errata named the mistake in 99.3% of visits when the student always
+  made it, and in 89.5% when they made it three times in four, and never named a different one.
+- **7 were not in the library.** Errata never had their exact name, so the question is what it
+  said instead. With a student who always made the mistake:
+
+| What Errata did | Share of visits |
+|---|---|
+| Named a library bug that is part of the mistake (it writes what the student writes wherever it applies, but applies to fewer exercises) | 64.3% |
+| Worked out a rule of its own that matches | 5.7% |
+| Named a bug the student contradicts | 14.3% |
+| Said "no bug" | 6% |
+| Said "not sure" | 9.8% |
+
+The 14.3% comes from two of the seven mistakes: off-by-one exponents in scientific notation, and
+adding "-er" to every adjective. We tried a guard that holds back when an answer fits no known bug;
+it moved that figure by less than one point, so it was not kept. The students in this test are
+still simulated: what is independent is the list of mistakes, not the students.
+
 ## Rules that are not in the library (December 10, 2026)
 
 We wrote 22 wrong rules that are not in the library and followed each one exactly on three
@@ -272,8 +300,15 @@ Errata has no server, no accounts and no analytics. That is enforced and shown, 
 
 ## How AI was used
 
-The code in this repository was written with AI coding agents (Claude Code) directed by the
-author, who chose the idea, the design and the tests, and tried every step.
+The code in this repository was written with AI coding agents (Claude Code, with Anthropic's
+Claude models) directed by the author, who chose the idea, the design and the tests, and tried
+every step. Agents also wrote the first version of each skill's content, the French, Portuguese
+and Arabic translations, the second answer key and the blind list of mistakes (each without
+seeing the code it checks), and played simulated users who tried the published app on a phone
+emulator. None of them is a real student or a native reader, and nothing here says otherwise.
+
+The app itself uses no language model. Its "intelligence" is classical: executable models of
+wrong rules, Bayesian inference over them, and a search for small programs.
 
 ## License
 

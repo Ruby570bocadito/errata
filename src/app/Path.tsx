@@ -6,7 +6,7 @@ import { STAGES, stageById, stageSkills, type StageId } from '../packs/curriculu
 import { familyById, ruleById } from '../packs/index';
 import { betFamily } from './bet';
 import { Envelope } from './Envelope';
-import { examPlanOf, leftText } from './Exam';
+import { examPlanOf, leftText } from './examPlan';
 import { Erra } from './Erra';
 import type { Progress, SkillStatus } from './storage';
 import { usePoke } from './usePoke';

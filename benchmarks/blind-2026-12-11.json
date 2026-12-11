@@ -1,0 +1,1630 @@
+{
+  "date": "2026-12-11",
+  "seed": 20261212,
+  "studentsPerMistakeAndKind": 60,
+  "sameMistakeAt": 0.9,
+  "mistakes": 66,
+  "tested": 66,
+  "inLibrary": 59,
+  "notInLibrary": 7,
+  "summary": {
+    "knownAlways": {
+      "named it %": 99.3,
+      "named part of it %": 0,
+      "worked it out %": 0,
+      "named another %": 0,
+      "no bug %": 0.3,
+      "not sure %": 0.4
+    },
+    "knownOften": {
+      "named it %": 89.5,
+      "named part of it %": 0.7,
+      "worked it out %": 0,
+      "named another %": 0,
+      "no bug %": 3,
+      "not sure %": 6.8
+    },
+    "unknownAlways": {
+      "named it %": 0,
+      "named part of it %": 64.3,
+      "worked it out %": 5.7,
+      "named another %": 14.3,
+      "no bug %": 6,
+      "not sure %": 9.8
+    },
+    "unknownOften": {
+      "named it %": 0,
+      "named part of it %": 56.9,
+      "worked it out %": 1.7,
+      "named another %": 10,
+      "no bug %": 13.3,
+      "not sure %": 18.1
+    }
+  },
+  "rows": [
+    {
+      "skill": "add-carry",
+      "mistake": "forgets to carry",
+      "describe": "Writes only the units digit of each column sum and drops the carry.",
+      "arises": 100,
+      "inLibrary": "add-carry/no-carry",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 57,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "add-carry",
+      "mistake": "writes whole column sums",
+      "describe": "Writes each column total in full instead of carrying: 582 + 238 → 7|11|10.",
+      "arises": 100,
+      "inLibrary": "add-carry/both-digits",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 58,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "sub-borrow",
+      "mistake": "smaller from larger",
+      "describe": "In each column takes the smaller digit from the larger, whichever is on top.",
+      "arises": 100,
+      "inLibrary": "sub-borrow/smaller-from-larger",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "sub-borrow",
+      "mistake": "borrows without paying back",
+      "describe": "Adds 10 to the top digit when it is too small but does not reduce the next digit.",
+      "arises": 100,
+      "inLibrary": "sub-borrow/borrow-no-decrement",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 3
+      }
+    },
+    {
+      "skill": "mult-carry",
+      "mistake": "forgets to carry",
+      "describe": "Writes only the units digit of each partial product (the last column in full), dropping the carries.",
+      "arises": 100,
+      "inLibrary": "mult-carry/no-carry",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 54,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "mult-carry",
+      "mistake": "adds the carry before multiplying",
+      "describe": "Adds the carried digit to the next digit and then multiplies, instead of multiplying first.",
+      "arises": 100,
+      "inLibrary": "mult-carry/carry-first",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 55,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "round-whole",
+      "mistake": "always rounds down",
+      "describe": "Cuts off the digits instead of rounding: 385 → 380.",
+      "arises": 70,
+      "inLibrary": "round-whole/always-down",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 43,
+        "named part of it": 7,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 8
+      }
+    },
+    {
+      "skill": "dec-compare",
+      "mistake": "longer is bigger",
+      "describe": "Compares the digits after the point as whole numbers, so 3.46 beats 3.7.",
+      "arises": 47,
+      "inLibrary": "dec-compare/longer-is-larger",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 53,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 3,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "dec-add",
+      "mistake": "lines up the last digits",
+      "describe": "Ignores the points and lines the digits up on the right, then puts the point back by the longer number.",
+      "arises": 80,
+      "inLibrary": "dec-add/right-aligned",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 57,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "dec-add",
+      "mistake": "adds whole and decimal parts separately",
+      "describe": "Adds the whole parts and the decimal parts as separate whole numbers: 1.4 + 2.7 = 3.11.",
+      "arises": 84,
+      "inLibrary": "dec-add/split-at-point",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 58,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "frac-compare",
+      "mistake": "bigger denominator is bigger",
+      "describe": "Picks the fraction with the bigger denominator, as if bigger numbers meant a bigger fraction.",
+      "arises": 70,
+      "inLibrary": "frac-compare/bigger-bottom",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 53,
+        "named part of it": 4,
+        "worked it out": 0,
+        "named another": 1,
+        "no bug": 1,
+        "not sure": 1
+      }
+    },
+    {
+      "skill": "rect-measure",
+      "mistake": "swaps area and perimeter",
+      "describe": "Multiplies the sides when asked for the perimeter and adds all four when asked for the area.",
+      "arises": 100,
+      "inLibrary": "rect-measure/swapped",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 59,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 1
+      }
+    },
+    {
+      "skill": "rect-measure",
+      "mistake": "perimeter of two sides",
+      "describe": "Adds only the two given sides for the perimeter.",
+      "arises": 52,
+      "inLibrary": "rect-measure/two-sides",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 52,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 4,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "frac-add",
+      "mistake": "add across",
+      "describe": "Adds the numerators and adds the denominators.",
+      "arises": 100,
+      "inLibrary": "frac-add/tops-and-bottoms",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 52,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 6
+      }
+    },
+    {
+      "skill": "frac-add",
+      "mistake": "common denominator, unscaled numerators",
+      "describe": "Finds the common denominator but keeps the original numerators and just adds them.",
+      "arises": 100,
+      "inLibrary": "frac-add/common-bottom-same-tops",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 57,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "order-ops",
+      "mistake": "strictly left to right",
+      "describe": "Works from left to right, ignoring that × and ÷ come before + and −.",
+      "arises": 100,
+      "inLibrary": "order-ops/left-to-right",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 51,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 9
+      }
+    },
+    {
+      "skill": "neg-sq",
+      "mistake": "doubles instead of squaring",
+      "describe": "Reads the little 2 as \"times 2\": (−3)² = −6 and −3² = −6.",
+      "arises": 91,
+      "inLibrary": "neg-sq/double",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 3
+      }
+    },
+    {
+      "skill": "neg-sq",
+      "mistake": "squares the minus too",
+      "describe": "Squares the minus sign along with the number even without brackets: −3² = 9.",
+      "arises": 64,
+      "inLibrary": "neg-sq/minus-inside",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 53,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 3,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "pow-basic",
+      "mistake": "base times exponent",
+      "describe": "Multiplies the base by the exponent: 5² = 10, 4⁰ = 0.",
+      "arises": 100,
+      "inLibrary": "pow-basic/times-exponent",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 49,
+        "named part of it": 7,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "int-sub-neg",
+      "mistake": "drops the double minus",
+      "describe": "Treats subtracting a negative as subtracting: 7 − (−8) = −1.",
+      "arises": 100,
+      "inLibrary": "int-sub-neg/ignore-double-minus",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 54,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 6
+      }
+    },
+    {
+      "skill": "int-mult",
+      "mistake": "negative times negative is negative",
+      "describe": "Thinks any product with a minus sign is negative, even with two negatives.",
+      "arises": 60,
+      "inLibrary": "int-mult/negatives-stay-negative",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 55,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 4,
+        "not sure": 1
+      }
+    },
+    {
+      "skill": "linear-eq",
+      "mistake": "moves the number without changing sign",
+      "describe": "Takes the constant to the other side keeping its sign: 5x + 2 = 42 → 5x = 44.",
+      "arises": 100,
+      "inLibrary": "linear-eq/no-sign-flip",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "linear-eq",
+      "mistake": "divides only the right-hand side",
+      "describe": "Divides the right side by the coefficient first, then subtracts the constant: x = c ÷ a − b.",
+      "arises": 100,
+      "inLibrary": "linear-eq/divide-one-term",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 52,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 8
+      }
+    },
+    {
+      "skill": "frac-sub",
+      "mistake": "subtract across",
+      "describe": "Subtracts the numerators and subtracts the denominators.",
+      "arises": 82,
+      "inLibrary": null,
+      "agreement": 79,
+      "always": {
+        "named it": 0,
+        "named part of it": 60,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 0,
+        "named part of it": 56,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 3
+      }
+    },
+    {
+      "skill": "frac-sub",
+      "mistake": "common denominator, unscaled numerators",
+      "describe": "Finds the common denominator but subtracts the original numerators without scaling them.",
+      "arises": 75,
+      "inLibrary": null,
+      "agreement": 84,
+      "always": {
+        "named it": 0,
+        "named part of it": 60,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 0,
+        "named part of it": 55,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "frac-mult",
+      "mistake": "cross-multiplies",
+      "describe": "Cross-multiplies as if dividing: numerator × other denominator over denominator × other numerator.",
+      "arises": 100,
+      "inLibrary": "frac-mult/flip-second",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 55,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "frac-mult",
+      "mistake": "whole number scales top and bottom",
+      "describe": "Multiplies both the numerator and the denominator by the whole number, so the fraction does not change.",
+      "arises": 37,
+      "inLibrary": "frac-mult/whole-times-both",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 47,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 9,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "frac-div",
+      "mistake": "multiplies without inverting",
+      "describe": "Multiplies straight across instead of multiplying by the reciprocal.",
+      "arises": 100,
+      "inLibrary": "frac-div/no-flip",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 57,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 1
+      }
+    },
+    {
+      "skill": "frac-div",
+      "mistake": "inverts the wrong fraction",
+      "describe": "Flips the first fraction instead of the second, then multiplies.",
+      "arises": 100,
+      "inLibrary": "frac-div/flip-first",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 54,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "dec-mult",
+      "mistake": "decimal places from one factor only",
+      "describe": "Multiplies the digits and gives the result as many decimal places as the longer factor, not the sum of both.",
+      "arises": 100,
+      "inLibrary": "dec-mult/places-like-adding",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "pow-product",
+      "mistake": "swaps the exponent rules",
+      "describe": "Multiplies the exponents when multiplying powers (and divides them when dividing), but adds them for a power of a power.",
+      "arises": 75,
+      "inLibrary": null,
+      "agreement": 48,
+      "always": {
+        "named it": 0,
+        "named part of it": 60,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 0,
+        "named part of it": 58,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "eq-brackets",
+      "mistake": "multiplies only the first term",
+      "describe": "Expands k(ax + b) as kax + b, forgetting to multiply the second term.",
+      "arises": 100,
+      "inLibrary": "eq-brackets/first-term-only",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 54,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "eq-brackets",
+      "mistake": "minus becomes plus when expanding",
+      "describe": "Expands k(ax − b) as kax + kb, losing the minus sign.",
+      "arises": 56,
+      "inLibrary": "eq-brackets/no-sign-flip",
+      "agreement": 100,
+      "always": {
+        "named it": 34,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 11,
+        "not sure": 15
+      },
+      "often": {
+        "named it": 25,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 24,
+        "not sure": 11
+      }
+    },
+    {
+      "skill": "eq-both-sides",
+      "mistake": "moves the x term without changing sign",
+      "describe": "Brings cx to the left as +cx: ax + b = cx + d → (a + c)x = d − b.",
+      "arises": 100,
+      "inLibrary": "eq-both-sides/add-x-terms",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 59,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 1
+      }
+    },
+    {
+      "skill": "eq-both-sides",
+      "mistake": "moves the constant without changing sign",
+      "describe": "Brings b to the right keeping its sign: ax + b = cx + d → (a − c)x = d + b.",
+      "arises": 100,
+      "inLibrary": "eq-both-sides/no-sign-flip",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 58,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "percent-change",
+      "mistake": "adds the percentage as a number",
+      "describe": "Increases or decreases by the percentage figure itself: increase 80 by 25 % → 105.",
+      "arises": 65,
+      "inLibrary": "percent-change/plain-number",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 53,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 6
+      }
+    },
+    {
+      "skill": "percent-change",
+      "mistake": "gives only the change",
+      "describe": "Works out the percentage of the number but stops there, without adding or subtracting it.",
+      "arises": 62,
+      "inLibrary": "percent-change/part-only",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 55,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "area-units",
+      "mistake": "length factor for area",
+      "describe": "Uses ×10 per step between units, as for lengths, instead of ×100.",
+      "arises": 100,
+      "inLibrary": "area-units/line-factor",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 55,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 3
+      }
+    },
+    {
+      "skill": "area-units",
+      "mistake": "converts the wrong way",
+      "describe": "Uses the right factor but divides when going to a smaller unit (and multiplies when going to a bigger one).",
+      "arises": 100,
+      "inLibrary": "area-units/divide-instead",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 52,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 8
+      }
+    },
+    {
+      "skill": "speed-units",
+      "mistake": "3.6 the wrong way",
+      "describe": "Multiplies by 3.6 to go from km/h to m/s (and divides to go back).",
+      "arises": 100,
+      "inLibrary": "speed-units/multiply-3-6",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "speed-units",
+      "mistake": "divides by 60 only",
+      "describe": "Converts km to m with ×1000 but hours to seconds with only 60.",
+      "arises": 100,
+      "inLibrary": "speed-units/hour-is-60",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 53,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 5
+      }
+    },
+    {
+      "skill": "volume-units",
+      "mistake": "length factor for volume",
+      "describe": "Uses ×10 per step between cubic units (and litres as dm³) instead of ×1000.",
+      "arises": 100,
+      "inLibrary": "volume-units/line-factor",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 55,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 3
+      }
+    },
+    {
+      "skill": "time-units",
+      "mistake": "decimal hours read as h.mm",
+      "describe": "Reads the digits after the point as minutes: 3.45 h = 3 h 45 min, and 141 min = 2 h 21 min = 2.21 h.",
+      "arises": 100,
+      "inLibrary": "time-units/clock-reading",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 53,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 5
+      }
+    },
+    {
+      "skill": "time-units",
+      "mistake": "100 minutes in an hour",
+      "describe": "Converts with 100 instead of 60: 1.5 h = 150 min, 90 min = 0.9 h.",
+      "arises": 100,
+      "inLibrary": "time-units/hundred-minutes",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 3
+      }
+    },
+    {
+      "skill": "density",
+      "mistake": "density = volume ÷ mass",
+      "describe": "Learns the formula upside down (d = V ÷ m) and rearranges that.",
+      "arises": 100,
+      "inLibrary": "density/upside-down",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 52,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 8
+      }
+    },
+    {
+      "skill": "eng-irregular-past",
+      "mistake": "regularises",
+      "describe": "Adds -ed to irregular verbs: tell → telled, eat → eated.",
+      "arises": 100,
+      "inLibrary": "eng-irregular-past/add-ed",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "eng-irregular-past",
+      "mistake": "uses the past participle",
+      "describe": "Writes the third-column form: drink → drunk, give → given.",
+      "arises": 41,
+      "inLibrary": null,
+      "agreement": 8,
+      "always": {
+        "named it": 0,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 25,
+        "not sure": 35
+      },
+      "often": {
+        "named it": 0,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 40,
+        "not sure": 20
+      }
+    },
+    {
+      "skill": "eng-doubling",
+      "mistake": "never doubles",
+      "describe": "Just adds -ed without doubling the final consonant: stop → stoped.",
+      "arises": 73,
+      "inLibrary": "eng-doubling/never-double",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 53,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 5
+      }
+    },
+    {
+      "skill": "eng-y-past",
+      "mistake": "keeps the y",
+      "describe": "Adds -ed straight after a final y: try → tryed.",
+      "arises": 67,
+      "inLibrary": "eng-y-past/keep-y",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 52,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 6
+      }
+    },
+    {
+      "skill": "eng-plural",
+      "mistake": "just adds -s",
+      "describe": "Adds -s to every noun: babys, lunchs, sheeps.",
+      "arises": 67,
+      "inLibrary": "eng-plural/just-add-s",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 50,
+        "named part of it": 8,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "eng-third-person",
+      "mistake": "just adds -s",
+      "describe": "Adds -s to every verb: copys, catchs, finishs.",
+      "arises": 56,
+      "inLibrary": "eng-third-person/plain-s",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 48,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 7,
+        "not sure": 5
+      }
+    },
+    {
+      "skill": "eng-comparative",
+      "mistake": "just adds -er",
+      "describe": "Adds -er (or -r after e) to every adjective as written: boringer, hoter, uglyer.",
+      "arises": 66,
+      "inLibrary": null,
+      "agreement": 53,
+      "always": {
+        "named it": 0,
+        "named part of it": 30,
+        "worked it out": 0,
+        "named another": 27,
+        "no bug": 0,
+        "not sure": 3
+      },
+      "often": {
+        "named it": 0,
+        "named part of it": 20,
+        "worked it out": 0,
+        "named another": 21,
+        "no bug": 5,
+        "not sure": 14
+      }
+    },
+    {
+      "skill": "eng-comparative",
+      "mistake": "double comparative",
+      "describe": "Puts \"more\" in front of an -er form: more bigger, more happier.",
+      "arises": 82,
+      "inLibrary": "eng-comparative/double-comparative",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 55,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 5
+      }
+    },
+    {
+      "skill": "exp-negative",
+      "mistake": "negative exponent makes it negative",
+      "describe": "Reads a⁻ⁿ as −aⁿ.",
+      "arises": 68,
+      "inLibrary": "exp-negative/negative-result",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 53,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 2,
+        "not sure": 5
+      }
+    },
+    {
+      "skill": "exp-negative",
+      "mistake": "ignores the minus in the exponent",
+      "describe": "Works out a⁻ⁿ as aⁿ.",
+      "arises": 68,
+      "inLibrary": null,
+      "agreement": 52,
+      "always": {
+        "named it": 0,
+        "named part of it": 60,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 0,
+        "named part of it": 50,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 4,
+        "not sure": 6
+      }
+    },
+    {
+      "skill": "log-basic",
+      "mistake": "divides by the base",
+      "describe": "Reads log_b(a) as a ÷ b: log₃ 27 = 9.",
+      "arises": 100,
+      "inLibrary": "log-basic/divide",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 3
+      }
+    },
+    {
+      "skill": "binomial-square",
+      "mistake": "no middle term",
+      "describe": "Squares each term only: (a + b)² = a² + b², so the x term is 0.",
+      "arises": 100,
+      "inLibrary": "binomial-square/no-middle-term",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "binomial-square",
+      "mistake": "middle term without the 2",
+      "describe": "Writes the middle term as a·b instead of 2·a·b.",
+      "arises": 100,
+      "inLibrary": "binomial-square/not-doubled",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "sci-notation",
+      "mistake": "counts digits or zeros, off by one",
+      "describe": "For a big number uses the number of digits as the exponent; for a small one counts only the zeros after the point.",
+      "arises": 69,
+      "inLibrary": null,
+      "agreement": 55,
+      "always": {
+        "named it": 0,
+        "named part of it": 0,
+        "worked it out": 24,
+        "named another": 33,
+        "no bug": 0,
+        "not sure": 3
+      },
+      "often": {
+        "named it": 0,
+        "named part of it": 0,
+        "worked it out": 7,
+        "named another": 21,
+        "no bug": 5,
+        "not sure": 27
+      }
+    },
+    {
+      "skill": "derivative-power",
+      "mistake": "keeps the exponent",
+      "describe": "Brings the power down but does not lower it: 5x² → 10x².",
+      "arises": 100,
+      "inLibrary": "derivative-power/keep-exponent",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 3
+      }
+    },
+    {
+      "skill": "derivative-power",
+      "mistake": "lowers the exponent only",
+      "describe": "Lowers the power by one but does not multiply by it: 5x² → 5x.",
+      "arises": 100,
+      "inLibrary": "derivative-power/no-multiply",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 58,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 2
+      }
+    },
+    {
+      "skill": "mole-calc",
+      "mistake": "n = m × M",
+      "describe": "Multiplies mass by molar mass to get moles, and rearranges that.",
+      "arises": 100,
+      "inLibrary": "mole-calc/times",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 56,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "eng-second-conditional",
+      "mistake": "would in the if-clause",
+      "describe": "Puts \"would\" in both clauses: If I would earn more money…",
+      "arises": 100,
+      "inLibrary": "eng-second-conditional/would-in-if",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 57,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 3
+      }
+    },
+    {
+      "skill": "eng-second-conditional",
+      "mistake": "present simple in the if-clause",
+      "describe": "Uses the present simple, as in the first conditional: If she takes the job…",
+      "arises": 100,
+      "inLibrary": "eng-second-conditional/present",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 54,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 6
+      }
+    },
+    {
+      "skill": "eng-verb-patterns",
+      "mistake": "always to + verb",
+      "describe": "Uses to + infinitive after every verb, adjective or preposition.",
+      "arises": 65,
+      "inLibrary": "eng-verb-patterns/always-to",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 49,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 7,
+        "not sure": 4
+      }
+    },
+    {
+      "skill": "eng-verb-patterns",
+      "mistake": "bare infinitive",
+      "describe": "Leaves the verb in its base form: interested in play, decided become.",
+      "arises": 100,
+      "inLibrary": "eng-verb-patterns/bare",
+      "agreement": 100,
+      "always": {
+        "named it": 60,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 0,
+        "not sure": 0
+      },
+      "often": {
+        "named it": 53,
+        "named part of it": 0,
+        "worked it out": 0,
+        "named another": 0,
+        "no bug": 1,
+        "not sure": 6
+      }
+    }
+  ]
+}

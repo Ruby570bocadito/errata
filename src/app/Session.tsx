@@ -26,11 +26,37 @@ const TERMINAL: Partial<Record<Phase, SkillStatus>> = { patched: 'patched', aliv
 /** A large number as the language writes it (19,844 or 19.844), always with Western digits. */
 const count = (n: number): string => n.toLocaleString(contentLang() === 'ar' ? 'ar-u-nu-latn' : contentLang());
 /** Maths and exercises always read left to right, also inside a right-to-left language. */
+/**
+ * A fraction is drawn the way it is written in class, one number over the other. "3/4" stays
+ * what is typed, sealed and read aloud; only the drawing changes. A number with a slash that is
+ * part of something else ("km/h", "3/", "1/2/3") is left alone.
+ */
+function fractions(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const pattern = /(\d+)\/(\d+)/g;
+  let from = 0;
+  for (let found = pattern.exec(text); found; found = pattern.exec(text)) {
+    const before = text[found.index - 1] ?? ' ';
+    const after = text[pattern.lastIndex] ?? ' ';
+    if (/[\w/.,]/.test(before) || /[\w/]/.test(after)) continue;
+    if (found.index > from) parts.push(text.slice(from, found.index));
+    parts.push(
+      <span className="frac" role="img" aria-label={found[0]} key={found.index}>
+        <span>{found[1]}</span>
+        <span>{found[2]}</span>
+      </span>,
+    );
+    from = pattern.lastIndex;
+  }
+  if (from < text.length) parts.push(text.slice(from));
+  return parts;
+}
+
 export const Ltr = ({ children }: { children: ReactNode }) => {
   // An exercise told in words in a right-to-left language reads right to left; the maths inside
   // it is already fenced (see bidi in tr.ts).
   const worded = Children.toArray(children).some((child) => typeof child === 'string' && hasRtl(child));
-  return <bdi dir={worded ? 'rtl' : 'ltr'}>{Children.map(children, (child) => (typeof child === 'string' ? decimals(child) : child))}</bdi>;
+  return <bdi dir={worded ? 'rtl' : 'ltr'}>{Children.map(children, (child) => (typeof child === 'string' ? fractions(decimals(child)) : child))}</bdi>;
 };
 
 interface Props {
@@ -229,7 +255,7 @@ export function Session({ family, fool = false, brought, known, back, onExit, on
     const answered = session.turns.length;
     const total = fool && phase === 'hunt' ? HUNT_MIN : answered + (question ? 1 : 0);
     const label = phase === 'call' ? t('seal.sealed') : t(fool ? 'meter.invented' : 'meter.watching');
-    meter = <Meter label={label} total={total} on={Math.min(answered, total)} spoken={fool && phase === 'hunt' ? undefined : `${label}: ${total}`} />;
+    meter = <Meter label={label} total={total} on={Math.min(answered, total)} spoken={fool && phase === 'hunt' ? undefined : `${label}: ${total}`} count={!(fool && phase === 'hunt')} />;
   } else if (phase === 'retest' || (reveal && reveal.phase === 'retest')) {
     meter = <Meter label={t('meter.strength')} total={PATCH_STREAK} on={session.bugStrength} bug />;
   } else if (bug) {
@@ -446,11 +472,11 @@ export function useNumberKeys(active: boolean, setValue: (change: (value: string
   }, [active]);
 }
 
-function Meter({ label, total, on, bug = false, spoken }: { label: string; total: number; on: number; bug?: boolean; spoken?: string }) {
+function Meter({ label, total, on, bug = false, spoken, count = false }: { label: string; total: number; on: number; bug?: boolean; spoken?: string; count?: boolean }) {
   return (
     <div className="meter">
       <div className="meter-label">{label}</div>
-      <div className={`dots${bug ? ' bug' : ''}`} role="img" aria-label={spoken ?? `${label}: ${on} / ${total}`}>
+      <div className={`dots${bug ? ' bug' : ''}${count ? ' count' : ''}`} role="img" aria-label={spoken ?? `${label}: ${on} / ${total}`}>
         {Array.from({ length: total }, (_, i) => <i key={i} className={i < on ? 'on' : bug ? 'gone' : ''} />)}
       </div>
     </div>
@@ -537,17 +563,28 @@ export function QuestionCard(props: {
     else props.onChange((value + (key === '−' ? '-' : key)).slice(0, 14));
   };
   const label = (key: string): string => (key === '⌫' ? t('key.delete') : key === '/' ? t('key.fraction') : key === '−' ? t('key.minus') : key);
+  // "Which is bigger" has two possible answers, and both are on the screen: they are tapped, not typed.
+  const pair = /^(\S+) ○ (\S+)$/.exec(question.problem.prompt);
+  const instruction = props.instruction ?? (pair ? t('q.choose') : tx(family.instruction));
   return (
     <div className="card stack question">
       <div className="stack-s">
         <div className="q-head">
-          <span className="instruction">{props.instruction ?? tx(family.instruction)}</span>
-          <Listen text={`${props.instruction ?? tx(family.instruction)}${family.answerKind === 'text' ? ` ${question.problem.prompt}` : ''}`} />
+          <span className="instruction">{instruction}</span>
+          <Listen text={`${instruction}${family.answerKind === 'text' ? ` ${question.problem.prompt}` : ''}`} />
           {props.onSkip && <button type="button" className="q-skip" onClick={props.onSkip}>{t('q.skip')}</button>}
         </div>
-        <div key={question.problem.prompt} className={`prompt swap${question.problem.prompt.length > 14 ? ' wordy' : ''}`}><Ltr>{question.problem.prompt}</Ltr></div>
+        {!pair && <div key={question.problem.prompt} className={`prompt swap${question.problem.prompt.length > 14 ? ' wordy' : ''}`}><Ltr>{question.problem.prompt}</Ltr></div>}
       </div>
-      {family.answerKind === 'number' ? (
+      {pair ? (
+        <div className="pair swap" key={question.problem.prompt} role="group" aria-label={instruction} dir="ltr">
+          {[pair[1], pair[2]].map((option) => (
+            <button key={option} type="button" className="pair-card" aria-pressed={value === option} onClick={() => { play('key'); props.onChange(option); }}>
+              <Ltr>{option}</Ltr>
+            </button>
+          ))}
+        </div>
+      ) : family.answerKind === 'number' ? (
         <div>
           <div className={`answer-box${value ? '' : ' empty'}`} aria-live="polite">{value ? <Ltr>{pretty(value)}</Ltr> : t('q.yourAnswer')}</div>
           <div className="keypad" dir="ltr">

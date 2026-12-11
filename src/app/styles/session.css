@@ -102,3 +102,20 @@ main .card > .btn.primary:last-child, main .card > .btn.go:last-child { position
   .question .prompt { font-size: calc(22px * var(--scale)); padding: 0 0 2px; }
   .question .btn { min-height: 48px; }
 }
+
+/* ---------- maths drawn as in class ---------- */
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: .66em; line-height: 1.08; margin: 0 .14em; letter-spacing: 0; }
+.frac > span:first-child { padding: 0 .2em .03em; border-bottom: .1em solid currentColor; }
+.frac > span:last-child { padding: .05em .2em 0; }
+.prompt .frac, .big .frac, .env-answer .frac, .pair-card .frac { font-size: .6em; }
+.answer-box .frac { font-size: .72em; }
+
+/* Two answers on the table: tap one. */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: clamp(4px, calc(1.2 * var(--vh)), 14px) 0; }
+.pair-card { min-height: clamp(96px, calc(19 * var(--vh)), 150px); display: grid; place-items: center; background: var(--cream); border: 2px solid var(--ink); border-radius: var(--r-l); box-shadow: 0 5px 0 var(--ink); font-size: var(--t-36); font-weight: 900; cursor: pointer; touch-action: manipulation; transition: transform var(--fast) var(--ease), background var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
+.pair-card[aria-pressed="true"] { background: var(--sun); transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.pair-card:active { transform: translateY(5px); box-shadow: none; }
+
+/* One mark for each question so far, each the same size: the row grows, it does not stretch. */
+.dots.count { justify-content: flex-start; }
+.dots.count i { flex: 0 0 34px; }

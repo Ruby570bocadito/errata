@@ -78,7 +78,7 @@
   "settings.erase": "Apagar meu progresso",
   "settings.eraseSure": "Toque de novo para apagar tudo deste aparelho",
   "settings.about": "Sobre",
-  "settings.aboutText": "O Errata encontra a regra escondida por trás dos seus erros e prova isso prevendo sua próxima resposta errada. A Erra não é um modelo de IA: é um conjunto fixo de regras que roda neste aparelho, sem servidor, e cada previsão pode ser conferida com SHA-256. Feito para o Ryze Hacks 2026.",
+  "settings.aboutText": "O Errata encontra a regra escondida por trás dos seus erros e prova isso prevendo sua próxima resposta errada. Não há nenhum chatbot nem modelo de linguagem por trás da Erra: é IA clássica, modelos de regras e probabilidade, rodando neste aparelho, sem servidor, e cada previsão pode ser conferida com SHA-256. Feito para o Ryze Hacks 2026.",
   "settings.on": "Sim",
   "settings.off": "Não",
   "erra.hunt.0": "Só responda. Ainda não tem certo nem errado: estou vendo como você pensa.",
@@ -322,5 +322,6 @@
   "exit.bug": "{0} continua nos seus bugs, vivo. Você pode corrigi-lo quando quiser.",
   "exit.stay": "Continuar",
   "exit.leave": "Sair",
-  "settings.erased": "Pronto. Tudo deste aparelho foi apagado."
+  "settings.erased": "Pronto. Tudo deste aparelho foi apagado.",
+  "q.choose": "Toque no maior."
 }

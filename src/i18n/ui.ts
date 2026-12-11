@@ -115,7 +115,7 @@ const en = {
   'settings.erase': 'Erase my progress',
   'settings.eraseSure': 'Tap again to erase everything on this device',
   'settings.about': 'About',
-  'settings.aboutText': "Errata finds the hidden rule behind your mistakes and proves it by predicting your next wrong answer. Erra is not an AI model: it is a fixed set of rules that run on this device, with no server, and every prediction can be checked with SHA-256. Built for Ryze Hacks 2026.",
+  'settings.aboutText': "Errata finds the hidden rule behind your mistakes and proves it by predicting your next wrong answer. There is no chatbot and no language model behind Erra: it is classical AI, rule models and probability, running on this device with no server, and every prediction can be checked with SHA-256. Built for Ryze Hacks 2026.",
   'settings.on': 'On',
   'settings.off': 'Off',
 
@@ -364,6 +364,7 @@ const en = {
   'exit.stay': "Keep going",
   'exit.leave': "Leave",
   'settings.erased': "Done. Everything on this device has been erased.",
+  'q.choose': "Tap the bigger one.",
 } as const;
 
 export type UiKey = keyof typeof en;

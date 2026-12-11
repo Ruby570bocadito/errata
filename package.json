@@ -22,6 +22,7 @@
     "size": "tsx tools/check-size.ts",
     "secrets": "tsx tools/check-secrets.ts",
     "icons": "tsx tools/make-icons.ts",
+    "bench:blind": "tsx tools/bench-blind.ts",
     "bench:visits": "tsx tools/bench-visits.ts"
   },
   "devDependencies": {
