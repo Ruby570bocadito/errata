@@ -28,7 +28,7 @@ const rgbOf = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice
 
 // Each stroke keeps its direction between the two shapes, so the change reads as one movement.
 const X = { a: [70, 50, 170, 150], b: [170, 50, 70, 150], left: [104, 84], right: [136, 84], mouth: [120, 104, 0], rgb: [232, 55, 44] };
-const CHECK = { a: [74, 112, 104, 144], b: [178, 56, 104, 144], left: [135, 107], right: [154, 84], mouth: [125, 120, -40], rgb: [18, 176, 118] };
+const CHECK = { a: [74, 112, 104, 144], b: [178, 56, 104, 144], left: [143, 86], right: [161, 86], mouth: [149, 101, 0], rgb: [18, 176, 118] };
 const lerp = (from: number, to: number, t: number): number => from + (to - from) * t;
 const backOut = (p: number): number => {
   const s = 1.7;
