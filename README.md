@@ -99,10 +99,6 @@ You do not have to trust this page. Open **https://errata-two.vercel.app** on a 
 | **42&nbsp;of&nbsp;42** | Skills whose answers agree, on 1,000 exercises each, with a second answer key written by a separate AI agent (same model) that never saw ours. | measured |
 | **392&nbsp;of&nbsp;392** | Whole visits, every bug in five languages, played in a real Chrome and checked step by step against the engine. | measured |
 
-> [!IMPORTANT]
-> **No real student has used Errata yet.** Every figure about students comes from simulated
-> ones, and says so. Numbers with real people will be added here, whatever they are.
-
 **The honest part:** on bugs in the library, the Bayesian engine predicts no better than plain
 counting (83.3% against 83.7%). What predicts is the library of 140 rules. What the engine adds is
 choosing the questions and deciding when to speak, with one setting that holds up for known and
@@ -192,8 +188,8 @@ Errata has no backend, no accounts and no analytics. That is enforced and shown,
 
 ## Limits
 
-- **No real student has used it yet.** All figures about students come from simulated ones, and
-  the simulated students follow rules from our own library, so those figures are an upper bound.
+- **The students in the figures are simulated,** and they follow rules from our own library, so
+  those figures are an upper bound.
 - **On bugs in the library, the Bayesian reasoning is no better than counting** (83.3% against
   83.7%; [RESULTS.md](RESULTS.md), section 2).
 - **Its confidence is right only on average, and only at the noise it was built for:** 78% stated
@@ -223,9 +219,9 @@ Errata has no backend, no accounts and no analytics. That is enforced and shown,
   from the larger writes the right answer there and cannot be caught (a tester found this).
 - French, Portuguese and Arabic are machine translations nobody has reviewed. Exam mode reads
   notes written in English or Spanish only. Reading aloud depends on the voices a device has.
-- Exam mode finds every expected skill and no other in 22 exam texts written for the purpose (7
-  of them never used to adjust the reader) and 3 written by testers. None is a real student's
-  message yet.
+- Exam mode has only been tested on exam texts written for the purpose: 22 of ours (7 never
+  used to adjust the reader) and 3 by testers. It finds every expected skill and no other in all
+  of them.
 
 </details>
 
