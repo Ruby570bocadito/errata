@@ -15,7 +15,7 @@ so. Numbers with real people will go at the top of this page, whatever they are.
 | A student with no bug is never told they have one | 0 in 25,200 visits | Simulated | [3](#3-whole-visits) |
 | Its stated confidence matches reality, at the noise it assumes | 78.2% stated, 79.9% came true | Simulated | [2](#calibration) |
 | Every skill's answers agree with a second answer key | 42 of 42 skills, 1,000 draws each (14,504 different exercises) | Measured | [1](#1-the-content-is-right) |
-| Every bug works in a real browser, as the engine says | 392 of 392 whole visits on the published site (2dd6c02) | Measured | [6](#6-every-bug-played-in-a-real-browser) |
+| Every bug works in a real browser, as the engine says | 392 of 392 whole visits on the published site (2f50575) | Measured | [6](#6-every-bug-played-in-a-real-browser) |
 
 ## 1. The content is right
 
@@ -212,8 +212,8 @@ average only slightly at noise 10% (0.169 against 0.177), and not at all at 5% o
 - **Result:** on the published site, 391 of 392. The one that failed: after a near tie between
   two questions, Chrome and Node chose different ones. The engine now breaks near ties the same
   way everywhere; on the fixed build, 392 of 392. On 14 December, on the published site: 392 of
-  392 on commit 9415c60, and again after the last deploy, on 2dd6c02 (the version line in
-  Settings), 8.9 s a visit. In Spanish, the bug Erra named was the student's own rule in 140 of
+  392 on commit 9415c60, on 2dd6c02, and after the last deploy on 2f50575 (the version line in
+  Settings; the saved file is this last run), 8.9 s a visit. In Spanish, the bug Erra named was the student's own rule in 140 of
   140 bug visits.
 - **Does not prove:** that the screens are understood by a person. It checks what the app shows,
   not what a student makes of it.
@@ -233,7 +233,7 @@ average only slightly at noise 10% (0.169 against 0.177), and not at all at 5% o
 
 - **Command:** `node tools/fit-audit.mjs <address> <width> <height> <name> [language]`.
 - **Result:** at 360 × 640, 390 × 844, 393 × 720 and 430 × 932 (the first two again on the published
-  site on 14 December, on 2dd6c02), on the twelve main screens (bet, path,
+  site on 14 December, on 2f50575), on the twelve main screens (bet, path,
   question, sealed envelope, opened envelope, your bug, teaching, settings…), nothing is wider
   than the screen, nothing zooms, and the main button can be reached.
 - **Does not prove:** that it works on a range of real phones, or with a real screen reader.
