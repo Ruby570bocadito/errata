@@ -5,6 +5,8 @@
 <p align="center">
   <a href="https://errata-two.vercel.app"><b>Try it on your phone →</b></a>
   &nbsp;·&nbsp;
+  <a href="https://youtu.be/lGfQpL4aVEo">Watch the 77-second video</a>
+  &nbsp;·&nbsp;
   <a href="#check-it-yourself-in-two-minutes">Check it in two minutes</a>
   &nbsp;·&nbsp;
   <a href="RESULTS.md">Every number, and how it was made</a>
