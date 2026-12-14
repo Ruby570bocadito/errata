@@ -105,7 +105,8 @@ function buildVersion(): string {
   try {
     commit = execSync('git rev-parse --short HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
-    // Built without git (Vercel's builder gets the files, not the history).
+    // Built without git (Vercel's builder gets the files, not the history): the deploy passes it in.
+    commit = (process.env.ERRATA_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7);
   }
   const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
   return commit ? `${stamp} UTC · ${commit}` : `${stamp} UTC`;

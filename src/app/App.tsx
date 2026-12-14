@@ -64,7 +64,7 @@ const forgetLink = () => {
 import { Onboarding } from './Onboarding';
 import { PathScreen, TodayScreen } from './Path';
 import { Ltr, Session } from './Session';
-import { DEMO, demoLang } from './demo';
+import { DEMO, TRY, demoLang } from './demo';
 import { readCheckLink, readTeacherLink, type CheckLink } from './classCode';
 import { knownOnly } from './known';
 import { setSound } from './sound';
@@ -90,10 +90,10 @@ const TEXT_SCALE = { 1: 1, 2: 1.15, 3: 1.3 } as const;
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 export function App() {
-  const [progress, setProgress] = useState<Progress>(() => (DEMO ? emptyProgress(demoLang) : knownOnly(loadProgress(deviceLang()))));
+  const [progress, setProgress] = useState<Progress>(() => (DEMO ? { ...emptyProgress(demoLang), onboarded: TRY } : knownOnly(loadProgress(deviceLang()))));
   const [tab, setTab] = useState<Tab>('today');
   // On the morning of an exam the app opens on what will try to catch you.
-  const [view, setView] = useState<View>(() => linkedView() ?? openVisit() ?? (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));
+  const [view, setView] = useState<View>(() => linkedView() ?? (TRY ? { name: 'session', familyId: 'frac-add', visit: 0, fool: false } : null) ?? openVisit() ?? (progress.onboarded && examPlanOf(progress)?.daysLeft === 0 ? { name: 'exam' } : { name: 'tabs' }));
   // A reload in the middle of a visit comes back to it, not to the start (see resume.ts).
   useEffect(() => {
     try {

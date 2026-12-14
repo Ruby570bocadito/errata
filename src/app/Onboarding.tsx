@@ -61,10 +61,11 @@ export function Onboarding({ settings, onSettings, replay = false, onDone }: Pro
   return (
     <>
       <header className="top">
-        <div className="brand"><Mark />errata</div>
+        <h1 className="sr-only">Errata</h1>
+        <div className="brand" aria-hidden="true"><Mark />errata</div>
         <div className="dots first-dots" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i <= position ? 'on' : ''} />)}</div>
         <div className="spacer" />
-        <select className="lang-chip" value={settings.lang} onChange={(event) => onSettings({ lang: event.target.value as Lang })} aria-label={t('intro.language')}>
+        <select name="lang" className="lang-chip" value={settings.lang} onChange={(event) => onSettings({ lang: event.target.value as Lang })} aria-label={t('intro.language')}>
           {LANGS.map((lang) => <option key={lang.id} value={lang.id}>{lang.name}</option>)}
         </select>
       </header>

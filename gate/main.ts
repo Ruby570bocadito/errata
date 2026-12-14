@@ -59,7 +59,7 @@ function home(): void {
     </label>
     <button class="btn primary" id="start">Empezar</button>
     <button class="btn" id="role">Reto: sigue una regla falsa</button>
-    <button class="link" id="report">Informe (para Rafa)</button>`;
+    <button class="link" id="report">Informe</button>`;
   const select = document.querySelector<HTMLSelectElement>('#age')!;
   select.onchange = () => { age = select.value; };
   document.getElementById('start')!.onclick = () => quiz([]);
@@ -132,7 +132,7 @@ function quizEnd(answers: string[]): void {
   app.innerHTML = `
     <h1>Hecho. Gracias.</h1>
     <p class="big">${headline}</p>
-    <h2>Envía este código a Rafa</h2>
+    <h2>Envía este código a quien te pasó la prueba</h2>
     <textarea readonly rows="4">${esc(code)}</textarea>
     <button class="btn primary" id="copy">Copiar código</button>
     <h2>Pregunta a pregunta</h2>
@@ -235,12 +235,12 @@ function roleEnd(state: RoleState): void {
   app.innerHTML = `
     <h1>Reto terminado</h1>
     <p class="big">Erra identificó <strong>${identified} de ${state.results.length}</strong> reglas falsas.</p>
-    <p class="small">Guardado en este dispositivo. Rafa lo ve en «Informe».</p>
+    <p class="small">Guardado en este dispositivo. Se ve en «Informe».</p>
     <button class="btn primary" id="home">Volver al inicio</button>`;
   document.getElementById('home')!.onclick = () => home();
 }
 
-// ---------- report for Rafa ----------
+// ---------- report ----------
 
 function report(): void {
   const sessions = loadSessions();

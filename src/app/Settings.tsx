@@ -34,14 +34,14 @@ export function SettingsScreen({ settings, hasProgress, onSettings, onBack, onIn
         <div className="card stack">
           <label className="field">
             <span className="field-label">{t('settings.language')}</span>
-            <select value={settings.lang} onChange={(event) => onSettings({ lang: event.target.value as Lang })}>
+            <select name="lang" value={settings.lang} onChange={(event) => onSettings({ lang: event.target.value as Lang })}>
               {LANGS.map((lang) => <option key={lang.id} value={lang.id}>{lang.name}{lang.beta ? ' (beta)' : ''}</option>)}
             </select>
           </label>
           {langFailed && <p className="error" role="alert">{t('lang.offline')}</p>}
           <label className="field">
             <span className="field-label">{t('settings.stage')}</span>
-            <select value={settings.stage} onChange={(event) => onSettings({ stage: event.target.value as StageId })}>
+            <select name="stage" value={settings.stage} onChange={(event) => onSettings({ stage: event.target.value as StageId })}>
               {STAGE_IDS.map((id) => <option key={id} value={id}>{t(`stage.${id}` as UiKey)} · {t(`stage.${id}.ages` as UiKey)}</option>)}
             </select>
           </label>

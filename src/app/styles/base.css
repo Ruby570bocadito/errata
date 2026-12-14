@@ -44,7 +44,7 @@ html, body { margin: 0; height: 100%; }
 body { background: var(--cream); color: var(--ink); font: 500 var(--t-16)/1.45 var(--font); -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
-:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 
 .app { max-width: 460px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; background: var(--doodles) 0 0 / 300px 300px, var(--dots) 0 0 / 22px 22px, var(--cream); }
 @media (min-width: 520px) { body { background: #F3E7D2; } .app { border-inline: 2px solid var(--ink); } }

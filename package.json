@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
   "description": "Errata finds the hidden rule behind a student's mistakes and proves it by predicting their next wrong answer.",
   "license": "MIT",
   "scripts": {

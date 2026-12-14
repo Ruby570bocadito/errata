@@ -68,6 +68,12 @@ describe('reading what is on an exam', () => {
     const sheet = readExam('1) 3/4 + 1/2 =', TOPICS, UNCOVERED);
     expect(sheet.skills.map((s) => s.id)).toEqual(['frac-add']);
     expect(sheet.skills[0].evidence).toEqual(['3/4 + 1/2']);
+    // a bare "not" or "no" right before a name rules it out too
+    for (const text of ['Adding fractions, but not percentages.', 'Suma de fracciones, no porcentajes.']) {
+      const ids = readExam(text, TOPICS, UNCOVERED).skills.map((s) => s.id);
+      expect(ids).toContain('frac-add');
+      expect(ids).not.toContain('percent-change');
+    }
   });
 
   it('finds nothing in a text about something else', () => {

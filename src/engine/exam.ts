@@ -130,6 +130,8 @@ export function readExam(text: string, topics: Record<string, Topic>, uncoveredT
     // A bare "menos" only rules out the name right after it ("menos notación científica"):
     // further away it is more likely to be the minus sign.
     if (/\bmenos\s*$/.test(before)) return true;
+    // "…but not percentages", "no porcentajes", "ni porcentajes": a bare "not" or "no" right before the name.
+    if (/\b(?:not|no|nor|ni)\s*$/.test(before)) return true;
     return /^\s*(?:no entran?|no caen?|no van?|is not on|are not on|is not in|will not be)/.test(after);
   };
   // A few words around the name, never half a word.
