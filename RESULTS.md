@@ -10,12 +10,12 @@ so. Numbers with real people will go at the top of this page, whatever they are.
 
 | Claim | Figure | Kind | Section |
 |---|---|---|---|
-| The sealed answer is exactly what a student with a library bug writes next | 83.3% (a counting baseline: 83.7%; the most common bug: 51.9%) | Simulated | [2](#2-one-prediction-simulated-students) |
+| Erra had predicted the next wrong answer exactly (students with a library bug) | 83.3%; when it seals, 79.9% come true (a counting baseline: 83.7%; the most common bug: 51.9%) | Simulated | [2](#2-one-prediction-simulated-students) |
 | With a bug that is not in the library, Erra mostly holds back instead of guessing | quiet 60% of the time; 65.5% of its seals come true (a counter that always bets: 22.9%) | Simulated | [2](#2-one-prediction-simulated-students) |
 | A student with no bug is never told they have one | 0 in 25,200 visits | Simulated | [3](#3-whole-visits) |
 | Its stated confidence matches reality, at the noise it assumes | 78.2% stated, 79.9% came true | Simulated | [2](#calibration) |
-| Every skill's answers agree with a second answer key | 42 of 42 skills, 42,000 exercises | Measured | [1](#1-the-content-is-right) |
-| Every bug works in a real browser, as the engine says | 392 of 392 whole visits | Measured | [6](#6-every-bug-played-in-a-real-browser) |
+| Every skill's answers agree with a second answer key | 42 of 42 skills, 1,000 draws each (14,504 different exercises) | Measured | [1](#1-the-content-is-right) |
+| Every bug works in a real browser, as the engine says | 392 of 392 whole visits on the published site (2dd6c02) | Measured | [6](#6-every-bug-played-in-a-real-browser) |
 
 ## 1. The content is right
 
@@ -26,7 +26,8 @@ so. Numbers with real people will go at the top of this page, whatever they are.
   answer, each bug is really wrong, every pair of bugs can be told apart, the metadata is
   complete), and a second answer key compared on the same exercises. The checks are themselves
   tested with skills broken on purpose.
-- **Result:** 42 skills, 140 bugs, 42,000 exercises, 173 pairs of bugs, 0 issues, 0
+- **Result:** 42 skills, 140 bugs, 42,000 draws (14,504 different exercises: the smallest skills
+  have as few as 10, and every one of them is checked), 173 pairs of bugs, 0 issues, 0
   disagreements. It took two rounds: the keys disagreed on "far" (further and farther are both
   right, so the word was removed) and on "red" (the second key was wrong).
 - **Proves:** the answers Errata calls right are right, and each bug really writes what it says.
@@ -202,7 +203,7 @@ average only slightly at noise 10% (0.169 against 0.177), and not at all at 5% o
 ## 6. Every bug, played in a real browser
 
 - **Command:** `npx tsx tools/sweep.ts <address>` with the built app served (`npm run preview`).
-  Saved: `benchmarks/sweep-2026-12-11.json`.
+  Saved: `benchmarks/sweep-2026-12-11.json` and, on the published site, `benchmarks/sweep-2026-12-14.json`.
 - **Setup:** 392 whole visits in headless Chrome: each of the 140 bugs in Spanish, a right-answer
   visit and a skipped visit for each skill, and the first bug of each skill in the other four
   languages. The same visit runs in Node beside it (same seed), so every question, sealed answer
@@ -210,8 +211,10 @@ average only slightly at noise 10% (0.169 against 0.177), and not at all at 5% o
   for anything wider than the screen.
 - **Result:** on the published site, 391 of 392. The one that failed: after a near tie between
   two questions, Chrome and Node chose different ones. The engine now breaks near ties the same
-  way everywhere; on the fixed build, 392 of 392. In Spanish, the bug Erra named was the
-  student's own rule in 140 of 140 bug visits.
+  way everywhere; on the fixed build, 392 of 392. On 14 December, on the published site: 392 of
+  392 on commit 9415c60, and again after the last deploy, on 2dd6c02 (the version line in
+  Settings), 8.9 s a visit. In Spanish, the bug Erra named was the student's own rule in 140 of
+  140 bug visits.
 - **Does not prove:** that the screens are understood by a person. It checks what the app shows,
   not what a student makes of it.
 
@@ -229,10 +232,10 @@ average only slightly at noise 10% (0.169 against 0.177), and not at all at 5% o
 ## 8. Fitting a phone, and accessibility
 
 - **Command:** `node tools/fit-audit.mjs <address> <width> <height> <name> [language]`.
-- **Result:** at 360 × 640, 393 × 720 and 430 × 932, on the twelve main screens (bet, path,
+- **Result:** at 360 × 640, 390 × 844, 393 × 720 and 430 × 932 (the first two again on the published
+  site on 14 December, on 2dd6c02), on the twelve main screens (bet, path,
   question, sealed envelope, opened envelope, your bug, teaching, settings…), nothing is wider
-  than the screen, nothing zooms, and the main button can be reached. Lighthouse 13.8 on the
-  first screen: accessibility 100, best practices 100.
+  than the screen, nothing zooms, and the main button can be reached.
 - **Does not prove:** that it works on a range of real phones, or with a real screen reader.
   Neither has been tried yet.
 

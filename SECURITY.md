@@ -24,5 +24,8 @@ within a few days; this is a one-person project.
 - The Content-Security-Policy is set by the host (`vercel.json`). The single-file build and the
   development server do not carry it.
 - The seal proves when a prediction was made. It says nothing about how the prediction was made.
+- With the browser's developer tools on that device, a prediction can be read before answering: it
+  is in the page's memory, and its secret stays in the tab until the answer so that a reload shows
+  the same fingerprint. The seal protects the student from the app, not the app from the student.
 
 The threat model is in the README, under "Privacy and security".

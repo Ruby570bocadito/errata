@@ -73,31 +73,32 @@ flowchart LR
 
 ## Check it yourself in two minutes
 
-You do not have to trust this page. Open **https://errata-two.vercel.app** on a phone (add
-`#demo` for a clean start with the same questions every time):
+You do not have to trust this page. Open **https://errata-two.vercel.app/#try** on a phone: it
+opens *Adding fractions* at once, with the same questions every time.
 
-1. **Take the opening bet.** Erra seals what it thinks you will answer to one question, before it
-   knows anything about you.
-2. **Get caught.** Open *Adding fractions* and add tops and bottoms (1/2 + 1/3 → 2/5). At the
-   fourth question an envelope is sealed. Tap its wax seal and copy the fingerprint **before** you
-   answer.
-3. **Check the seal outside the app.** After you answer, open *How do I know Erra didn't cheat?*
+1. **Get caught.** Answer like a student who adds the tops and the bottoms: 6/8 + 1/2 → 7/10,
+   1/4 + 2/6 → 3/10, 4/10 + 1/6 → 5/16. At the fourth question, 1/4 + 1/12, an envelope is sealed.
+   Tap its wax seal and copy the fingerprint **before** you answer 2/16.
+2. **Check the seal outside the app.** After you answer, open *How do I know Erra didn't cheat?*
    It shows the exact text it sealed and a one-line command. Run it: you get the fingerprint you
    copied.
-4. **Look for a server.** Settings shows the requests made to other servers, counted by the
+3. **Look for a server.** Settings shows the requests made to other servers, counted by the
    browser itself. It reads 0, and your browser's Network tab says the same.
-5. **Fool Erra.** Invent a wrong rule of your own, follow it for three answers, and watch it
+4. **Fool Erra.** Invent a wrong rule of your own, follow it for three answers, and watch it
    being written as code.
+5. **Take the opening bet.** Open the address without `#try` (`#demo` gives a clean start): Erra
+   bets on your answer to one question before it knows anything about you. From there, the same
+   stop is *Skip* → *Secondary* → *Path* → *Fractions* → *Adding fractions*.
 
 ## The numbers, and what they are
 
 | | What was measured | |
 |---:|---|:---:|
-| **83%** | How often the sealed answer was exactly what a simulated student with a library bug wrote next. Counting which rule explains the most answers gets 84%; always betting on the most common bug, 52%. | simulated |
+| **83%** | How often Erra had predicted a simulated student's next wrong answer exactly (students with a bug from the library). When it seals, it is right 80% of the time. Counting which rule explains the most answers gets 84%; always betting on the most common bug, 52%. | simulated |
 | **60%&nbsp;quiet**<br>**65%&nbsp;right** | With a bug that is not in the library: how often Erra holds back, and how often the seals it does make come true. A counter that always bets is right 23% of the time; one that bets only when a rule explains every answer is right 75% of the time, but catches only a third of the known bugs. | simulated |
 | **0&nbsp;in&nbsp;25,200** | Visits by simulated students with no bug in which Errata named one. | simulated |
-| **42&nbsp;of&nbsp;42** | Skills whose answers agree, on 1,000 exercises each, with a second answer key written by a separate AI agent (same model) that never saw ours. | measured |
-| **392&nbsp;of&nbsp;392** | Whole visits, every bug in five languages, played in a real Chrome and checked step by step against the engine. | measured |
+| **42&nbsp;of&nbsp;42** | Skills whose answers agree, on 1,000 draws each (14,504 different exercises, every one in the smallest skills), with a second answer key written by a separate AI agent (same model) that never saw ours. | measured |
+| **392&nbsp;of&nbsp;392** | Whole visits played in a real Chrome on the published site and checked step by step against the engine: all 140 bugs, a right-answers visit and a skipped visit per skill in Spanish, and the first bug of each skill in English, French, Portuguese and Arabic. | measured |
 
 **The honest part:** on bugs in the library, the Bayesian engine predicts no better than plain
 counting (83.3% against 83.7%). What predicts is the library of 140 rules. What the engine adds is
@@ -144,15 +145,15 @@ Errata has no backend, no accounts and no analytics. That is enforced and shown,
 - **A counter in Settings** shows the requests made to other servers since the app was opened, as
   counted by the browser's own Resource Timing list. It reads 0.
 - **The seal can be checked outside the app.** What is sealed is `secret|question|predicted
-  answer`, where the secret is 128 random bits, so the envelope cannot be opened early by trying
-  every possible answer. Afterwards a one-line command for PowerShell, `shasum` or `sha256sum`
+  answer`, where the secret is 128 random bits, so nobody who sees only the fingerprint can open
+  the envelope early by trying every possible answer. Afterwards a one-line command for PowerShell, `shasum` or `sha256sum`
   gives the fingerprint you copied. Tests run those commands in real shells.
 - **It works with no connection** once opened. Progress stays on the device. The answers of a
   visit in progress live only in the open tab (`sessionStorage`) and are deleted when the visit
   ends or the tab is closed.
 - **Every push** runs types, tests, a search for keys and tokens, `npm audit`, the build and a
-  size budget: first visit 194 KB compressed in English, at most 230 KB in any language, budget
-  240 KB (`.github/workflows/ci.yml`).
+  size budget: first visit 194 KB compressed in English (the app then keeps about 40 KB more for
+  offline use), at most 230 KB in any language, budget 240 KB (`.github/workflows/ci.yml`).
 
 <details>
 <summary><b>Threat model</b></summary>
@@ -181,8 +182,11 @@ Errata has no backend, no accounts and no analytics. That is enforced and shown,
   mistakes, not cheating. Without a server nothing can sign them; it is the price of collecting
   nothing, and the check is a teaching aid, not an exam.
 - **Not protected:** a shared or unlocked phone (anyone holding it can read the progress), a
-  hostile browser extension, and a student who looks up the answer. The seal proves when the
-  prediction was made, not that it was clever.
+  hostile browser extension, and a student who looks up the answer. Someone with the browser's
+  developer tools on that phone can also read a prediction before answering: it is in the page's
+  memory, and its secret stays in the tab until the answer so that a reload shows the same
+  fingerprint. The seal protects the student from the app, not the app from the student, and it
+  proves when the prediction was made, not that it was clever.
 
 </details>
 
@@ -195,8 +199,7 @@ Errata has no backend, no accounts and no analytics. That is enforced and shown,
 - **Its confidence is right only on average, and only at the noise it was built for:** 78% stated
   and 80% came true. With noisier students it is overconfident (76% stated, 59% true).
 - **Not yet tried on a range of real phones or with a real screen reader.** It was checked in a
-  desktop browser at phone sizes (Lighthouse 13.8, first screen: accessibility 100, best
-  practices 100).
+  desktop browser at phone sizes, where the main screens fit from 360 × 640 to 430 × 932.
 
 <details>
 <summary><b>All the limits</b></summary>
@@ -279,8 +282,8 @@ What each of these measures, and its results: [RESULTS.md](RESULTS.md).
   section 1).
 - `tools/`: the benchmarks, the browser sweep and the phone-size check. Results are saved in
   `benchmarks/`, each with the commit it ran on.
-- `gate/`: a 16-question test page used to try the engine with volunteers. It stores nothing
-  personal: an optional age band and what was typed, on the volunteer's own device.
+- `gate/`: a 16-question test page made to try the engine with volunteers; nobody has used it
+  yet. It stores nothing personal: an optional age band and what was typed, on the volunteer's own device.
 
 </details>
 
