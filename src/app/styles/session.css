@@ -90,9 +90,9 @@ details.verify code { display: block; font: 700 var(--t-12) var(--mono); word-br
 /* Screens that are for reading (the opened envelope, your bug, the fix) can be longer than the
    screen. Their main button stays in reach at the bottom while the rest scrolls behind it. */
 main .card > .btn.primary:last-child, main .card > .btn.go:last-child, main .card > .btn.stick { position: sticky; bottom: 12px; z-index: 4; }
-/* A question is not a screen for reading: its Answer button stays right under the keypad. Floating, it
-   covered the keys once the fingerprint was open and the card grew. */
-main .card.question > .btn.primary { position: static; }
+/* With the fingerprint open the question grows past the screen, and the floating Answer button covered
+   the keys 1, 2, 3 and −: then it stays right under the keypad instead. */
+html:has(.env-hash) main .card.question > .btn.primary { position: static; }
 
 /* Leaving in the middle of a visit: a sheet that says what leaving means. */
 .sheet-back { position: fixed; inset: 0; z-index: 20; display: grid; align-items: end; justify-items: center; padding: 16px; background: rgba(30, 27, 34, .45); }
